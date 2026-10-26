@@ -1,0 +1,188 @@
+"""Local training procedures and the federated loop.
+
+Methods:
+  fedavg, fedavg_dp          supervised on D_k^l
+  fedprox, fedprox_dp        + proximal pull mu*(w - w_global) added to the (noisy) gradient
+                             before every optimizer step
+  fed_cssl, fed_cssl_dp      NT-Xent pretraining on D_k^u (no DP), then supervised on D_k^l
+
+DP-SGD covers the supervised step only. Because D_k^u and D_k^l are disjoint, the
+(eps, delta) guarantee for labeled records is conditional on the fixed unlabeled pools.
+"""
+
+import copy
+import math
+import random
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from opacus import PrivacyEngine
+from opacus.accountants import PRVAccountant, RDPAccountant
+from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
+from torch.utils.data import DataLoader, TensorDataset
+
+from src.model import FedCSSLModel
+
+HP = {
+    "rounds": 30, "client_fraction": 0.6, "batch_size": 64, "local_epochs": 1,
+    "lr": 1e-3, "weight_decay": 1e-5, "temperature": 0.2, "aug_noise_std": 0.05,
+    "aug_mask_prob": 0.1, "max_grad_norm": 1.0, "delta": 1e-5,
+    "hidden_dim": 128, "latent_dim": 64, "proj_dim": 32,
+}
+
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def make_loader(X, y=None, shuffle=True, drop_last=False):
+    tensors = [torch.from_numpy(X).float()]
+    if y is not None:
+        tensors.append(torch.from_numpy(y).long())
+    return DataLoader(TensorDataset(*tensors), batch_size=HP["batch_size"], shuffle=shuffle,
+                      drop_last=drop_last)
+
+
+def supervised_params(model):
+    return list(model.encoder.parameters()) + list(model.classifier.parameters())
+
+
+@torch.no_grad()
+def evaluate(model, X, y):
+    model.eval()
+    logits = torch.cat([model(xb) for (xb,) in make_loader(X, shuffle=False)])
+    prob = torch.softmax(logits, 1)[:, 1].numpy()
+    pred = logits.argmax(1).numpy()
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {"accuracy": float((pred == y).mean()), "precision": float(precision_score(y, pred, zero_division=0)),
+            "recall": float(recall_score(y, pred, zero_division=0)), "f1": float(f1_score(y, pred, zero_division=0)),
+            "auc": float(roc_auc_score(y, prob)), "fpr": float(fp / max(fp + tn, 1)),
+            "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
+
+
+def nt_xent(v1, v2, tau):
+    labels = torch.arange(v1.size(0))
+    return (F.cross_entropy(v1 @ v2.T / tau, labels) + F.cross_entropy(v2 @ v1.T / tau, labels)) / 2
+
+
+def cssl_pretrain(model, X_u):
+    if len(X_u) < 2:
+        return
+    model.train()
+    opt = torch.optim.Adam(list(model.encoder.parameters()) + list(model.projection.parameters()),
+                           lr=HP["lr"], weight_decay=HP["weight_decay"])
+    for _ in range(HP["local_epochs"]):
+        for (xb,) in make_loader(X_u, drop_last=len(X_u) > HP["batch_size"]):
+            x1 = xb + HP["aug_noise_std"] * torch.randn_like(xb)
+            x2 = xb * (torch.rand_like(xb) >= HP["aug_mask_prob"]).float()
+            v1 = model.projection(model.encoder(x1))
+            v2 = model.projection(model.encoder(x2))
+            loss = nt_xent(v1, v2, HP["temperature"])
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+
+def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=()):
+    """One local supervised pass. With dp={"sigma": ...} the update is DP-SGD (Poisson
+    sampling, per-sample clipping, Gaussian noise); every noisy step is recorded in each
+    persistent per-client accountant. Returns the number of optimizer steps taken."""
+    model.train()
+    opt = torch.optim.Adam(supervised_params(model), lr=HP["lr"], weight_decay=HP["weight_decay"])
+    loader = make_loader(X, y)
+    module = model
+    if dp is not None:
+        module, opt, loader = PrivacyEngine().make_private(
+            module=model, optimizer=opt, data_loader=loader,
+            noise_multiplier=dp["sigma"], max_grad_norm=HP["max_grad_norm"])
+    base_opt = opt.original_optimizer if dp is not None else opt
+    params = base_opt.param_groups[0]["params"]
+    criterion = nn.CrossEntropyLoss()
+    steps = 0
+    for _ in range(HP["local_epochs"]):
+        for xb, yb in loader:
+            opt.zero_grad()
+            if len(xb):
+                criterion(module(xb), yb).backward()
+            if dp is not None and not opt.pre_step():  # clip + noise into p.grad
+                continue
+            if mu > 0:  # data-independent given current weights: post-processing
+                for p, g in zip(params, global_params):
+                    if p.grad is None:
+                        p.grad = torch.zeros_like(p)
+                    p.grad.add_(mu * (p.data - g))
+            base_opt.step()
+            steps += 1
+            if dp is not None:
+                for acc in accountants:
+                    acc.step(noise_multiplier=dp["sigma"], sample_rate=loader.sample_rate)
+    if dp is not None:
+        module._close()
+    return steps
+
+
+def average(states, sizes):
+    total = float(sum(sizes))
+    return {k: sum(s[k] * (n / total) for s, n in zip(states, sizes)) for k in states[0]}
+
+
+def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0):
+    set_seed(seed)
+    X_test, y_test = test
+    use_dp, use_cssl = method.endswith("_dp"), method.startswith("fed_cssl")
+    if not method.startswith("fedprox"):
+        mu = 0.0
+    K = len(clients)
+    model = FedCSSLModel(clients[0]["X_l"].shape[1], HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
+    accs = {k: (RDPAccountant(), PRVAccountant()) for k in range(K)} if use_dp else {}
+    log = {k: {"n_labeled": int(len(c["y_l"])), "n_unlabeled": int(len(c["X_u"])),
+               "attack_frac_labeled": float(np.mean(c["y_l"])), "rounds_selected": 0, "dp_steps": 0}
+           for k, c in enumerate(clients)}
+    history = []
+    for rnd in range(1, HP["rounds"] + 1):
+        selected = random.sample(range(K), max(1, int(HP["client_fraction"] * K)))
+        global_params = [p.detach().clone() for p in supervised_params(model)]
+        states, sizes = [], []
+        for k in selected:
+            local = copy.deepcopy(model)
+            if use_cssl:
+                cssl_pretrain(local, clients[k]["X_u"])
+            steps = supervised(local, clients[k]["X_l"], clients[k]["y_l"], mu=mu,
+                               global_params=global_params,
+                               dp={"sigma": sigma} if use_dp else None,
+                               accountants=accs.get(k, ()))
+            log[k]["rounds_selected"] += 1
+            log[k]["dp_steps"] += steps if use_dp else 0
+            states.append(copy.deepcopy(local.state_dict()))
+            sizes.append(len(clients[k]["y_l"]))
+        model.load_state_dict(average(states, sizes))
+        m = evaluate(model, X_test, y_test)
+        history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
+    out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
+           "released_round": HP["rounds"], **evaluate(model, X_test, y_test),
+           "history": history, "clients": log}
+    if use_dp:
+        for k, (rdp, prv) in accs.items():
+            if log[k]["dp_steps"]:
+                # Opacus' DPDataLoader samples with rate 1/len(loader) = 1/ceil(n/B).
+                log[k]["sample_rate"] = 1.0 / math.ceil(log[k]["n_labeled"] / HP["batch_size"])
+                log[k]["eps_rdp"] = float(rdp.get_epsilon(HP["delta"]))
+                log[k]["eps_prv"] = float(prv.get_epsilon(HP["delta"]))
+        eps = [c["eps_rdp"] for c in log.values() if "eps_rdp" in c]
+        out.update({"epsilon_worst": max(eps), "epsilon_mean": float(np.mean(eps)),
+                    "epsilon_worst_prv": max(c["eps_prv"] for c in log.values() if "eps_prv" in c),
+                    "delta": HP["delta"]})
+    return out
+
+
+def run_centralized(train, test, seed, epochs=30):
+    set_seed(seed)
+    X, y = train
+    model = FedCSSLModel(X.shape[1], HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
+    for _ in range(epochs):
+        supervised(model, X, y)
+    return {"method": "centralized", "seed": seed, **evaluate(model, *test)}
