@@ -1,0 +1,77 @@
+{
+  "dataset": "toniot",
+  "dedup": {
+    "rows_before_dedup": 211043,
+    "exact_duplicates_removed": 117311,
+    "conflicting_label_rows_removed": 12,
+    "rows_after_dedup": 93720
+  },
+  "balance": {
+    "normal_available": 23914,
+    "attack_available": 69806,
+    "per_class": 23914
+  },
+  "rededup": {
+    "train_rows_removed": 0,
+    "test_rows_removed": 0
+  },
+  "features": [
+    "proto",
+    "service",
+    "duration",
+    "src_bytes",
+    "dst_bytes",
+    "conn_state",
+    "missed_bytes",
+    "src_pkts",
+    "src_ip_bytes",
+    "dst_pkts",
+    "dst_ip_bytes",
+    "dns_query",
+    "dns_qclass",
+    "dns_qtype",
+    "dns_rcode",
+    "dns_AA",
+    "dns_RD",
+    "dns_RA",
+    "dns_rejected",
+    "ssl_version",
+    "ssl_cipher",
+    "ssl_resumed",
+    "ssl_established",
+    "ssl_subject",
+    "ssl_issuer",
+    "http_method",
+    "http_uri",
+    "http_request_body_len",
+    "http_response_body_len",
+    "http_status_code",
+    "http_user_agent",
+    "http_orig_mime_types",
+    "http_resp_mime_types",
+    "weird_name",
+    "weird_notice"
+  ],
+  "num_features": 35,
+  "train": [
+    38262,
+    19131
+  ],
+  "test": [
+    9106,
+    4685
+  ],
+  "overlap_check": {
+    "nn_dist_median": 1.1920928955078125e-07,
+    "nn_frac_below_1e-3": 0.903,
+    "nn_frac_below_1e-2": 0.9622,
+    "test_rows_removed_after_imputation_collision": 460
+  },
+  "legacy": {
+    "train": 80000,
+    "test": 20000,
+    "unique_train_rows": 38988,
+    "test_rows_exactly_in_train": 11177,
+    "test_overlap_frac": 0.55885
+  }
+}

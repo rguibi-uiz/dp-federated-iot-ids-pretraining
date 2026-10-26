@@ -1,0 +1,48 @@
+# improved_fed_cssl_dp
+
+Improved experimental version of **Fed-CSSL-DP** (federated contrastive self-supervised
+learning with differentially private fine-tuning for IoT intrusion detection).
+
+The original project, its outputs and manuscripts stay untouched in
+`/home/rguibi/researchs/fed_cssl_dp/`. This repo re-runs the study on cleaned data and fixed
+experiments. The target journal will be chosen once the clean results are known.
+
+## Why this version exists
+
+IEEE Access rejected the paper (Access-2026-29864). Issues raised by the reviewers or found in the 2026-10-26 audit:
+
+| # | Issue | Plan |
+|---|---|---|
+| 1 | TON-IoT test rows duplicated in training (56% exact) | `data_prep/prepare_clean.py`: deduplicate before the split |
+| 2 | FedProx+DP identical to FedAvg+DP (prox step once per round, lr·μ = 1e-5) | apply prox after each DP step, sweep μ |
+| 3 | Pretraining and DP fine-tuning use the same records, so the conditional DP claim fails | disjoint unlabeled / labeled pools |
+| 4 | No end-to-end DP (editor's main objection) | add a variant with a per-sample SSL loss (masked reconstruction) trained with DP-SGD in both stages |
+| 5 | MIA attacks only the averaged model, with one weak attack | attack per-client updates over rounds, add shadow-model / LiRA-style attack |
+| 6 | Statistics: mixed std conventions, non-reproducible t-tests, n = 5 | one script, sample std, paired tests, CIs, effect sizes, 10 seeds |
+| 7 | Distribution shift: single seed | multi-seed, or drop the claim |
+| 8 | No federated SSL baseline with the same unlabeled pool; MOON+DP untuned | add both |
+
+Note: the frozen-encoder / phase-separated design belongs to the separate EPJ extension
+paper (A-SplitFed-DP). Do not use it here; the two papers must stay distinct.
+
+## Layout
+
+```
+data_prep/   cleaning + split diagnostics
+src/         model / CSSL / DP utilities (copied from the original project)
+legacy/      original run scripts, kept for reference while porting
+data_clean/  generated datasets (git-ignored)
+outputs/     experiment results (git-ignored)
+reports/     data-cleaning and diagnostic reports (committed)
+```
+
+## Status
+
+- [x] Step 1: cleaned datasets + diagnostics (`reports/`)
+- [ ] Step 2: port experiments onto `data_clean/` with fixes 2–3
+- [ ] Step 3: end-to-end DP variant
+- [ ] Step 4: stronger MIA
+- [ ] Step 5: unified statistics, 10 seeds
+- [ ] Step 6: decide on framing and journal
+
+Python environment: `/home/rguibi/researchs/fed_cssl_dp/pyvenv` (torch 2.10, opacus 1.5.4).
