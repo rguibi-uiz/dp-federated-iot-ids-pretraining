@@ -20,7 +20,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from opacus import PrivacyEngine
 from opacus.accountants import PRVAccountant, RDPAccountant
-from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score, precision_score, recall_score,
+                             roc_auc_score, roc_curve)
 from torch.utils.data import DataLoader, TensorDataset
 
 from src.model import FedCSSLModel
@@ -52,16 +53,23 @@ def supervised_params(model):
 
 
 @torch.no_grad()
-def evaluate(model, X, y):
+def evaluate(model, X, y, return_scores=False):
+    """Test metrics at the fixed decision rule argmax (= threshold 0.5), chosen without test data.
+    pr_auc: average precision; tpr_at_fpr1: highest TPR with FPR <= 1% (threshold-free summary)."""
     model.eval()
     logits = torch.cat([model(xb) for (xb,) in make_loader(X, shuffle=False)])
     prob = torch.softmax(logits, 1)[:, 1].numpy()
     pred = logits.argmax(1).numpy()
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
-    return {"accuracy": float((pred == y).mean()), "precision": float(precision_score(y, pred, zero_division=0)),
+    out = {"accuracy": float((pred == y).mean()), "precision": float(precision_score(y, pred, zero_division=0)),
             "recall": float(recall_score(y, pred, zero_division=0)), "f1": float(f1_score(y, pred, zero_division=0)),
             "auc": float(roc_auc_score(y, prob)), "fpr": float(fp / max(fp + tn, 1)),
             "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
+    fpr_c, tpr_c, _ = roc_curve(y, prob)
+    out.update(pr_auc=float(average_precision_score(y, prob)), tpr_at_fpr1=float(tpr_c[fpr_c <= 0.01].max()))
+    if return_scores:
+        out["_scores"] = prob.astype(np.float32)
+    return out
 
 
 def nt_xent(v1, v2, tau):
@@ -154,7 +162,7 @@ def calibrate_sigma(clients, schedule, target_eps):
 
 
 def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
-                  init_state=None, target_eps=None):
+                  init_state=None, target_eps=None, return_scores=False):
     """warmup=R: contrastive pretraining only in rounds 1..R (fed_cssl methods).
     init_state: starting weights (e.g. from public pretraining).
     target_eps: calibrate sigma so the worst-case client reaches exactly this epsilon."""
@@ -196,7 +204,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
     out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
            "warmup": warmup if use_cssl else None, "target_eps": target_eps,
-           "released_round": HP["rounds"], **evaluate(model, X_test, y_test),
+           "released_round": HP["rounds"], **evaluate(model, X_test, y_test, return_scores),
            "history": history, "clients": log}
     if use_dp:
         for k, (rdp, prv) in accs.items():

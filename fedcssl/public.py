@@ -30,16 +30,40 @@ def srcip_public(groups, y, rng, target=0.2, band=(0.1, 0.3), tries=5000):
     return np.where(best)[0], np.where(~best)[0]
 
 
-def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0.5, mode="random"):
+def fit_public_preprocessing(Xraw_pub):
+    """Column selection, median imputation and standardization fitted on public rows only.
+
+    Same rules as data_prep/prepare_clean.py (drop columns > 50% missing or constant), but the
+    statistics come from the public pool, so no private record influences the transform."""
+    missing = np.isnan(Xraw_pub).mean(0)
+    medians = np.nanmedian(np.where(np.isnan(Xraw_pub).all(0), 0.0, Xraw_pub), axis=0)
+    filled = np.where(np.isnan(Xraw_pub), medians, Xraw_pub)
+    keep = (missing <= 0.5) & (np.ptp(filled, axis=0) > 0)
+    mean, std = filled[:, keep].mean(0), filled[:, keep].std(0)
+
+    def transform(Xraw):
+        Xf = np.where(np.isnan(Xraw), medians, Xraw)[:, keep]
+        return ((Xf - mean) / std).astype(np.float32)
+
+    return transform, keep
+
+
+def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0.5, mode="random",
+                         preprocess="legacy"):
     """Public pool + Dirichlet-partitioned private clients (all labeled).
 
     mode="random": a random public_frac of the training rows.
     mode="srcip":  whole source IPs (TON-IoT only), so public and private traffic come from
                    different machines; public_frac is the target size.
 
-    Features are re-standardized with public-pool statistics. data_clean/ arrays are an
-    affine transform of the raw features, so this equals standardizing the raw data with
-    public statistics only."""
+    preprocess="legacy": the data_clean/ features (column selection and imputation fitted on the
+        full training split, i.e. also on private rows), re-standardized with public statistics.
+        This is what the experiments in outputs_public*/ used.
+    preprocess="public": column selection, imputation and standardization all fitted on the
+        public pool only (fit_public_preprocessing). Required for an end-to-end guarantee.
+
+    The random draws (public pool, then client partition) are identical in both modes, so for a
+    given seed both modes use the same public rows and the same clients."""
     X, y, X_test, y_test = load_split(dataset)
     rng = np.random.default_rng(seed)
     if mode == "srcip":
@@ -49,9 +73,17 @@ def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0
         perm = rng.permutation(len(y))
         n_pub = int(round(public_frac * len(y)))
         pub, priv = perm[:n_pub], perm[n_pub:]
-    mean, std = X[pub].mean(0), X[pub].std(0)
-    std[std == 0] = 1.0
-    z = lambda a: ((a - mean) / std).astype(np.float32)
+    if preprocess == "public":
+        Xraw = np.load(os.path.join(DATA_ROOT, dataset, "Xraw_train.npy"))
+        Xraw_test = np.load(os.path.join(DATA_ROOT, dataset, "Xraw_test.npy"))
+        z, _ = fit_public_preprocessing(Xraw[pub])
+        X, X_test = Xraw, Xraw_test
+    elif preprocess == "legacy":
+        mean, std = X[pub].mean(0), X[pub].std(0)
+        std[std == 0] = 1.0
+        z = lambda a: ((a - mean) / std).astype(np.float32)
+    else:
+        raise ValueError(preprocess)
     Xp, yp = z(X[priv]), y[priv]
     clients = [{"X_l": Xp[idx], "y_l": yp[idx], "X_u": Xp[:0]}
                for idx in dirichlet_partition(yp, num_clients, alpha, rng)]

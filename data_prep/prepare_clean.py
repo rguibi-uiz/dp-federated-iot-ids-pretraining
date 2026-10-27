@@ -147,9 +147,12 @@ def rededup_after_selection(train, test, feats):
     """Dropping columns can make distinct rows identical: deduplicate again on the kept
     features, then remove test rows whose feature vector also occurs in train."""
     n_tr, n_te = len(train), len(test)
-    keep = feats + ["label"] + (["_group"] if "_group" in train.columns else [])
-    train, _ = deduplicate(train[keep])
-    test, _ = deduplicate(test[keep])
+
+    def dedup_on(d):  # same rule as deduplicate(), keyed on the kept features; keeps all columns
+        d = d[~d.duplicated(subset=feats + ["label"])]
+        return d[~d.duplicated(subset=feats, keep=False)]
+
+    train, test = dedup_on(train), dedup_on(test)
     key = lambda d: pd.util.hash_pandas_object(d[feats], index=False)
     test = test[~key(test).isin(set(key(train)))]
     return train, test, {"train_rows_removed": n_tr - len(train),
@@ -214,6 +217,13 @@ def run(name):
     if "_group" in train.columns:
         arrays.update(g_train=np.asarray(train["_group"].values, dtype=str),
                       g_test=np.asarray(test["_group"].values[~exact], dtype=str))
+    # Pre-imputation encoded features (all candidate columns, NaN kept), row-aligned with X_*.
+    # Lets experiments refit column selection, imputation and scaling on a subset (e.g. public data).
+    raw_cols = [c for c in train.columns if c not in ("label", "_group")]
+    arrays.update(Xraw_train=train[raw_cols].to_numpy(dtype=np.float64),
+                  Xraw_test=test[raw_cols].to_numpy(dtype=np.float64)[~exact])
+    with open(os.path.join(out, "raw_columns.json"), "w") as f:
+        json.dump(raw_cols, f)
     for k, v in arrays.items():
         np.save(os.path.join(out, f"{k}.npy"), v)
 
