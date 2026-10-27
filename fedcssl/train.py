@@ -77,6 +77,32 @@ def nt_xent(v1, v2, tau):
     return (F.cross_entropy(v1 @ v2.T / tau, labels) + F.cross_entropy(v2 @ v1.T / tau, labels)) / 2
 
 
+class FedMFRModel(FedCSSLModel):
+    """FedCSSLModel plus a linear decoder for masked-feature reconstruction. The decoder is created
+    after the base layers, so the base initialization is identical to FedCSSLModel for a seed."""
+
+    def __init__(self, input_dim, *args):
+        super().__init__(input_dim, *args)
+        self.decoder = nn.Linear(HP["latent_dim"], input_dim)
+
+
+def mfr_pretrain(model, X_u):
+    """Masked-feature reconstruction (denoising autoencoder, VIME family): zero 10% of the features,
+    reconstruct the clean input from the encoder output (MSE). Per-sample loss, no negatives."""
+    if len(X_u) < 2:
+        return
+    model.train()
+    opt = torch.optim.Adam(list(model.encoder.parameters()) + list(model.decoder.parameters()),
+                           lr=HP["lr"], weight_decay=HP["weight_decay"])
+    for _ in range(HP["local_epochs"]):
+        for (xb,) in make_loader(X_u, drop_last=len(X_u) > HP["batch_size"]):
+            x_in = xb * (torch.rand_like(xb) >= HP["aug_mask_prob"]).float()
+            loss = F.mse_loss(model.decoder(model.encoder(x_in)), xb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+
 def cssl_pretrain(model, X_u):
     if len(X_u) < 2:
         return
@@ -168,7 +194,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
     target_eps: calibrate sigma so the worst-case client reaches exactly this epsilon."""
     set_seed(seed)
     X_test, y_test = test
-    use_dp, use_cssl = method.endswith("_dp"), method.startswith("fed_cssl")
+    use_dp, use_cssl, use_mfr = method.endswith("_dp"), method.startswith("fed_cssl"), method.startswith("fed_mfr")
     if not method.startswith("fedprox"):
         mu = 0.0
     K = len(clients)
@@ -176,7 +202,8 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
     schedule = [random.sample(range(K), max(1, int(HP["client_fraction"] * K))) for _ in range(HP["rounds"])]
     if use_dp and target_eps is not None:
         sigma = calibrate_sigma(clients, schedule, target_eps)
-    model = FedCSSLModel(clients[0]["X_l"].shape[1], HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
+    model_cls = FedMFRModel if use_mfr else FedCSSLModel
+    model = model_cls(clients[0]["X_l"].shape[1], HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
     if init_state is not None:
         model.load_state_dict(init_state)
     accs = {k: (RDPAccountant(), PRVAccountant()) for k in range(K)} if use_dp else {}
@@ -189,8 +216,8 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         states, sizes = [], []
         for k in selected:
             local = copy.deepcopy(model)
-            if use_cssl and (warmup is None or rnd <= warmup):
-                cssl_pretrain(local, clients[k]["X_u"])
+            if (use_cssl or use_mfr) and (warmup is None or rnd <= warmup):
+                (mfr_pretrain if use_mfr else cssl_pretrain)(local, clients[k]["X_u"])
             steps = supervised(local, clients[k]["X_l"], clients[k]["y_l"], mu=mu,
                                global_params=global_params,
                                dp={"sigma": sigma} if use_dp else None,
@@ -203,7 +230,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         m = evaluate(model, X_test, y_test)
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
     out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
-           "warmup": warmup if use_cssl else None, "target_eps": target_eps,
+           "warmup": warmup if (use_cssl or use_mfr) else None, "target_eps": target_eps,
            "released_round": HP["rounds"], **evaluate(model, X_test, y_test, return_scores),
            "history": history, "clients": log}
     if use_dp:

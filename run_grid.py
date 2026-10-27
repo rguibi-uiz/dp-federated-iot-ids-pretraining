@@ -31,7 +31,7 @@ def jobs(args):
         for seed in args.seeds:
             for method in args.methods:
                 mus = MUS if method.startswith("fedprox") else [0.0]
-                warmups = args.warmups if method.startswith("fed_cssl") else [None]
+                warmups = args.warmups if method.startswith(("fed_cssl", "fed_mfr")) else [None]
                 for mu in mus:
                     for w in warmups:
                         out = os.path.join("outputs", ds, f"lf{args.label_frac:g}",

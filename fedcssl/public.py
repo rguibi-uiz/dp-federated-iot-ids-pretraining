@@ -48,6 +48,17 @@ def fit_public_preprocessing(Xraw_pub):
     return transform, keep
 
 
+def split_public_private(dataset, y, rng, public_frac, mode):
+    """Indices of the public pool and of the private rows. Consumes `rng` (the client partition
+    draws from the same generator afterwards)."""
+    if mode == "srcip":
+        groups = np.load(os.path.join(DATA_ROOT, dataset, "g_train.npy"))
+        return srcip_public(groups, y, rng, target=public_frac)
+    perm = rng.permutation(len(y))
+    n_pub = int(round(public_frac * len(y)))
+    return perm[:n_pub], perm[n_pub:]
+
+
 def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0.5, mode="random",
                          preprocess="legacy"):
     """Public pool + Dirichlet-partitioned private clients (all labeled).
@@ -66,13 +77,7 @@ def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0
     given seed both modes use the same public rows and the same clients."""
     X, y, X_test, y_test = load_split(dataset)
     rng = np.random.default_rng(seed)
-    if mode == "srcip":
-        groups = np.load(os.path.join(DATA_ROOT, dataset, "g_train.npy"))
-        pub, priv = srcip_public(groups, y, rng, target=public_frac)
-    else:
-        perm = rng.permutation(len(y))
-        n_pub = int(round(public_frac * len(y)))
-        pub, priv = perm[:n_pub], perm[n_pub:]
+    pub, priv = split_public_private(dataset, y, rng, public_frac, mode)
     if preprocess == "public":
         Xraw = np.load(os.path.join(DATA_ROOT, dataset, "Xraw_train.npy"))
         Xraw_test = np.load(os.path.join(DATA_ROOT, dataset, "Xraw_test.npy"))
