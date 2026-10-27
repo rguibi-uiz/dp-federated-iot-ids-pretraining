@@ -1,0 +1,8 @@
+{
+ "dataset": "edgeiiot",
+ "encoder": "contrastive",
+ "seed": 1,
+ "auc": 0.8855611470348758,
+ "f1": 0.7849426439469874,
+ "n_labeled": 7664
+}

@@ -38,8 +38,8 @@ def main():
     for ds, d in (("edgeiiot", 29), ("toniot", 35), ("botiot", 20)):
         torch.manual_seed(0)
         m = FedCSSLModel(d, HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
-        shared = sum(p.numel() for n, p in m.named_parameters() if not n.startswith("projection"))
         total = sum(p.numel() for p in m.parameters())
+        shared = total  # fedcssl.train.average() averages the full state_dict, projection head included
         m.eval()
         x1, xb = torch.randn(1, d), torch.randn(1024, d)
         with torch.no_grad():

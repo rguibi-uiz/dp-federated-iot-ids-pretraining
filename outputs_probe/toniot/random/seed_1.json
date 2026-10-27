@@ -1,0 +1,8 @@
+{
+ "dataset": "toniot",
+ "encoder": "random",
+ "seed": 1,
+ "auc": 0.9660519056593435,
+ "f1": 0.9458212638128957,
+ "n_labeled": 7653
+}

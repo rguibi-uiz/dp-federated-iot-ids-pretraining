@@ -1,0 +1,8 @@
+{
+ "dataset": "edgeiiot",
+ "encoder": "random",
+ "seed": 1,
+ "auc": 0.8799574613394925,
+ "f1": 0.7708173340647285,
+ "n_labeled": 7664
+}

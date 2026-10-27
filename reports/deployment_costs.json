@@ -1,0 +1,52 @@
+{
+ "machine": {
+  "cpu": "x86_64",
+  "python": "3.12.3",
+  "torch": "2.10.0+cu128",
+  "threads": 1,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "edgeiiot": {
+  "input_features": 29,
+  "parameters_total": 34978,
+  "parameters_transmitted": 34978,
+  "model_size_mb_float32": 0.13343048095703125,
+  "update_size_kb_float32": 136.6328125,
+  "communication_per_round_mb": 1.601165771484375,
+  "communication_30_rounds_mb": 48.03497314453125,
+  "inference_latency_ms_batch1_cpu1": 0.0225984986172989,
+  "inference_throughput_flows_per_s_cpu1": 1958049.1863433218,
+  "local_epoch_s_3000_records_plain": 0.036902309002471156,
+  "local_epoch_s_3000_records_dp": 0.24406668600568082,
+  "dp_overhead_factor": 6.6138594739244345
+ },
+ "toniot": {
+  "input_features": 35,
+  "parameters_total": 35746,
+  "parameters_transmitted": 35746,
+  "model_size_mb_float32": 0.13636016845703125,
+  "update_size_kb_float32": 139.6328125,
+  "communication_per_round_mb": 1.636322021484375,
+  "communication_30_rounds_mb": 49.08966064453125,
+  "inference_latency_ms_batch1_cpu1": 0.022809497750131413,
+  "inference_throughput_flows_per_s_cpu1": 1872005.2972992796,
+  "local_epoch_s_3000_records_plain": 0.03938205900340108,
+  "local_epoch_s_3000_records_dp": 0.24962002000393113,
+  "dp_overhead_factor": 6.338419735300627
+ },
+ "botiot": {
+  "input_features": 20,
+  "parameters_total": 33826,
+  "parameters_transmitted": 33826,
+  "model_size_mb_float32": 0.12903594970703125,
+  "update_size_kb_float32": 132.1328125,
+  "communication_per_round_mb": 1.548431396484375,
+  "communication_30_rounds_mb": 46.45294189453125,
+  "inference_latency_ms_batch1_cpu1": 0.022919000912224874,
+  "inference_throughput_flows_per_s_cpu1": 1955704.4403902558,
+  "local_epoch_s_3000_records_plain": 0.03716390699992189,
+  "local_epoch_s_3000_records_dp": 0.24046710400580196,
+  "dp_overhead_factor": 6.470447361907007
+ },
+ "peak_rss_mb": 784.91796875
+}

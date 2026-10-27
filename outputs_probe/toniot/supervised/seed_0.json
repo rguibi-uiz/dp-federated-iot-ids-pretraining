@@ -1,0 +1,8 @@
+{
+ "dataset": "toniot",
+ "encoder": "supervised",
+ "seed": 0,
+ "auc": 0.9839279735288815,
+ "f1": 0.9659520807061791,
+ "n_labeled": 7654
+}

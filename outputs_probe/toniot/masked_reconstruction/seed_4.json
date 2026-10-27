@@ -1,0 +1,8 @@
+{
+ "dataset": "toniot",
+ "encoder": "masked_reconstruction",
+ "seed": 4,
+ "auc": 0.9819990792948278,
+ "f1": 0.965538978777054,
+ "n_labeled": 7651
+}
