@@ -128,7 +128,8 @@ def public_srcip():
             sc = vals(seeds(root, f"scratch_eps{t}", r300), "auc")
             ps = vals(seeds(root, f"pub_sup_eps{t}", r300), "auc")
             family += [stats.ttest_rel(ps, po).pvalue, stats.ttest_rel(ps, sc).pvalue]
-            rows.append([NAMES[ds], t, ms(po), ms(sc), ms(ps), ms(npv), f"{(ps - po).mean():+.4f}", f"{(ps - sc).mean():+.4f}"])
+            rows.append([NAMES[ds], t, f"{po.mean():.4f}", f"{sc.mean():.4f}", f"{ps.mean():.4f}", f"{npv.mean():.4f}",
+                         f"{(ps - po).mean():+.4f}", f"{(ps - sc).mean():+.4f}"])
     adj = holm(np.array(family))
     lines = [" & ".join(map(str, r)) + f" & {pfmt(adj[2 * i])} & {pfmt(adj[2 * i + 1])} \\\\"
              for i, r in enumerate(rows)]

@@ -1,0 +1,57 @@
+% Experimental design (TikZ). Included by main.tex.
+\begin{tikzpicture}[
+    font=\footnotesize,
+    box/.style={draw=black!55, rounded corners=2pt, align=center, inner sep=4pt, fill=white},
+    stage/.style={box, minimum height=1.0cm},
+    nodp/.style={box, fill=black!6},
+    dp/.style={box, draw=dpblue, line width=0.8pt, fill=dpblue!8},
+    arr/.style={-{Stealth[length=2mm]}, black!60, line width=0.6pt},
+    rail/.style={black!60, line width=0.6pt},
+    lbl/.style={font=\footnotesize\bfseries, anchor=west, text=black!80},
+  ]
+  \definecolor{dpblue}{HTML}{2a78d6}
+
+  % Data preparation
+  \node[stage, text width=2.7cm] (raw) {Raw traffic\\Bot-IoT, TON-IoT,\\Edge-IIoTset};
+  \node[stage, text width=3.0cm, right=0.55cm of raw] (clean) {Remove identifiers\\\textbf{deduplicate before split}\\drop ambiguous rows};
+  \node[stage, text width=2.5cm, right=0.55cm of clean, yshift=-0.75cm] (train) {Training set (80\%)\\preprocessing fitted here};
+  \node[stage, text width=2.5cm, right=0.55cm of clean, yshift=0.55cm] (test) {Test set (20\%)\\never trained on};
+  \draw[arr] (raw) -- (clean);
+  \draw[arr] (clean.east) -- ++(0.25,0) |- (train.west);
+  \draw[arr] (clean.east) -- ++(0.25,0) |- (test.west);
+
+  % Setup A
+  \node[lbl] (la) at ([xshift=0.45cm, yshift=-1.6cm]raw.south west) {A. Contrastive pretraining on client data (Section~\ref{sec:contrastive})};
+  \node[nodp, text width=3.3cm, below=0.25cm of la.south west, anchor=north west] (ua) {Unlabeled pool (80\%)\\contrastive pretraining\\\emph{no DP}};
+  \node[dp, text width=3.3cm, right=0.35cm of ua] (la2) {Labeled pool (20\%),\\disjoint from the left\\DP-SGD fine-tuning};
+  \node[box, text width=2.9cm, right=0.35cm of la2] (ga) {Guarantee for labeled\\records only:\\\emph{conditional DP}};
+  \draw[arr] (ua) -- (la2);
+  \draw[arr] (la2) -- (ga);
+
+  % Setup B
+  \node[lbl] (lb) at ([yshift=-0.55cm]ua.south west) {B. Public-data pretraining (Section~\ref{sec:public})};
+  \node[nodp, text width=3.3cm, below=0.25cm of lb.south west, anchor=north west] (pb) {Public pool (5--20\%;\\random or other machines)\\supervised pretraining};
+  \node[dp, text width=3.3cm, right=0.35cm of pb] (cb) {Private clients\\(all labeled), initialized\\from the public model\\DP-SGD, $\varepsilon\in\{3,8\}$};
+  \node[box, text width=2.9cm, right=0.35cm of cb] (gb) {Guarantee for every\\private record:\\\emph{end-to-end DP}};
+  \draw[arr] (pb) -- (cb);
+  \draw[arr] (cb) -- (gb);
+
+  % Rail: the training set feeds both setups
+  \coordinate (bus) at ([yshift=-0.35cm]train.south);
+  \coordinate (left) at ([xshift=-0.2cm]ua.west |- bus);
+  \draw[rail] (train.south) -- (bus) -- (left) -- (left |- pb.west);
+  \draw[arr] (left |- ua.west) -- (ua.west);
+  \draw[arr] (left |- pb.west) -- (pb.west);
+
+  % Federation and evaluation
+  \node[stage, text width=2.6cm, right=0.55cm of ga, yshift=-0.85cm] (fed) {FedAvg server\\10 clients, Dirichlet\\$\alpha=0.5$, 30 rounds\\final-round release};
+  \draw[arr] (la2.north) -- ++(0,0.2) -| ([xshift=-0.4cm]fed.north);
+  \draw[arr] (cb.south) -- ++(0,-0.25) -| ([xshift=-0.4cm]fed.south);
+  \draw[arr] (test.east) -| node[pos=0.75, right, font=\scriptsize, align=left]{evaluate,\\paired tests,\\Holm} (fed.north);
+
+  % Legend
+  \node[nodp, minimum width=0.45cm, minimum height=0.3cm, inner sep=0pt, below=0.45cm of pb.south west, anchor=north west] (k1) {};
+  \node[right=0.1cm of k1, font=\scriptsize] (k1t) {not differentially private};
+  \node[dp, minimum width=0.45cm, minimum height=0.3cm, inner sep=0pt, right=0.6cm of k1t] (k2) {};
+  \node[right=0.1cm of k2, font=\scriptsize] {DP-SGD (per-sample clipping $C=1$, Gaussian noise, RDP and PRV accounting)};
+\end{tikzpicture}

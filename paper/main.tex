@@ -15,6 +15,9 @@
 \datepublished{ }
 
 \usepackage{multirow}
+\usetikzlibrary{positioning,arrows.meta}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 % Generated tables are read with the TeX primitive: LaTeX's \input is not safe inside tabular.
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 \input{tables/values}
@@ -92,15 +95,14 @@ After encoding, exact duplicates (identical features and label) are removed \emp
 \begin{table}[H]
 \caption{Effect of the cleaning pipeline. ``Rows loaded'' for Bot-IoT is the loaded subset (all benign records plus a per-file sample of attacks), not the full dataset. ``Test in train'': share of test records that are exact copies of a training record under the original preprocessing with a random split; ``Cleaned'': the same share after cleaning.\label{tab:leakage}}
 \begin{adjustwidth}{-\extralength}{0cm}
-\centering
 \small
-\begin{tabular}{lrrrrrcc}
+\begin{tabularx}{\fulllength}{lYYYYYYY}
 \toprule
 \textbf{Dataset} & \textbf{Rows loaded} & \textbf{Exact dup.} & \textbf{Ambiguous} & \textbf{Balanced} & \textbf{Features} & \textbf{Test in train} & \textbf{Cleaned} \\
 \midrule
 \tabinput{tables/tab_leakage.tex}
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{adjustwidth}
 \end{table}
 
@@ -124,6 +126,16 @@ Even after exact deduplication, TON-IoT contains many near-duplicates: for 90\% 
 
 \section{Method and Evaluation Protocol}
 \label{sec:method}
+
+Figure~\ref{fig:design} summarizes the experimental design.
+
+\begin{figure}[htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\input{figures/fig_design.tex}
+\end{adjustwidth}
+\caption{Experimental design. Records are deduplicated before the train/test split, and all preprocessing is fitted on the training set. Setup A (Section~\ref{sec:contrastive}) pretrains contrastively on each client's unlabeled pool and fine-tunes with DP-SGD on a disjoint labeled pool, which gives a conditional guarantee. Setup B (Section~\ref{sec:public}) pretrains on a public pool and runs DP-SGD on fully labeled private clients, which gives an end-to-end guarantee for every private record. Both setups use the same federated training and the same untouched test set.\label{fig:design}}
+\end{figure}
 
 \subsection{Model and Federated Training}
 All methods share a multilayer perceptron encoder ($d\rightarrow128\rightarrow128\rightarrow64$, ReLU), a linear classifier ($64\rightarrow2$) and, for contrastive learning, a projection head ($64\rightarrow64\rightarrow32$, $\ell_2$-normalized). Training data are partitioned over $K=10$ clients with a Dirichlet label skew ($\alpha=0.5$)~\cite{hsu2019measuring}, redrawn for every seed. Training runs for 30 rounds; in each round 6 clients are sampled, each runs one local epoch (batch 64, Adam, learning rate $10^{-3}$), and the server averages the returned weights in proportion to the clients' labeled set sizes. The model of the final round is released and evaluated; there is no data-dependent choice of round.
@@ -152,9 +164,8 @@ All comparisons are paired by seed (the seed fixes the partition, the labeled/un
 \begin{table}[H]
 \caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule.\label{tab:protocol}}
 \begin{adjustwidth}{-\extralength}{0cm}
-\centering
 \small
-\begin{tabular}{p{3.6cm}p{1.6cm}p{5.4cm}p{2.6cm}c}
+\begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{4.0cm}lLll}
 \toprule
 \textbf{Test} & \textbf{Seeds} & \textbf{Decision rule} & \textbf{Family} & \textbf{Verdict} \\
 \midrule
@@ -164,7 +175,7 @@ Public contrastive vs.\ scratch (pilot) & 0--4 & Significant AUC gain at $\varep
 Public supervised vs.\ scratch & 200--209 & Significant AUC gain, 5\% pool, $\varepsilon=3$, on $\geq$2 of 3 datasets & 14 tests, Holm & Confirmed \\
 Public from other machines vs.\ public-only \emph{and} scratch & 300--309 & Significant AUC gain over both at $\varepsilon=3$ on $\geq$2 of 3 datasets & 12 tests, Holm & Not confirmed \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{adjustwidth}
 \end{table}
 
@@ -178,8 +189,8 @@ Each client's data were split into a labeled pool (20\%) and a disjoint unlabele
 
 \begin{table}[H]
 \caption{Test AUC (mean $\pm$ sample standard deviation over 10 seeds) with 20\% labeled data per client. Methods below the line are differentially private with identical noise and identical $\varepsilon$ per dataset.\label{tab:main}}
-\begin{adjustwidth}{-\extralength}{0cm}
 \centering
+\small
 \begin{tabular}{lccc}
 \toprule
 \textbf{Method} & \textbf{Edge-IIoTset} & \textbf{TON-IoT} & \textbf{Bot-IoT} \\
@@ -187,15 +198,17 @@ Each client's data were split into a labeled pool (20\%) and a disjoint unlabele
 \tabinput{tables/tab_main_grid.tex}
 \bottomrule
 \end{tabular}
-\end{adjustwidth}
 \end{table}
 
 Without DP, contrastive pretraining changes nothing: Fed-CSSL and FedAvg are within 0.002 AUC on all three datasets, although Fed-CSSL also trains on an unlabeled pool four times the size of the labeled one. Under DP, pretraining every round is harmful. Relative to FedAvg+DP, Fed-CSSL-DP loses 0.019 AUC on Edge-IIoTset ($p=0.007$) and 0.015 on TON-IoT ($p=0.001$), and 0.024 F1 on Edge-IIoTset ($p=0.035$) and 0.020 F1 on Bot-IoT ($p=0.002$); on TON-IoT the F1 difference was not significant ($+0.007$, $p=0.08$). These $p$-values are unadjusted paired $t$-tests from the first grid. FedProx+DP with $\mu=0.01$ is indistinguishable from FedAvg+DP, and $\mu=1$ hurts.
 
 Figure~\ref{fig:curves} suggests why. Contrastive pretraining every round can lead mid-training (TON-IoT, rounds 10--20) but plateaus below FedAvg+DP, consistent with the unsupervised objective repeatedly pulling the shared encoder away from the representation the classifier needs. Restricting pretraining to the first 5 rounds removes this penalty: the warm-up variant ends level with FedAvg+DP.
 
-\begin{figure}[H]
-\includegraphics[width=\textwidth]{figures/fig_curves.pdf}
+\begin{figure}[htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_curves.pdf}
+\end{adjustwidth}
 \caption{Test AUC per communication round at 20\% labels (mean over 10 seeds; shaded band $\pm$1 standard deviation). The final round (30) is the released model.\label{fig:curves}}
 \end{figure}
 
@@ -203,8 +216,11 @@ Figure~\ref{fig:curves} suggests why. Contrastive pretraining every round can le
 
 A benefit from unlabeled data is most plausible when labels are scarce. The follow-up test (Table~\ref{tab:protocol}) therefore covered 5\% and 10\% labels and warm-up schedules of 5 and 10 rounds, in a single Holm-corrected family of 48 comparisons. No variant passed the rule. Pretraining every round was significantly worse in two comparisons (Edge-IIoTset AUC at 5\% labels; Bot-IoT F1 at 10\%) and better in none. Warm-up at 5\% labels showed large but uncorrected F1 gains (+0.07 to +0.11), so we tested it on 30 fresh seeds. It was not confirmed: the F1 gain was significant on TON-IoT only ($+0.067$, Holm $p<0.001$), while AUC was significantly \emph{worse} on Edge-IIoTset ($-0.022$) and Bot-IoT ($-0.007$). At these label fractions the worst-case budget is $\varepsilon\approx26$--$32$ and the DP baseline itself is weak (Edge-IIoTset F1 0.48--0.55), so even a confirmed gain there would have limited practical value. Figure~\ref{fig:forest}a summarizes all contrastive comparisons, and Table~\ref{tab:contrastive} in Appendix~\ref{app:contrastive} lists them with Holm-adjusted $p$-values.
 
-\begin{figure}[H]
-\includegraphics[width=\textwidth]{figures/fig_forest.pdf}
+\begin{figure}[htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_forest.pdf}
+\end{adjustwidth}
 \caption{Paired differences in test AUC (mean and 95\% confidence interval over seeds). (\textbf{a}) Contrastive pretraining on unlabeled client data minus FedAvg+DP (10 seeds; 30 for the confirmatory row). (\textbf{b}) Public supervised pretraining followed by federated DP at $\varepsilon=3$, minus DP from scratch or minus the public model alone (10 seeds).\label{fig:forest}}
 \end{figure}
 
@@ -224,14 +240,14 @@ The public-only column qualifies this result. When the public pool is a random s
 \begin{table}[H]
 \caption{Random public pool: test AUC (mean over 10 seeds). ``Public only'': model trained on the public pool, no federated training; ``Scratch'' and ``Public + DP'': federated DP at the given $\varepsilon$; ``Non-private'': FedAvg without DP. $\Delta$ and the Holm-adjusted $p$-value compare Public + DP with Scratch (family of 14).\label{tab:public}}
 \begin{adjustwidth}{-\extralength}{0cm}
-\centering
-\begin{tabular}{llccccccc}
+\small
+\begin{tabularx}{\fulllength}{llYYYYYYY}
 \toprule
 \textbf{Pool} & \textbf{Dataset} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta$ & $p$ \textbf{(Holm)} \\
 \midrule
 \tabinput{tables/tab_public_random.tex}
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{adjustwidth}
 \end{table}
 
@@ -239,22 +255,24 @@ The public-only column qualifies this result. When the public pool is a random s
 In practice, public traces come from other networks. We therefore built the public pool from whole source IP addresses, so that public and private traffic come from different machines, on all three datasets, and pre-declared a test against \emph{both} the public model alone and DP from scratch. Table~\ref{tab:srcip} and Figure~\ref{fig:srcip} report it. The rule was not met on any dataset. On Edge-IIoTset, federated DP improved greatly on the public model alone (+0.158 AUC) but not significantly on DP from scratch (+0.021, $p=0.31$). On TON-IoT the pattern reversed: a significant gain over scratch (+0.016) but not over the unstable public model (0.940 $\pm$ 0.056; +0.040, $p=0.20$). Bot-IoT remained saturated. All twelve mean differences were positive, but the confirmatory claim was not established. The split by source machine also exposes a large generalization gap: non-private AUC on Edge-IIoTset falls from 0.914 with a random public pool to 0.793 when public and private traffic come from different machines.
 
 \begin{table}[H]
-\caption{Public pool from other source machines: test AUC (mean $\pm$ standard deviation over 10 seeds). $\Delta$ columns: Public + DP minus Public only, and minus Scratch. $p$ values are Holm-adjusted over the 12-test family.\label{tab:srcip}}
+\caption{Public pool from other source machines: test AUC (mean over 10 seeds; 95\% confidence intervals in Figure~\ref{fig:srcip}). $\Delta$ columns: Public + DP minus Public only, and minus Scratch. $p$ values are Holm-adjusted over the 12-test family.\label{tab:srcip}}
 \begin{adjustwidth}{-\extralength}{0cm}
-\centering
-\footnotesize
-\begin{tabular}{lcccccccccc}
+\small
+\begin{tabularx}{\fulllength}{lcYYYYYYYY}
 \toprule
 \textbf{Dataset} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta_{\mathrm{pub}}$ & $\Delta_{\mathrm{scr}}$ & $p_{\mathrm{pub}}$ & $p_{\mathrm{scr}}$ \\
 \midrule
 \tabinput{tables/tab_public_srcip.tex}
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{adjustwidth}
 \end{table}
 
-\begin{figure}[H]
-\includegraphics[width=\textwidth]{figures/fig_srcip.pdf}
+\begin{figure}[htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_srcip.pdf}
+\end{adjustwidth}
 \caption{Public pool from other source machines, $\varepsilon=3$: test AUC (mean and 95\% confidence interval over 10 seeds). Note the different vertical scales; Bot-IoT is saturated.\label{fig:srcip}}
 \end{figure}
 
@@ -316,17 +334,15 @@ RDP & R\'enyi differential privacy
 
 \begin{table}[H]
 \caption{Pre-declared comparisons of contrastive pretraining against FedAvg+DP (paired AUC difference; Holm-adjusted $p$ within the stated family).\label{tab:contrastive}}
-\begin{adjustwidth}{-\extralength}{0cm}
 \centering
 \small
-\begin{tabular}{llcccccc}
+\begin{tabular}{llccccc}
 \toprule
 \textbf{Variant} & \textbf{Labels} & \textbf{Dataset} & \textbf{Seeds} & $\Delta$\textbf{AUC} & $p$ \textbf{(Holm)} & \textbf{Family} \\
 \midrule
 \tabinput{tables/tab_contrastive_tests.tex}
 \bottomrule
 \end{tabular}
-\end{adjustwidth}
 \end{table}
 
 \begin{adjustwidth}{-\extralength}{0cm}
