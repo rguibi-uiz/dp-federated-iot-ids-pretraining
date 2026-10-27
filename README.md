@@ -41,6 +41,7 @@ reports/     data-cleaning and diagnostic reports (committed)
 - [x] Step 1: cleaned datasets + diagnostics (`reports/`)
 - [x] Step 2: main grid, label fraction 0.2, 10 seeds (`reports/summary_lf0.2.md`). Result: Fed-CSSL-DP does not beat FedAvg+DP on clean data
 - [x] Pre-declared follow-up (label fractions 0.05/0.1, warm-up 5/10): no variant meets the rule (`reports/followup_decision.md`)
+- [x] Confirmatory test (warm-up 5, 5% labels, 30 fresh seeds): NOT CONFIRMED (`reports/confirmatory_decision.md`)
 - [ ] Step 3: end-to-end DP variant (on hold)
 - [ ] Step 4: stronger MIA
 - [ ] Step 5: unified statistics, 10 seeds
