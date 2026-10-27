@@ -4,6 +4,7 @@ Writes reports/public_confirmatory_decision.md and prints it.
 """
 
 import json
+import sys
 
 import numpy as np
 from scipy import stats
@@ -12,10 +13,15 @@ from evaluate_followup import holm
 from run_public_confirm import SEEDS, SETTINGS
 
 TARGETS = [3, 8]
+# Default: the original pre-declared run. "v2": the corrected re-execution (public-only preprocessing),
+# evaluated with the same rule (reports/PLAN_2026-10-27_audit_corrections.md).
+V2 = len(sys.argv) > 1 and sys.argv[1] == "v2"
+ROOT = "outputs_public_confirm_v2" if V2 else "outputs_public_confirm"
+REPORT = "public_confirmatory_decision_v2" if V2 else "public_confirmatory_decision"
 
 
 def values(setting, name, metric):
-    return np.array([json.load(open(f"outputs_public_confirm/{setting}/{name}/seed_{s}.json"))[metric]
+    return np.array([json.load(open(f"{ROOT}/{setting}/{name}/seed_{s}.json"))[metric]
                      for s in SEEDS])
 
 
@@ -65,7 +71,7 @@ def main():
               f"\nRealistic claim (also TON-IoT source-IP, ε = 3): "
               f"**{'CONFIRMED' if real_ok else 'NOT CONFIRMED'}**\n"]
     text = "\n".join(lines)
-    open("reports/public_confirmatory_decision.md", "w").write(text)
+    open(f"reports/{REPORT}.md", "w").write(text)
     print(text)
 
 

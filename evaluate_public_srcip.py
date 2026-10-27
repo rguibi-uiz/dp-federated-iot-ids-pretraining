@@ -4,6 +4,7 @@ Writes reports/public_srcip_decision.md and prints it.
 """
 
 import json
+import sys
 
 import numpy as np
 from scipy import stats
@@ -12,10 +13,15 @@ from evaluate_followup import holm
 from run_public_srcip import DATASETS, SEEDS
 
 TARGETS = [3, 8]
+# Default: the original pre-declared run. "v2": the corrected re-execution (public-only preprocessing),
+# evaluated with the same rule (reports/PLAN_2026-10-27_audit_corrections.md).
+V2 = len(sys.argv) > 1 and sys.argv[1] == "v2"
+ROOT = "outputs_public_srcip_v2" if V2 else "outputs_public_srcip"
+REPORT = "public_srcip_decision_v2" if V2 else "public_srcip_decision"
 
 
 def values(ds, name, metric):
-    return np.array([json.load(open(f"outputs_public_srcip/{ds}/{name}/seed_{s}.json"))[metric] for s in SEEDS])
+    return np.array([json.load(open(f"{ROOT}/{ds}/{name}/seed_{s}.json"))[metric] for s in SEEDS])
 
 
 def paired(ds, a, b, metric="auc"):
@@ -55,7 +61,7 @@ def main():
     lines.append(f"\nDatasets where pub_sup DP (ε = 3) beats BOTH public-only and scratch: {wins or 'none'} "
                  f"→ **{verdict}** (rule: ≥ 2 of 3).\n")
     text = "\n".join(lines)
-    open("reports/public_srcip_decision.md", "w").write(text)
+    open(f"reports/{REPORT}.md", "w").write(text)
     print(text)
 
 

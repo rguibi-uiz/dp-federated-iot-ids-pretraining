@@ -13,21 +13,28 @@ from src.model import FedCSSLModel
 
 def srcip_public(groups, y, rng, target=0.2, band=(0.1, 0.3), tries=5000):
     """Indices of a public pool made of whole source IPs: the pool is closest to `target` of
-    the rows, and holds between band[0] and band[1] of each class."""
-    ips = np.unique(groups)
+    the rows, and holds between band[0] and band[1] of each class.
+
+    Works on per-IP class counts; the shares are the same integer ratios as computing them over
+    rows, so the selected pool is identical to the row-wise search (tests/test_machine_disjointness.py)."""
+    ips, inv = np.unique(groups, return_inverse=True)
+    counts = np.stack([np.bincount(inv[y == c], minlength=len(ips)) for c in (0, 1)])
+    totals = counts.sum(1)
     best, best_gap = None, np.inf
     for _ in range(tries):
         chosen = rng.choice(ips, rng.integers(1, len(ips)), replace=False)
-        mask = np.isin(groups, chosen)
-        shares = [mask[y == c].mean() for c in (0, 1)]
+        sel = np.isin(ips, chosen)
+        picked = counts[:, sel].sum(1)
+        shares = picked / totals
         if not all(band[0] <= s <= band[1] for s in shares):
             continue
-        gap = abs(mask.mean() - target)
+        gap = abs(picked.sum() / len(y) - target)
         if gap < best_gap:
-            best, best_gap = mask, gap
+            best, best_gap = sel, gap
     if best is None:
         raise ValueError("no source-IP subset satisfies the class-share band")
-    return np.where(best)[0], np.where(~best)[0]
+    mask = best[inv]
+    return np.where(mask)[0], np.where(~mask)[0]
 
 
 def fit_public_preprocessing(Xraw_pub):

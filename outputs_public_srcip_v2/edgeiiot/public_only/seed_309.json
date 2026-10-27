@@ -1,0 +1,23 @@
+{
+ "method": "public_only",
+ "seed": 309,
+ "accuracy": 0.613031220632766,
+ "precision": 0.7017543859649122,
+ "recall": 0.39273031125966157,
+ "f1": 0.5036163943209215,
+ "auc": 0.679004244707635,
+ "fpr": 0.16680584551148225,
+ "tn": 3991,
+ "fp": 799,
+ "fn": 2907,
+ "tp": 1880,
+ "pr_auc": 0.7274069132857576,
+ "tpr_at_fpr1": 0.24378525172341758,
+ "dataset": "edgeiiot",
+ "srcip_method": "public_only",
+ "n_public": 5671,
+ "preprocess": "public",
+ "n_features": 16,
+ "public_attack_frac": 0.417915711514724,
+ "runtime_s": 85.47004246711731
+}
