@@ -1,0 +1,19 @@
+{
+ "method": "public_only",
+ "seed": 304,
+ "accuracy": 0.6486931693388974,
+ "precision": 0.7111995451961342,
+ "recall": 0.5340448239060832,
+ "f1": 0.61002072412532,
+ "auc": 0.7863665386675653,
+ "fpr": 0.22981225966975796,
+ "tn": 3405,
+ "fp": 1016,
+ "fn": 2183,
+ "tp": 2502,
+ "dataset": "toniot",
+ "srcip_method": "public_only",
+ "n_public": 7666,
+ "public_attack_frac": 0.38468562483694235,
+ "runtime_s": 139.02880787849426
+}
