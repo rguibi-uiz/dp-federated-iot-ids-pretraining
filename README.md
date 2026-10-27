@@ -39,7 +39,7 @@ reports/     data-cleaning and diagnostic reports (committed)
 ## Status
 
 - [x] Step 1: cleaned datasets + diagnostics (`reports/`)
-- [ ] Step 2: port experiments onto `data_clean/` with fixes 2–3
+- [x] Step 2: main grid, label fraction 0.2, 10 seeds (`reports/summary_lf0.2.md`). Result: Fed-CSSL-DP does not beat FedAvg+DP on clean data
 - [ ] Step 3: end-to-end DP variant
 - [ ] Step 4: stronger MIA
 - [ ] Step 5: unified statistics, 10 seeds
