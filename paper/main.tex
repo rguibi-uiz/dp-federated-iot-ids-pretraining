@@ -22,7 +22,7 @@
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 \input{tables/values}
 
-\Title{What Actually Helps Differentially Private Federated Intrusion Detection for the Internet of Things? A Leakage-Controlled Evaluation of Contrastive and Public-Data Pretraining}
+\Title{What Actually Helps Differentially Private Federated Intrusion Detection for the Internet of Things? A Leakage-Controlled Evaluation of Self-Supervised and Public-Data Pretraining}
 
 \newcommand{\orcidauthorA}{0009-0004-7476-0878}
 
@@ -36,7 +36,7 @@ $^{2}$ \quad LabSiv Laboratory, SCCAM Team, Technology High School, Ibn Zohr Uni
 
 \corres{Correspondence: rguibi.arjdal@edu.uiz.ac.ma}
 
-\abstract{Federated intrusion detection for the Internet of Things (IoT) is often combined with differential privacy (DP) and with pretraining that is meant to offset the accuracy lost to DP noise. We test which pretraining strategies actually help, under a leakage-controlled protocol. We first show that the standard random split of TON-IoT places exact copies of 55.9\% of the test records in the training set, which explains its near-perfect reported scores. On deduplicated Bot-IoT, TON-IoT and Edge-IIoTset, with disjoint labeled and unlabeled pools, exact privacy accounting and Holm-corrected tests fixed before each experiment, contrastive self-supervised pretraining never reliably improved federated DP training: it was significantly worse on two datasets at 20\% labels, and no pre-declared variant (5--20\% labels, warm-up schedules, 30 confirmatory seeds) passed. Supervised pretraining on a small labeled public pool did help: at an end-to-end $\varepsilon=3$ it raised the area under the ROC curve over DP training from scratch in all 14 tested settings. However, when the public data matched the private distribution, the public model alone was already as accurate, and when it came from other machines the benefit over both baselines was not confirmed. We release the protocol and code so that these comparisons can be reproduced.}
+\abstract{Differentially private (DP) federated intrusion detection for the Internet of Things (IoT) is often paired with pretraining meant to offset the accuracy lost to DP noise. We test which pretraining helps on Edge-IIoTset, TON-IoT and Bot-IoT under a leakage-controlled protocol. The standard random split of TON-IoT places exact copies of 55.9\% of test records in training; we deduplicate before splitting, fit all preprocessing of the public-data experiments on public records only, account privacy per client with two accountants, and fix every confirmatory test before running it. Self-supervised pretraining on unlabeled client traffic, contrastive or masked-feature reconstruction, never reliably improved federated DP training and was significantly worse when repeated every round. Supervised pretraining on a small labeled public pool, which keeps the guarantee end-to-end for the private clients, raised the area under the ROC curve over DP training from scratch in all 14 pre-declared comparisons at $\varepsilon\in\{3,8\}$. Yet the public model alone was as accurate whenever public and private traffic shared a distribution, and with public traffic from other machines the advantage over both baselines was not confirmed. At a 1\% attack rate, the private models reached at most 0.08 (Edge-IIoTset) and 0.18 (TON-IoT) precision.}
 
 \keyword{federated learning; differential privacy; intrusion detection; Internet of Things; self-supervised learning; public data; data leakage; reproducibility}
 
@@ -46,51 +46,66 @@ $^{2}$ \quad LabSiv Laboratory, SCCAM Team, Technology High School, Ibn Zohr Uni
 
 Intrusion detection systems (IDSs) for the Internet of Things (IoT) are increasingly trained with federated learning (FL)~\cite{mcmahan2017communication,kairouz2021advances,rguibi2025crc}, so that raw traffic stays on the gateways that collect it. Because shared model updates can still leak information about local records~\cite{zhu2019deep,geiping2020inverting,shokri2017membership}, FL is often combined with differentially private stochastic gradient descent (DP-SGD)~\cite{abadi2016deep}. DP-SGD costs accuracy, and two families of remedies are widely proposed: self-supervised pretraining on unlabeled local traffic~\cite{chen2020simple,yoon2020vime,zhuang2021collaborative}, and pretraining on public data~\cite{tramer2021differentially,de2022unlocking,amid2022public}. Because IoT gateways have limited computing resources, the detection models themselves are usually kept small~\cite{arjdal2025edge}.
 
-Evaluating these remedies on IoT benchmarks is harder than it looks. Benchmark traffic contains many repeated flows, binary detection on several datasets is near ceiling, and a pipeline in which unprivatized pretraining sees the same records as private fine-tuning does not inherit the record-level DP guarantee of the fine-tuning stage. Each of these can produce a positive result that does not hold. Pitfalls of this kind are documented for machine learning in security~\cite{arp2022dos,engelen2021troubleshooting} and for machine-learning-based science more broadly~\cite{kapoor2023leakage}.
+Evaluating these remedies on IoT benchmarks is harder than it looks. Benchmark traffic contains many repeated flows; binary detection on several datasets is near ceiling; a pipeline in which unprivatized pretraining sees the same records as private fine-tuning does not inherit the record-level guarantee of the fine-tuning stage; and preprocessing fitted on all training data quietly uses private records. Each of these can produce a positive result that does not hold. Pitfalls of this kind are documented for machine learning in security~\cite{arp2022dos,engelen2021troubleshooting} and for machine-learning-based science more broadly~\cite{kapoor2023leakage}.
 
-This paper asks a narrow question: \emph{under a leakage-controlled protocol, does pretraining help federated DP intrusion detection on standard IoT benchmarks, and which kind?} We make the following contributions.
+We therefore ask three questions under a leakage-controlled protocol:
+\begin{itemize}
+\item[] \textbf{RQ1}: Does self-supervised pretraining on unlabeled client traffic improve federated DP intrusion detection?
+\item[] \textbf{RQ2}: Does supervised pretraining on public data improve it beyond both DP training from scratch and the public model alone?
+\item[] \textbf{RQ3}: How do duplicate removal, source-machine separation, the privacy boundary and operational metrics change these conclusions?
+\end{itemize}
 
+Our contributions are as follows.
 \begin{enumerate}
-\item \textbf{A leakage audit of three IoT benchmarks.} In the processed TON-IoT network data used with a random 80/20 split, 55.9\% of test records are exact copies of training records; after deduplication, 117,311 of 211,043 rows (56\%) disappear. Bot-IoT and Edge-IIoTset are much less affected (0\% and 2.3\%). We provide a cleaning pipeline that deduplicates before splitting and fits all preprocessing on training data only (Section~\ref{sec:leakage}).
-\item \textbf{A pre-declared evaluation protocol.} Every confirmatory comparison in this paper was fixed in a committed plan (data, seeds, metrics, decision rule) before its runs started~\cite{nosek2018preregistration}, with paired tests and Holm correction~\cite{holm1979simple}. Privacy is accounted per client with two independent accountants (R\'enyi DP~\cite{mironov2017renyi,mironov2019renyi} and privacy-loss-random-variable composition~\cite{gopi2021numerical}), and, where a target $\varepsilon$ is set, the noise level is calibrated so that the worst-case client meets it exactly (Section~\ref{sec:method}).
-\item \textbf{A robust negative result for contrastive pretraining.} With disjoint labeled and unlabeled pools, contrastive pretraining on unlabeled client traffic was significantly worse than plain FedAvg+DP on two of three datasets at 20\% labels. No pre-declared variant passed: label fractions of 5\% and 10\%, contrastive warm-up schedules, a 30-seed confirmatory test, or contrastive pretraining on public data (Section~\ref{sec:contrastive}).
-\item \textbf{A qualified positive result for public supervised pretraining.} Pretraining on a small labeled public pool and then running federated DP gives end-to-end DP for the private clients and raised AUC over DP from scratch in all 14 pre-declared settings at $\varepsilon\in\{3,8\}$. Two controls qualify this. When the public pool matches the private distribution, the public model alone is as accurate. When the public pool comes from other source machines, the advantage over both baselines was not confirmed (Section~\ref{sec:public}).
+\item \textbf{A leakage audit.} In the processed TON-IoT network data with a random 80/20 split, 55.9\% of test records are exact copies of training records; deduplication removes 117,311 of 211,043 rows. Bot-IoT and Edge-IIoTset are much less affected (0\% and 2.3\%). We also show that fitting column selection and imputation on all training data leaks private statistics into the ``public'' model, and we correct it (Section~\ref{sec:leakage}).
+\item \textbf{A stated privacy boundary.} We give a record-level guarantee per client with its exact conditions and exclusions (Proposition~\ref{prop:dp}), check the implementation against it with automated tests, and report every budget with two independent numerical accountants (Section~\ref{sec:threat}).
+\item \textbf{A pre-declared evaluation.} Every confirmatory comparison was fixed in a committed plan before its runs~\cite{nosek2018preregistration}, with paired tests and Holm correction~\cite{holm1979simple}; exploratory additions are labeled as such (Section~\ref{sec:method}).
+\item \textbf{A negative result for self-supervised pretraining} that holds for two objectives (contrastive and masked-feature reconstruction), across label fractions and schedules, and whose cause a linear-probe diagnostic narrows down (Section~\ref{sec:contrastive}).
+\item \textbf{A qualified result for public pretraining.} It always beat DP from scratch, but the public model alone was as accurate on in-distribution public data, and private training added value only where the public model was poor (Section~\ref{sec:public}). Operational metrics at realistic attack rates show how little of the AUC differences survives as usable precision (Section~\ref{sec:operational}).
 \end{enumerate}
 
-These results do not show that pretraining is useless for private intrusion detection in general. They show that, on these benchmarks and at these privacy levels, the gains that are easy to obtain disappear under controlled evaluation, and that the evaluation design determines the conclusion.
+These results do not show that pretraining is useless for private intrusion detection in general. They show that, on these benchmarks and at these privacy levels, the gains that are easy to obtain disappear under controlled evaluation.
 
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Federated Intrusion Detection}
-FL has been applied to IoT intrusion detection on Bot-IoT, TON-IoT and Edge-IIoTset~\cite{moustafa2019botiot,alsaedi2020toniot,ferrag2022edgeiiotset,belarbi2023federated,arisdakessian2022survey,lavaur2022evolution}, including recurrent models for real-time anomaly detection~\cite{arjdal2025fedrnn}. Heterogeneous client data degrade FedAvg~\cite{zhao2018federated,hsu2019measuring}, which motivated FedProx~\cite{li2020federated}, SCAFFOLD~\cite{karimireddy2020scaffold} and representation-level methods such as MOON~\cite{li2021model}. Centralized detectors that adapt to changing IoT traffic have also been proposed~\cite{arjdal2025adaptive}. Most federated IDS studies evaluate on random record-level splits.
+\subsection{Federated and Private Intrusion Detection}
+FL has been applied to IoT intrusion detection on Bot-IoT, TON-IoT and Edge-IIoTset~\cite{moustafa2019botiot,alsaedi2020toniot,ferrag2022edgeiiotset,belarbi2023federated,arisdakessian2022survey,lavaur2022evolution}, including recurrent models for real-time anomaly detection~\cite{arjdal2025fedrnn}. Heterogeneous client data degrade FedAvg~\cite{zhao2018federated,hsu2019measuring}, which motivated FedProx~\cite{li2020federated}, SCAFFOLD~\cite{karimireddy2020scaffold} and representation-level methods such as MOON~\cite{li2021model}. Centralized detectors that adapt to changing IoT traffic have also been proposed~\cite{arjdal2025adaptive}. Differentially private federated IDSs exist for industrial IoT, with decentralized aggregation~\cite{friha2023twodfids}, and for clients with heterogeneous privacy requirements~\cite{chathoth2021federated}. None of the works we found compares pretraining strategies under DP against a public-only baseline, and most evaluate on random record-level splits without reporting train--test duplication.
 
 \subsection{Differential Privacy in FL}
-DP-SGD clips per-sample gradients and adds Gaussian noise~\cite{abadi2016deep}; the privacy loss is composed with R\'enyi DP~\cite{mironov2017renyi}, with exact bounds for the Poisson-subsampled Gaussian mechanism~\cite{mironov2019renyi}, or numerically~\cite{gopi2021numerical}. In FL, guarantees can be record-level (DP-SGD on each client) or client-level~\cite{mcmahan2018learning,geyer2018differentially}. Split learning offers a different trade-off, sharing intermediate activations instead of model weights~\cite{arjdal2024privacy}. We use record-level DP for an honest-but-curious server, implemented with Opacus~\cite{yousefpour2021opacus}.
+DP-SGD clips per-sample gradients and adds Gaussian noise~\cite{abadi2016deep}; the privacy loss is composed with R\'enyi DP~\cite{mironov2017renyi}, with bounds for the Poisson-subsampled Gaussian mechanism~\cite{mironov2019renyi}, or numerically~\cite{gopi2021numerical}. In FL, guarantees can be record-level (DP-SGD on each client) or client-level~\cite{mcmahan2018learning,geyer2018differentially}. Split learning offers a different trade-off, sharing intermediate activations instead of model weights~\cite{arjdal2024privacy}. We use record-level DP for an honest-but-curious server, implemented with Opacus~\cite{yousefpour2021opacus}.
 
-\subsection{Self-Supervised and Federated Self-Supervised Learning}
-Contrastive methods~\cite{chen2020simple,he2020momentum,grill2020bootstrap} and tabular self-supervision~\cite{yoon2020vime} learn representations without labels. Federated variants aggregate self-supervised encoders across clients~\cite{zhuang2021collaborative,zhuang2022divergence,lubana2022orchestra}. A common design for private IDS places contrastive pretraining outside the DP mechanism. If pretraining uses the same records as private fine-tuning, the formal guarantee no longer covers those records.
+\subsection{Self-Supervised Learning for Tabular and Federated Data}
+Contrastive methods~\cite{chen2020simple,he2020momentum,grill2020bootstrap} and tabular objectives such as feature corruption~\cite{bahri2022scarf} and masked-feature reconstruction~\cite{yoon2020vime} learn representations without labels. Federated variants aggregate self-supervised encoders across clients~\cite{zhuang2021collaborative,zhuang2022divergence,lubana2022orchestra}. A common design for private IDSs places self-supervised pretraining outside the DP mechanism; if pretraining uses the same records as private fine-tuning, the formal guarantee no longer covers those records.
 
 \subsection{Public Data for Private Learning}
-Pretraining on public data is among the most effective ways to reduce the utility cost of DP~\cite{tramer2021differentially,de2022unlocking}, and public data can also guide private optimization directly~\cite{amid2022public}. Because public data carry no privacy cost, the guarantee for the private clients is end-to-end.
+Pretraining on public data is among the most effective ways to reduce the utility cost of DP~\cite{tramer2021differentially,de2022unlocking}, and public data can also guide private optimization directly~\cite{amid2022public}. The guarantee for the private clients is end-to-end only if nothing derived from their data, including preprocessing statistics, enters the released model outside the DP mechanism.
 
 \subsection{Leakage and Evaluation Pitfalls}
-Duplicates across splits, label leakage and spurious features inflate reported accuracy in security datasets~\cite{arp2022dos,engelen2021troubleshooting} and in applied machine learning generally~\cite{kapoor2023leakage}. Membership-inference attacks~\cite{shokri2017membership,carlini2022membership} are the usual empirical check on privacy claims; on a split with heavy train--test duplication, membership is ill-defined.
+Duplicates across splits, label leakage and spurious features inflate reported accuracy in security datasets~\cite{arp2022dos,engelen2021troubleshooting} and in applied machine learning generally~\cite{kapoor2023leakage}. Membership-inference attacks~\cite{shokri2017membership,carlini2022membership} are the usual empirical check on privacy; on a split with heavy train--test duplication, membership is ill-defined.
 
-\section{Threat Model and Privacy Definition}
+\section{Threat Model and Privacy Guarantee}
 \label{sec:threat}
 
-A server coordinates $K$ IoT clients and is honest-but-curious: it follows the protocol but may analyze every update it receives. Clients do not collude with the server. We use record-level $(\varepsilon,\delta)$-DP with add/remove adjacency over a client's private records, with $\delta=10^{-5}$.
+A server coordinates $K$ IoT clients and is honest-but-curious: it follows the protocol but may analyze every update it receives. Clients do not collude with the server. We distinguish five kinds of data: (A) raw records in the dataset releases; (B) the cleaned benchmark (encoded, deduplicated, balanced, split); (C) a public pool drawn from the training part of B; (D) private client datasets $D_1,\dots,D_K$, the rest of the training part, partitioned over clients; and (E) the held-out test set.
 
-We distinguish two guarantees. A \emph{conditional} guarantee covers only the labeled records used by DP-SGD, holding fixed an unprivatized pretraining dataset and its encoder. It holds only if the pretraining and fine-tuning records are disjoint. An \emph{end-to-end} guarantee covers every private record that influences the released model. Contrastive pretraining on unlabeled client traffic (Section~\ref{sec:contrastive}) gives a conditional guarantee at best. Pretraining on public data (Section~\ref{sec:public}) gives an end-to-end guarantee for the private clients, because the public data are, by assumption, already published.
+\textbf{Adjacency.} $D_k \simeq D_k'$ if one is obtained from the other by adding or removing one record; the sampling rate $q_k$, which depends on the client's dataset size, is treated as a public parameter.
+
+\begin{Proposition}\label{prop:dp}
+Fix the cleaned benchmark, the public pool $C$, the client partition, the client-selection schedule (drawn before training, independently of the data), the public initialization (a function of $C$ and a seed), all hyperparameters, and the client sizes. Assume every feature transform is a function of $C$ only. Then for each client $k$ the server's transcript (all local models returned by client $k$) is $(\varepsilon_k,\delta+\delta_e)$-DP with respect to $D_k\simeq D_k'$, where $\varepsilon_k$ is the R\'enyi-to-DP conversion of $s_k$ composed Poisson-subsampled Gaussian mechanisms with rate $q_k$, noise multiplier $\sigma$ and sensitivity $C_{\mathrm{clip}}$, $s_k$ is the number of DP-SGD steps client $k$ executed, $\delta=10^{-5}$, and $\delta_e<10^{-15}$. The record-level guarantee for the federation is $\max_k\varepsilon_k$.
+\end{Proposition}
+
+\textit{Proof sketch.} Each local step Poisson-samples a batch, clips per-sample gradients to norm $C_{\mathrm{clip}}$, sums them and adds $\mathcal{N}(0,\sigma^2C_{\mathrm{clip}}^2I)$; under add/remove adjacency the sum has sensitivity $C_{\mathrm{clip}}$, so the step is the Poisson-subsampled Gaussian mechanism, whose R\'enyi DP is bounded in~\cite{mironov2019renyi}. Scaling, the proximal pull, Adam's moments and weight decay depend only on the noisy gradient, the current weights and public quantities, so they are post-processing. The weights at each step depend on earlier outputs of client $k$ and on other clients' updates, which do not change under $D_k\simeq D_k'$; R\'enyi DP composes under such adaptive choices~\cite{mironov2017renyi}. FedAvg aggregation and broadcast are post-processing. The conversion to $(\varepsilon,\delta)$ follows~\cite{mironov2017renyi,yousefpour2021opacus}. The implementation omits the noise when a Poisson batch is empty; that event has probability below $3\cdot10^{-20}$ per step for every client size used, and a union bound over all steps gives $\delta_e$. Each record belongs to one client, so the federation-level guarantee is the worst client's. $\square$
+
+\textbf{What the guarantee does not cover.} (i) Raw records before benchmark construction: encoding, deduplication, ambiguous-row removal, class balancing, the train/test split, the client partition and the choice of public source machines all use the whole dataset, so changing one raw record can change which records exist in $D_k$. (ii) In the self-supervised setting of Section~\ref{sec:contrastive}, each client's unlabeled pool $U_k$ is used without DP; the proposition holds for its disjoint labeled pool only, conditional on $U_k$. (iii) Public-data experiments run before the correction described in Section~\ref{sec:leakage}, whose column selection and imputation used private records (reported in Appendix~\ref{app:corrected}). (iv) Changes in client sizes, floating-point attacks on the noise sampler (Opacus' secure mode was off), malicious servers and colluding clients.
 
 \section{Leakage Audit and Data Preparation}
 \label{sec:leakage}
 
-We use the TON-IoT network dataset~\cite{alsaedi2020toniot}, Bot-IoT~\cite{moustafa2019botiot} and the machine-learning subset of Edge-IIoTset~\cite{ferrag2022edgeiiotset}, each as a binary (benign/attack) task. Identifiers (IP addresses, ports, timestamps, flow IDs) and, for Edge-IIoTset, the payload and URI columns that the dataset authors flag as leaky, are removed.
+We use the TON-IoT network dataset~\cite{alsaedi2020toniot}, Bot-IoT~\cite{moustafa2019botiot} and the machine-learning subset of Edge-IIoTset~\cite{ferrag2022edgeiiotset}, each as a binary (benign/attack) task. Our TON-IoT copy of the train--test network file has 211,043 records (50,000 normal and all 161,043 attack records), whereas the official release has 461,043 (300,000 normal); it is therefore a subset with downsampled normal traffic, and the balanced dataset size is limited by its normal records. The Edge-IIoTset machine-learning file (157,800 records) and the 74 Bot-IoT files (all 9,543 normal records) match the official releases in size. Identifiers (IP addresses, ports, timestamps, flow IDs) and, for Edge-IIoTset, the payload and URI columns that the dataset authors flag as leaky are removed from the features; source IPs are kept aside to build source-machine splits.
 
 \subsection{Cleaning Pipeline}
-After encoding, exact duplicates (identical features and label) are removed \emph{before} the train/test split, and feature vectors that occur with both labels are dropped as ambiguous. Classes are balanced by undersampling, and an 80/20 stratified split is drawn. Column filtering (more than 50\% missing values, constant columns), median imputation and standardization are fitted on the training split only. Dropping columns can make distinct rows identical, so the data are deduplicated again on the retained features, and test rows identical to a training row after imputation are removed. Table~\ref{tab:leakage} summarizes the effect.
+After encoding, exact duplicates (identical features and label) are removed \emph{before} the train/test split, and feature vectors that occur with both labels are dropped as ambiguous. Classes are balanced by undersampling and an 80/20 stratified split is drawn. For the self-supervised experiments, column filtering (more than 50\% missing values, constant columns), median imputation and standardization are fitted on the training split. For the public-data experiments, the same three steps are fitted on the public pool only and then applied unchanged to private and test records, so that no private record influences the transform. Table~\ref{tab:leakage} summarizes the cleaning.
 
 \begin{table}[H]
 \caption{Effect of the cleaning pipeline. ``Rows loaded'' for Bot-IoT is the loaded subset (all benign records plus a per-file sample of attacks), not the full dataset. ``Test in train'': share of test records that are exact copies of a training record under the original preprocessing with a random split; ``Cleaned'': the same share after cleaning.\label{tab:leakage}}
@@ -106,7 +121,7 @@ After encoding, exact duplicates (identical features and label) are removed \emp
 \end{adjustwidth}
 \end{table}
 
-TON-IoT is the outlier: more than half of its rows are repeats, and with the original preprocessing 55.9\% of test records also appear in training. Table~\ref{tab:split} shows what this does to a centralized gradient-boosting classifier: perfect scores on the original split, and slightly lower but still near-ceiling scores after deduplication and under a split by source IP, where test traffic comes from machines never seen in training. The duplicates explain the perfect scores but not the general ease of the task, which holds even across machines. One further consequence matters for privacy evaluation: when most test records are copies of training records, ``non-members'' in a membership-inference attack are in fact members, so an attack AUC near 0.5 on such a split is uninformative.
+TON-IoT is the outlier: more than half of its rows are repeats. Table~\ref{tab:split} shows the effect on a centralized gradient-boosting classifier: perfect scores on the original split, and slightly lower but still near-ceiling scores after deduplication and under a split by source IP, where test traffic comes from machines never seen in training. The duplicates explain the perfect scores but not the general ease of the task. One further consequence matters for privacy evaluation: when most test records are copies of training records, ``non-members'' in a membership-inference attack are in fact members, so an attack AUC near 0.5 on such a split is uninformative.
 
 \begin{table}[H]
 \caption{Centralized classifiers on TON-IoT under three splits (test F1 and area under the ROC curve).\label{tab:split}}
@@ -122,7 +137,9 @@ TON-IoT is the outlier: more than half of its rows are repeats, and with the ori
 \end{tabular}
 \end{table}
 
-Even after exact deduplication, TON-IoT contains many near-duplicates: for 90\% of test records, the nearest training record lies within $10^{-3}$ in standardized feature space, typically differing only in the microseconds of the flow duration. This reflects repetitive traffic such as scans and floods rather than a preprocessing error, but it means random record-level splits on TON-IoT measure recognition of repeated patterns more than generalization.
+Even after exact deduplication, TON-IoT contains many near-duplicates: for 90\% of a random sample of 5000 test records, the nearest training record lies within $10^{-3}$ in standardized feature space, typically differing only in the microseconds of the flow duration. This reflects repetitive traffic such as scans and floods rather than a preprocessing error, but it means that random record-level splits on TON-IoT measure recognition of repeated patterns more than generalization.
+
+\textbf{Private statistics in preprocessing.} Our first public-data experiments selected columns and imputed missing values with statistics computed on the whole training split, which includes the private clients' records. On Edge-IIoTset, 10.7\% of training rows have imputed values. Refitting on the public pool alone changes the retained features markedly when the public pool comes from other machines (Edge-IIoTset 16 instead of 29 columns; TON-IoT 27 instead of 35), because many columns are constant within the public machines' traffic. All public-data results in Section~\ref{sec:public} use the corrected preprocessing; Appendix~\ref{app:corrected} compares them with the original runs, which used the same seeds, public pools and client partitions.
 
 \section{Method and Evaluation Protocol}
 \label{sec:method}
@@ -134,17 +151,17 @@ Figure~\ref{fig:design} summarizes the experimental design.
 \centering
 \input{figures/fig_design.tex}
 \end{adjustwidth}
-\caption{Experimental design. Records are deduplicated before the train/test split, and all preprocessing is fitted on the training set. Setup A (Section~\ref{sec:contrastive}) pretrains contrastively on each client's unlabeled pool and fine-tunes with DP-SGD on a disjoint labeled pool, which gives a conditional guarantee. Setup B (Section~\ref{sec:public}) pretrains on a public pool and runs DP-SGD on fully labeled private clients, which gives an end-to-end guarantee for every private record. Both setups use the same federated training and the same untouched test set.\label{fig:design}}
+\caption{Experimental design. Records are deduplicated before the train/test split. Setup A (Section~\ref{sec:contrastive}) pretrains on each client's unlabeled pool without DP and fine-tunes with DP-SGD on a disjoint labeled pool, which gives a conditional guarantee. Setup B (Section~\ref{sec:public}) pretrains on a public pool, fits all preprocessing on that pool, and runs DP-SGD on fully labeled private clients, which gives the end-to-end guarantee of Proposition~\ref{prop:dp}. Both setups use the same federated training and the same untouched test set.\label{fig:design}}
 \end{figure}
 
 \subsection{Model and Federated Training}
-All methods share a compact model, in line with lightweight detectors designed for resource-constrained IoT gateways~\cite{arjdal2025edge}: a multilayer perceptron encoder ($d\rightarrow128\rightarrow128\rightarrow64$, ReLU), a linear classifier ($64\rightarrow2$) and, for contrastive learning, a projection head ($64\rightarrow64\rightarrow32$, $\ell_2$-normalized). Training data are partitioned over $K=10$ clients with a Dirichlet label skew ($\alpha=0.5$)~\cite{hsu2019measuring}, redrawn for every seed. Training runs for 30 rounds; in each round 6 clients are sampled, each runs one local epoch (batch 64, Adam, learning rate $10^{-3}$), and the server averages the returned weights in proportion to the clients' labeled set sizes. The model of the final round is released and evaluated; there is no data-dependent choice of round.
+All methods share a compact model, in line with lightweight detectors designed for resource-constrained IoT gateways~\cite{arjdal2025edge}: a multilayer perceptron encoder ($d\rightarrow128\rightarrow128\rightarrow64$, ReLU), a linear classifier ($64\rightarrow2$) and an auxiliary head used only by self-supervised objectives (a $64\rightarrow64\rightarrow32$ projection for contrastive learning; a linear $64\rightarrow d$ decoder for masked reconstruction). Training data are partitioned over $K=10$ clients with a Dirichlet label skew ($\alpha=0.5$)~\cite{hsu2019measuring}, redrawn for every seed. Training runs for 30 rounds; in each round 6 clients are sampled, each runs one local epoch (batch 64, Adam, learning rate $10^{-3}$), and the server averages the returned model states, auxiliary heads included, in proportion to the clients' labeled set sizes. The model of the final round is released and evaluated; there is no data-dependent choice of round, threshold or hyperparameter on test data.
 
 \subsection{Differential Privacy}
-Supervised local updates use DP-SGD with Poisson sampling (rate $q_k=1/\lceil n_k/64\rceil$ for a client with $n_k$ labeled records), per-sample clipping at $C=1$ and Gaussian noise with multiplier $\sigma$. Each client keeps one persistent accountant for the whole run and records every noisy step, so $\varepsilon$ is cumulative over rounds. We report the worst-case client under both an RDP accountant and a PRV accountant; the PRV bound is always slightly tighter. Where a target $\varepsilon$ is given, the client-selection schedule (which does not depend on the data) is drawn first and $\sigma$ is set by bisection so that the worst-case client reaches the target exactly. Table~\ref{tab:accounting} shows the per-client accounting for one representative run.
+Supervised local updates use DP-SGD with Poisson sampling (rate $q_k=1/\lceil n_k/64\rceil$ for a client with $n_k$ labeled records), per-sample clipping at $C_{\mathrm{clip}}=1$ and Gaussian noise with multiplier $\sigma$. Each client keeps one persistent accountant for the whole run and records every noisy step, so $\varepsilon$ is cumulative over rounds. We report the worst-case client under an R\'enyi DP (RDP) accountant~\cite{mironov2017renyi,mironov2019renyi} and a privacy-loss-random-variable (PRV) accountant~\cite{gopi2021numerical}. Both give numerical upper bounds, not the exact privacy loss; the PRV bound is always slightly tighter. Where a target $\varepsilon$ is given, the client-selection schedule (which does not depend on the data) is drawn first and $\sigma$ is set by bisection so that the worst-case client's RDP bound equals the target. Table~\ref{tab:accounting} shows the per-client accounting for one representative run; the number of executed steps per client is logged and checked against the accountant by automated tests.
 
 \begin{table}[H]
-\caption{Per-client privacy accounting for one run (Edge-IIoTset, public pool from other machines, public pretraining + DP, target $\varepsilon=3$, seed 300; calibrated $\sigma=\accSigma$). $q$: Poisson sampling rate; rounds: number of rounds in which the client was selected.\label{tab:accounting}}
+\caption{Per-client privacy accounting for one run (Edge-IIoTset, public pool from other machines, public pretraining + DP, target $\varepsilon=3$, seed 300, corrected preprocessing; calibrated $\sigma=\accSigma$). $q$: Poisson sampling rate; rounds: number of rounds in which the client was selected.\label{tab:accounting}}
 \centering
 \begin{tabular}{crrrrrr}
 \toprule
@@ -156,13 +173,16 @@ Supervised local updates use DP-SGD with Poisson sampling (rate $q_k=1/\lceil n_
 \end{table}
 
 \subsection{Methods}
-\emph{FedAvg+DP} trains from random initialization. \emph{FedProx+DP}~\cite{li2020federated} adds the proximal pull $\mu(w-w_{\mathrm{global}})$ to the noisy gradient at every step, after clipping and noise; this is data-independent given the current weights and therefore costs no privacy. \emph{Fed-CSSL-DP} runs, on each selected client, one epoch of contrastive pretraining (NT-Xent, temperature 0.2; one view with Gaussian noise of standard deviation 0.05, the other with 10\% feature masking) on that client's \emph{unlabeled} pool, followed by DP-SGD on its \emph{disjoint} labeled pool. The \emph{warm-up} variant runs contrastive pretraining only in the first $R_w$ rounds. \emph{Public pretraining} variants train a model for 20 epochs on a public pool, either contrastively without labels or with labels, and use it to initialize FedAvg+DP on the private clients. In the public settings, features are standardized with public-pool statistics.
+\emph{FedAvg+DP} trains from random initialization. \emph{FedProx+DP}~\cite{li2020federated} adds the proximal pull $\mu(w-w_{\mathrm{global}})$ to the noisy gradient at every step, after clipping and noise. In setup A, each client's data are split into a labeled pool (20\% unless stated) and a disjoint unlabeled pool; on each selected client, one epoch of self-supervised pretraining on the unlabeled pool precedes DP-SGD on the labeled pool, in every round or (warm-up) only in the first $R_w$ rounds. We test two objectives. \emph{Contrastive}: NT-Xent with temperature 0.2, one view with Gaussian noise of standard deviation 0.05 and the other with 10\% feature masking. \emph{Masked-feature reconstruction}: 10\% of features are zeroed and the clean input is reconstructed with a mean-squared error. In setup B, a model is trained for 20 epochs on a public pool, with labels (\emph{public + DP}) or contrastively, and initializes FedAvg+DP on the fully labeled private clients; the \emph{public-only} baseline is that public model without any federated training.
 
-\subsection{Statistics and Pre-declaration}
-All comparisons are paired by seed (the seed fixes the partition, the labeled/unlabeled split and the training randomness). We report paired $t$-tests, Wilcoxon signed-rank tests, 95\% confidence intervals of the mean difference and the standardized effect $d_z$, with sample standard deviations throughout. A non-significant test is reported as ``no significant difference detected'', never as equivalence. The main grid (Section~\ref{sec:contrastive_main}) was run first. Every later test was specified in a written plan, committed to version control before its runs, with fixed seeds (fresh seeds for confirmatory tests), a primary metric, a Holm-corrected family and a decision rule. Table~\ref{tab:protocol} lists them.
+\subsection{Metrics}
+We report the area under the ROC curve (AUC) as the primary metric, and F1, the false-positive rate (FPR), recall, the area under the precision--recall curve (PR-AUC) and the highest true-positive rate at FPR $\leq1\%$ (TPR@1\%FPR). Class decisions use the fixed threshold 0.5, chosen without test data. Because the balanced test sets do not reflect deployment, we also subsample attacks in the test set to 1\% of records (50 repetitions per run) and report precision and F1 at that prevalence.
+
+\subsection{Statistics and Pre-Declaration}
+All comparisons are paired by seed (the seed fixes the partition, the labeled/unlabeled or public/private split and the training randomness). We report paired $t$-tests, 95\% confidence intervals of the mean difference and sample standard deviations; non-significant tests are reported as ``no significant difference detected'', never as equivalence. The first grid (Section~\ref{sec:contrastive_main}) was run before any plan was written. Every later confirmatory test was specified in a written plan committed to version control before its runs, with fixed seeds (fresh seeds for confirmatory tests), a primary metric, a Holm-corrected family and a decision rule (Table~\ref{tab:protocol}). After a privacy audit, the two public-data tests were re-executed with corrected preprocessing under their original seeds and rules; a separate plan, also committed beforehand, lists those re-executions and the exploratory additions marked $^{*}$ in the tables, which have no decision rule and whose $p$-values are unadjusted.
 
 \begin{table}[H]
-\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule.\label{tab:protocol}}
+\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule. For the two public-data tests the verdict is given for the original run / the corrected re-execution.\label{tab:protocol}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \small
 \begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{4.0cm}lLll}
@@ -172,23 +192,23 @@ All comparisons are paired by seed (the seed fixes the partition, the labeled/un
 Contrastive: 5\%/10\% labels, warm-up 5/10 & 0--9 & A variant beats FedAvg+DP (F1 or AUC) on $\geq$2 of 3 datasets with no loss on the other metric & 48 tests, Holm & Not passed \\
 Contrastive warm-up 5, 5\% labels & 100--129 & Significant F1 gain on $\geq$2 of 3 datasets, no AUC loss & 3 + 3 tests, Holm & Not confirmed \\
 Public contrastive vs.\ scratch (pilot) & 0--4 & Significant AUC gain at $\varepsilon=8$ on both datasets & 2 tests, Holm & Failed \\
-Public supervised vs.\ scratch & 200--209 & Significant AUC gain, 5\% pool, $\varepsilon=3$, on $\geq$2 of 3 datasets & 14 tests, Holm & Confirmed \\
-Public from other machines vs.\ public-only \emph{and} scratch & 300--309 & Significant AUC gain over both at $\varepsilon=3$ on $\geq$2 of 3 datasets & 12 tests, Holm & Not confirmed \\
+Public supervised vs.\ scratch & 200--209 & Significant AUC gain, 5\% pool, $\varepsilon=3$, on $\geq$2 of 3 datasets & 14 tests, Holm & Confirmed / Confirmed \\
+Public from other machines vs.\ public-only \emph{and} scratch & 300--309 & Significant AUC gain over both at $\varepsilon=3$ on $\geq$2 of 3 datasets & 12 tests, Holm & Not confirmed / Not confirmed \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
 \end{table}
 
-\section{Contrastive Pretraining under Differential Privacy}
+\section{Self-Supervised Pretraining under Differential Privacy}
 \label{sec:contrastive}
 
 \subsection{Main Grid}
 \label{sec:contrastive_main}
 
-Each client's data were split into a labeled pool (20\%) and a disjoint unlabeled pool (80\%); supervised methods see only the labeled pool, and Fed-CSSL variants additionally pretrain on the unlabeled pool. With $\sigma=1$ the worst-case budget is $\varepsilon\approx\epsMainEdge$, $\epsMainTon$ and $\epsMainBot$ (Edge-IIoTset, TON-IoT and Bot-IoT), which is weak privacy; this grid isolates the effect of pretraining, not the privacy level. Table~\ref{tab:main} reports AUC over 10 seeds.
+With $\sigma=1$ and 20\% labels, the worst-case budget is $\varepsilon\approx\epsMainEdge$, $\epsMainTon$ and $\epsMainBot$ (Edge-IIoTset, TON-IoT and Bot-IoT), which is weak privacy; this grid isolates the effect of pretraining, not the privacy level. Table~\ref{tab:main} reports AUC over 10 seeds.
 
 \begin{table}[H]
-\caption{Test AUC (mean $\pm$ sample standard deviation over 10 seeds) with 20\% labeled data per client. Methods below the line are differentially private with identical noise and identical $\varepsilon$ per dataset.\label{tab:main}}
+\caption{Test AUC (mean $\pm$ sample standard deviation over 10 seeds) with 20\% labeled data per client. Methods below the line are differentially private with identical noise and identical $\varepsilon$ per dataset. $^{*}$Exploratory addition.\label{tab:main}}
 \centering
 \small
 \begin{tabular}{lccc}
@@ -200,9 +220,9 @@ Each client's data were split into a labeled pool (20\%) and a disjoint unlabele
 \end{tabular}
 \end{table}
 
-Without DP, contrastive pretraining changes nothing: Fed-CSSL and FedAvg are within 0.002 AUC on all three datasets, although Fed-CSSL also trains on an unlabeled pool four times the size of the labeled one. Under DP, pretraining every round is harmful. Relative to FedAvg+DP, Fed-CSSL-DP loses 0.019 AUC on Edge-IIoTset ($p=0.007$) and 0.015 on TON-IoT ($p=0.001$), and 0.024 F1 on Edge-IIoTset ($p=0.035$) and 0.020 F1 on Bot-IoT ($p=0.002$); on TON-IoT the F1 difference was not significant ($+0.007$, $p=0.08$). These $p$-values are unadjusted paired $t$-tests from the first grid. FedProx+DP with $\mu=0.01$ is indistinguishable from FedAvg+DP, and $\mu=1$ hurts.
+Without DP, contrastive pretraining changes nothing: Fed-CSSL and FedAvg are within 0.002 AUC on all three datasets, although Fed-CSSL also trains on an unlabeled pool four times the size of the labeled one. Under DP, pretraining every round is harmful. Relative to FedAvg+DP, contrastive pretraining loses 0.019 AUC on Edge-IIoTset ($p=0.007$) and 0.015 on TON-IoT ($p<0.001$), and masked-feature reconstruction loses 0.027 ($p=0.002$) and 0.041 ($p<0.001$); on Bot-IoT all differences are below 0.007. These $p$-values are unadjusted. Restricting pretraining to the first 5 rounds removes most of the penalty for both objectives but adds nothing: the warm-up variants end within 0.008 AUC of FedAvg+DP. FedProx+DP with $\mu=0.01$ is indistinguishable from FedAvg+DP, and $\mu=1$ hurts.
 
-Figure~\ref{fig:curves} suggests why. Contrastive pretraining every round can lead mid-training (TON-IoT, rounds 10--20) but plateaus below FedAvg+DP, consistent with the unsupervised objective repeatedly pulling the shared encoder away from the representation the classifier needs. Restricting pretraining to the first 5 rounds removes this penalty: the warm-up variant ends level with FedAvg+DP.
+Figure~\ref{fig:curves} shows the training dynamics. Contrastive pretraining every round can lead mid-training (TON-IoT, rounds 10--20) but plateaus below FedAvg+DP, consistent with, though not proof of, the unsupervised objective repeatedly pulling the shared encoder away from the representation the classifier needs.
 
 \begin{figure}[htbp]
 \begin{adjustwidth}{-\extralength}{0cm}
@@ -213,37 +233,52 @@ Figure~\ref{fig:curves} suggests why. Contrastive pretraining every round can le
 \end{figure}
 
 \subsection{Pre-Declared Follow-Up and Confirmation}
-
-A benefit from unlabeled data is most plausible when labels are scarce. The follow-up test (Table~\ref{tab:protocol}) therefore covered 5\% and 10\% labels and warm-up schedules of 5 and 10 rounds, in a single Holm-corrected family of 48 comparisons. No variant passed the rule. Pretraining every round was significantly worse in two comparisons (Edge-IIoTset AUC at 5\% labels; Bot-IoT F1 at 10\%) and better in none. Warm-up at 5\% labels showed large but uncorrected F1 gains (+0.07 to +0.11), so we tested it on 30 fresh seeds. It was not confirmed: the F1 gain was significant on TON-IoT only ($+0.067$, Holm $p<0.001$), while AUC was significantly \emph{worse} on Edge-IIoTset ($-0.022$) and Bot-IoT ($-0.007$). At these label fractions the worst-case budget is $\varepsilon\approx26$--$32$ and the DP baseline itself is weak (Edge-IIoTset F1 0.48--0.55), so even a confirmed gain there would have limited practical value. Figure~\ref{fig:forest}a summarizes all contrastive comparisons, and Table~\ref{tab:contrastive} in Appendix~\ref{app:contrastive} lists them with Holm-adjusted $p$-values.
+A benefit from unlabeled data is most plausible when labels are scarce. The follow-up test (Table~\ref{tab:protocol}) covered 5\% and 10\% labels and contrastive warm-up schedules of 5 and 10 rounds, in a single Holm-corrected family of 48 comparisons. No variant passed the rule; pretraining every round was significantly worse in two comparisons and better in none. Warm-up at 5\% labels showed large but uncorrected F1 gains, so we tested it on 30 fresh seeds. It was not confirmed: the F1 gain was significant on TON-IoT only ($+0.067$, Holm $p<0.001$), while AUC was significantly worse on Edge-IIoTset ($-0.022$) and Bot-IoT ($-0.007$). At these label fractions the worst-case budget is $\varepsilon\approx26$--$32$ and the DP baseline itself is weak (Edge-IIoTset F1 0.48--0.55). Figure~\ref{fig:forest}a summarizes the comparisons; Table~\ref{tab:contrastive} in Appendix~\ref{app:contrastive} lists them with Holm-adjusted $p$-values.
 
 \begin{figure}[htbp]
 \begin{adjustwidth}{-\extralength}{0cm}
 \centering
 \includegraphics[width=\linewidth]{figures/fig_forest.pdf}
 \end{adjustwidth}
-\caption{Paired differences in test AUC (mean and 95\% confidence interval over seeds). (\textbf{a}) Contrastive pretraining on unlabeled client data minus FedAvg+DP (10 seeds; 30 for the confirmatory row). (\textbf{b}) Public supervised pretraining followed by federated DP at $\varepsilon=3$, minus DP from scratch or minus the public model alone (10 seeds).\label{fig:forest}}
+\caption{Paired differences in test AUC (mean and 95\% confidence interval over seeds). (\textbf{a}) Self-supervised pretraining on unlabeled client data minus FedAvg+DP (10 seeds; 30 for the last row); masked reconstruction is exploratory. (\textbf{b}) Public supervised pretraining followed by federated DP at $\varepsilon=3$ (corrected preprocessing), minus DP from scratch or minus the public model alone (10 seeds).\label{fig:forest}}
 \end{figure}
+
+\subsection{Are the Representations Informative? A Linear-Probe Diagnostic}
+To separate representation quality from what happens during private fine-tuning, we trained each encoder for 30 federated rounds on the unlabeled pools, froze it and fitted a logistic regression on the pooled labeled data (non-private, exploratory, 5 seeds; Table~\ref{tab:probe}). Both self-supervised encoders beat a random encoder (Edge-IIoTset 0.896--0.898 vs.\ 0.872 AUC), so they do learn structure, but both stay below an encoder trained with labels (0.905). A random encoder already reaches 0.87--0.998, which leaves little room for unlabeled pretraining on these feature sets.
+
+\begin{table}[H]
+\caption{Linear probe on frozen federated encoders: test AUC (mean $\pm$ standard deviation over 5 seeds). Non-private diagnostic; exploratory.\label{tab:probe}}
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Dataset} & \textbf{Random} & \textbf{Contrastive} & \textbf{Masked reconstr.} & \textbf{Supervised} \\
+\midrule
+\tabinput{tables/tab_probe.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Pretraining on Public Data}
 \label{sec:public}
 
-Public pretraining changes two things at once: the guarantee becomes end-to-end, and the privacy level can be strong, because the private clients are now fully labeled and their larger datasets reduce the sampling rate. We hold out a public pool from the training data, partition the rest over the private clients, and calibrate $\sigma$ to reach exactly $\varepsilon=3$ or $\varepsilon=8$.
+Public pretraining changes two things at once: the guarantee becomes end-to-end (Proposition~\ref{prop:dp}), and strong privacy becomes affordable, because the private clients are fully labeled and their larger datasets lower the sampling rate. We hold out a public pool from the training data, fit all preprocessing on it, partition the rest over the private clients, and calibrate $\sigma$ to reach exactly $\varepsilon=3$ or $\varepsilon=8$.
 
 \subsection{Contrastive Pretraining on Public Data}
-In a pre-declared pilot (Edge-IIoTset and TON-IoT, 20\% public pool, 5 seeds), contrastive pretraining on the public pool did not improve AUC over DP from scratch at $\varepsilon=8$ ($+0.003$ and $-0.002$; Holm $p=0.59$ for both). The same pilot showed large gains when the public pool was used \emph{with labels}, which we then tested on fresh seeds.
+In a pre-declared pilot (Edge-IIoTset and TON-IoT, 20\% public pool, 5 seeds), contrastive pretraining on the public pool did not improve AUC over DP from scratch at $\varepsilon=8$ ($+0.003$ and $-0.002$; Holm $p=0.59$ for both). The same pilot showed large gains when the public pool was used with labels, which we then tested on fresh seeds.
 
 \subsection{Supervised Pretraining on a Random Public Pool}
-Table~\ref{tab:public} reports the confirmatory test. Public supervised pretraining followed by federated DP beat DP from scratch in all 14 pre-declared comparisons. The gains were large on Edge-IIoTset and TON-IoT (+0.013 to +0.027 AUC) and very small on the saturated Bot-IoT (+0.0003 to +0.0007). At $\varepsilon=3$ the result is within 0.006 AUC of non-private FedAvg on every dataset.
+Table~\ref{tab:public} reports the pre-declared family of 14 comparisons with corrected preprocessing: 12 settings with random public pools and 2 with a TON-IoT pool from other machines. Public pretraining followed by federated DP beat DP from scratch in all 14 ($\Delta_{\mathrm{init}}$ between $+0.011$ and $+0.027$ AUC on Edge-IIoTset and TON-IoT; between $+0.0003$ and $+0.0007$ on the saturated Bot-IoT, where such differences have no practical meaning). The verdict and the effect sizes match the original runs (Appendix~\ref{app:corrected}).
 
-The public-only column qualifies this result. When the public pool is a random sample of the same traffic, the public model alone, without any federated training, is as accurate as public pretraining followed by private federated DP (for example 0.9081 vs.\ 0.9081 on Edge-IIoTset with a 5\% pool), and slightly better with a 20\% pool. In this setting the private clients add nothing that the public data did not already provide.
+The public-only column qualifies this result. With a random public pool, the public model alone is as accurate as public pretraining followed by private federated DP: the difference $\Delta_{\mathrm{private}}$ lies between $-0.010$ and $+0.001$ AUC, and with a 20\% pool on Edge-IIoTset private DP training lowers AUC by 0.010. In this setting, the private clients add nothing that the public data did not already provide.
 
 \begin{table}[H]
-\caption{Random public pool: test AUC (mean over 10 seeds). ``Public only'': model trained on the public pool, no federated training; ``Scratch'' and ``Public + DP'': federated DP at the given $\varepsilon$; ``Non-private'': FedAvg without DP. $\Delta$ and the Holm-adjusted $p$-value compare Public + DP with Scratch (family of 14).\label{tab:public}}
+\caption{Public supervised pretraining, corrected preprocessing: test AUC (mean over 10 seeds, seeds 200--209). ``Public only'': model trained on the public pool, no federated training; ``Scratch'' and ``Public + DP'': federated DP at the given $\varepsilon$; ``Non-private'': FedAvg without DP. $\Delta_{\mathrm{init}}$ = Public + DP $-$ Scratch, tested in the pre-declared family of 14 (Holm-adjusted $p$); $\Delta_{\mathrm{private}}$ = Public + DP $-$ Public only, descriptive. $^{\dagger}$Part of the same family; the separate source-machine test is in Table~\ref{tab:srcip}.\label{tab:public}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \small
-\begin{tabularx}{\fulllength}{llYYYYYYY}
+\begin{tabularx}{\fulllength}{llYYYYYYYY}
 \toprule
-\textbf{Pool} & \textbf{Dataset} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta$ & $p$ \textbf{(Holm)} \\
+\textbf{Pool} & \textbf{Dataset} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta_{\mathrm{init}}$ & $\Delta_{\mathrm{private}}$ & $p$ \textbf{(Holm)} \\
 \midrule
 \tabinput{tables/tab_public_random.tex}
 \bottomrule
@@ -252,15 +287,15 @@ The public-only column qualifies this result. When the public pool is a random s
 \end{table}
 
 \subsection{Public Data from Other Machines}
-In practice, public traces come from other networks. We therefore built the public pool from whole source IP addresses, so that public and private traffic come from different machines, on all three datasets, and pre-declared a test against \emph{both} the public model alone and DP from scratch. Table~\ref{tab:srcip} and Figure~\ref{fig:srcip} report it. The rule was not met on any dataset. On Edge-IIoTset, federated DP improved greatly on the public model alone (+0.158 AUC) but not significantly on DP from scratch (+0.021, $p=0.31$). On TON-IoT the pattern reversed: a significant gain over scratch (+0.016) but not over the unstable public model (0.940 $\pm$ 0.056; +0.040, $p=0.20$). Bot-IoT remained saturated. All twelve mean differences were positive, but the confirmatory claim was not established. The split by source machine also exposes a large generalization gap: non-private AUC on Edge-IIoTset falls from 0.914 with a random public pool to 0.793 when public and private traffic come from different machines.
+In practice, public traces come from other networks. We therefore built the public pool from whole source IP addresses, so that public and private traffic come from different machines, on all three datasets, and pre-declared a test against \emph{both} the public model alone and DP from scratch (fresh seeds 300--309). Table~\ref{tab:srcip} and Figure~\ref{fig:srcip} report it with corrected preprocessing. The rule was not met on any dataset, as in the original run. On Edge-IIoTset, private federated DP improved greatly on the public model alone ($+0.107$ AUC, Holm $p<0.001$) but not significantly on DP from scratch at $\varepsilon=3$ ($+0.037$, Holm $p=0.13$; significant at $\varepsilon=8$). On TON-IoT the pattern reversed: a significant gain over scratch ($+0.012$) but not over the unstable public model ($0.937\pm0.060$; $+0.041$, Holm $p=0.16$). Bot-IoT remained saturated. Splitting by source machine also exposes a large generalization gap: non-private AUC on Edge-IIoTset falls from 0.914 with a random public pool to 0.797.
 
 \begin{table}[H]
-\caption{Public pool from other source machines: test AUC (mean over 10 seeds; 95\% confidence intervals in Figure~\ref{fig:srcip}). $\Delta$ columns: Public + DP minus Public only, and minus Scratch. $p$ values are Holm-adjusted over the 12-test family.\label{tab:srcip}}
+\caption{Public pool from other source machines, corrected preprocessing: test AUC (mean over 10 seeds; 95\% confidence intervals in Figure~\ref{fig:srcip}). ``Feat.'': features retained by preprocessing fitted on the public pool. $\Delta$ columns: Public + DP minus Public only, and minus Scratch. $p$ values are Holm-adjusted over the 12-test family.\label{tab:srcip}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \small
-\begin{tabularx}{\fulllength}{lcYYYYYYYY}
+\begin{tabularx}{\fulllength}{lccYYYYYYYY}
 \toprule
-\textbf{Dataset} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta_{\mathrm{pub}}$ & $\Delta_{\mathrm{scr}}$ & $p_{\mathrm{pub}}$ & $p_{\mathrm{scr}}$ \\
+\textbf{Dataset} & \textbf{Feat.} & $\varepsilon$ & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-private} & $\Delta_{\mathrm{pub}}$ & $\Delta_{\mathrm{scr}}$ & $p_{\mathrm{pub}}$ & $p_{\mathrm{scr}}$ \\
 \midrule
 \tabinput{tables/tab_public_srcip.tex}
 \bottomrule
@@ -273,27 +308,81 @@ In practice, public traces come from other networks. We therefore built the publ
 \centering
 \includegraphics[width=\linewidth]{figures/fig_srcip.pdf}
 \end{adjustwidth}
-\caption{Public pool from other source machines, $\varepsilon=3$: test AUC (mean and 95\% confidence interval over 10 seeds). Note the different vertical scales; Bot-IoT is saturated.\label{fig:srcip}}
+\caption{Public pool from other source machines, $\varepsilon=3$, corrected preprocessing: test AUC (mean and 95\% confidence interval over 10 seeds). Note the different vertical scales; Bot-IoT is saturated.\label{fig:srcip}}
 \end{figure}
+
+\subsection{Sensitivity to Client Heterogeneity}
+On Edge-IIoTset with a random 5\% public pool at $\varepsilon=3$ (exploratory; Table~\ref{tab:alpha}), the conclusions hold for Dirichlet $\alpha\in\{0.1,0.5,1.0\}$: public pretraining improves on DP from scratch ($+0.018$ to $+0.030$) and matches the public model alone ($-0.001$ to $+0.001$). Stronger heterogeneity hurts DP from scratch most and makes it less stable. The noise multiplier needed for $\varepsilon=3$ changes with the client sizes (from 1.88 to 3.00), which is why it is re-calibrated for every partition.
+
+\begin{table}[H]
+\caption{Sensitivity to the Dirichlet concentration $\alpha$ (Edge-IIoTset, random 5\% public pool, $\varepsilon=3$, seeds 200--209; test AUC, mean $\pm$ standard deviation). $\alpha=0.5$ is the corrected run of Table~\ref{tab:public}; the others are exploratory.\label{tab:alpha}}
+\centering
+\small
+\begin{tabular}{ccccccc}
+\toprule
+$\alpha$ & \textbf{Mean} $\sigma$ & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Public only} & $\Delta_{\mathrm{init}}$ & $\Delta_{\mathrm{private}}$ \\
+\midrule
+\tabinput{tables/tab_alpha.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Operational Metrics and Costs}
+\label{sec:operational}
+
+Table~\ref{tab:operational} reports security-relevant metrics for the corrected public-data runs at $\varepsilon=3$. Two observations change how the AUC differences should be read. First, at a 1\% attack rate, precision at the fixed threshold collapses on Edge-IIoTset and TON-IoT for every model, private or not: most alerts would be false. Second, AUC gains do not always translate into operational gains. On Bot-IoT with a public pool from other machines, public pretraining raises AUC (0.9996 vs.\ 0.9986) but more than triples the FPR (0.005 vs.\ 0.001), lowering precision at a 1\% attack rate from 0.88 to 0.75. Threshold calibration on held-out private or public validation data, which we did not perform, would be required before any deployment.
+
+\begin{table}[H]
+\caption{Operational metrics, corrected public-data runs, $\varepsilon=3$ (mean over 10 seeds). Threshold fixed at 0.5. TPR@1\%: highest true-positive rate with FPR $\leq1\%$. ``Prec./F1 at 1\%'': precision and F1 when attacks are subsampled to 1\% of the test set (recall is unchanged by construction).\label{tab:operational}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{llYYYYYYY}
+\toprule
+\textbf{Setting} & \textbf{Model} & \textbf{AUC} & \textbf{PR-AUC} & \textbf{TPR@1\%} & \textbf{FPR} & \textbf{Recall} & \textbf{Prec. at 1\%} & \textbf{F1 at 1\%} \\
+\midrule
+\tabinput{tables/tab_operational.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+Table~\ref{tab:costs} gives the computational and communication costs, measured on a workstation CPU (Intel Core Ultra 9 185H, one thread); no IoT hardware was used, so these numbers only approximate a gateway. The model has about 35,000 parameters (0.13 MB); a full 30-round training exchanges under 50 MB, and inference takes about 0.02 ms per flow. DP-SGD makes local training about 6.5 times slower than non-private training, the main computational cost of privacy in this setting.
+
+\begin{table}[H]
+\caption{Model and training costs (float32; communication counts the full model state averaged by the server, 6 clients per round, upload and download). Local epoch: one pass over 3000 records on one CPU thread.\label{tab:costs}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{lYYYYYYYY}
+\toprule
+\textbf{Dataset} & \textbf{Parameters} & \textbf{Size (MB)} & \textbf{Update (KB)} & \textbf{30 rounds (MB)} & \textbf{Inference (ms)} & \textbf{Epoch, plain (s)} & \textbf{Epoch, DP (s)} & \textbf{DP overhead} \\
+\midrule
+\tabinput{tables/tab_costs.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Why Contrastive Pretraining Does Not Help Here}
-On these benchmarks, a supervised model reaches high accuracy from a few thousand labeled flows, so a representation learned without labels has little to add. Even without DP, Fed-CSSL never beat FedAvg. Under DP, repeating the unsupervised objective every round competes with the supervised signal, and a warm-up schedule only removes that penalty. Augmentations designed for tabular flows~\cite{yoon2020vime} and other self-supervised objectives might behave differently. Our claim is limited to the tested design, which is the common one: contrastive pretraining placed outside DP-SGD.
+\subsection{RQ1: Why Self-Supervised Pretraining Does Not Help Here}
+On these benchmarks, a supervised model reaches high accuracy from a few thousand labeled flows, and even a random encoder supports a strong linear probe. Self-supervised encoders learn informative structure but less than labels provide, so pretraining has little to add. Under DP, repeating the unsupervised objective every round competes with the supervised signal; a warm-up schedule removes that penalty but brings no gain. The same holds for two objectives of different kinds, which makes an artifact of one loss less likely. Our claim is nevertheless limited to these objectives, augmentations, model size and benchmarks; other objectives such as SCARF~\cite{bahri2022scarf}, larger models or multiclass tasks may behave differently.
 
-\subsection{What Public Data Do and Do Not Show}
-Public supervised pretraining is the only intervention that improved DP training in every pre-declared comparison, in line with results in other domains~\cite{tramer2021differentially,de2022unlocking}. In our setting, however, much of the gain comes from the public model itself. Federated private training added value mainly where the public model was poor, as with Edge-IIoTset data from other machines, and there it did not significantly beat DP from scratch. A claim that public pretraining makes federated DP intrusion detection both private and accurate would need public data that are informative but not sufficient on their own. That regime was not established here.
+\subsection{RQ2: What Public Data Do and Do Not Show}
+Public supervised pretraining is the only intervention that improved DP training in every pre-declared comparison, in line with results in other domains~\cite{tramer2021differentially,de2022unlocking}. But in our setting much of the gain comes from the public model itself. Federated private training added value mainly where the public model was poor (Edge-IIoTset with public traffic from other machines, $+0.107$ AUC), and there it did not significantly beat DP from scratch at $\varepsilon=3$. A claim that public pretraining makes federated DP intrusion detection both private and accurate needs public data that are informative but not sufficient on their own; that regime was not established here.
+
+\subsection{RQ3: What Changed the Conclusions}
+Duplicate records made TON-IoT look perfectly separable. Unprivatized pretraining on fine-tuning records and preprocessing fitted on all training data each break the formal guarantee; correcting the latter left our conclusions unchanged but altered the feature set substantially when public data came from other machines. Source-machine splits revealed generalization gaps that random splits hide. Operational metrics at realistic attack rates showed that AUC differences of 0.01--0.03 do not make these detectors usable.
 
 \subsection{Recommendations for Evaluation}
-(i) Deduplicate before splitting and report train--test overlap. (ii) Keep unprivatized pretraining data disjoint from DP fine-tuning data, or state that the guarantee is only conditional. (iii) Release a fixed-round model rather than the best round. (iv) Report worst-case per-client $\varepsilon$ from more than one accountant. (v) Compare public pretraining against the public model alone. (vi) Evaluate across source machines, not only on random record splits. (vii) Fix the decision rule before running the comparison.
+(i) Deduplicate before splitting and report train--test overlap. (ii) Keep unprivatized pretraining data disjoint from DP fine-tuning data, or state that the guarantee is only conditional. (iii) Fit preprocessing on public data or with a data-independent schema when claiming end-to-end DP. (iv) Release a fixed-round model rather than the best round. (v) Report worst-case per-client $\varepsilon$ from more than one accountant, as upper bounds. (vi) Compare public pretraining against the public model alone. (vii) Evaluate across source machines and at realistic attack rates, not only with AUC on balanced random splits. (viii) Fix the decision rule before running the comparison.
 
 \subsection{Limitations}
-The column filtering and median imputation used by the public experiments were fitted on the full training split, not on the public pool alone. The resulting leakage of private statistics is small but not zero, and it does not affect the contrastive experiments. Membership-inference attacks were not run: with end-to-end DP for the private clients they are no longer needed to support the guarantee, but stronger attacks~\cite{carlini2022membership} would quantify the empirical risk at $\varepsilon=3$. The tasks are binary; multiclass and unseen-attack detection may favor self-supervised representations. The test sets are random splits even when the public pool is split by machine. Ten clients with Dirichlet label skew is a simulation; real deployments differ in client count and in feature skew, and their traffic changes over time, which adaptive detectors address~\cite{arjdal2025adaptive}. Finally, we compare pretraining strategies under weight-level DP-SGD only; other mechanisms, such as activation-level DP in federated split learning~\cite{arjdal2026activation}, are outside the scope of this comparison.
+The guarantee covers the cleaned benchmark, not raw records (Section~\ref{sec:threat}); the choice of public source machines used class counts of all training data. The test sets are random splits even when the public pool is split by machine, so public, private and test machines are not mutually disjoint. The tasks are binary; multiclass and unseen-attack detection may favor self-supervised representations. The balanced test sets were reweighted to a 1\% attack rate by subsampling rather than drawn from deployment traffic, and the decision threshold was not calibrated. Membership-inference and other empirical privacy attacks were not run; with the guarantee of Proposition~\ref{prop:dp} they are not needed to support it, but stronger attacks~\cite{carlini2022membership} would quantify the empirical risk at $\varepsilon=3$. Ten clients with Dirichlet label skew is a simulation; real deployments differ in client count and in feature skew, and their traffic changes over time, which adaptive detectors address~\cite{arjdal2025adaptive}. Costs were measured on a workstation, not on IoT hardware. Finally, we compare pretraining strategies under weight-level DP-SGD only; other mechanisms, such as activation-level DP in federated split learning~\cite{arjdal2026activation}, are outside the scope of this comparison.
 
 \section{Conclusions}
 
-On three IoT intrusion-detection benchmarks, under a leakage-controlled and pre-declared protocol, contrastive self-supervised pretraining did not improve federated DP training in any configuration we tested. Supervised pretraining on public data reliably improved over DP from scratch at $\varepsilon=3$ with an end-to-end guarantee, but on in-distribution public data the public model alone was as good, and with public data from other machines the advantage over both baselines was not confirmed. The largest effect in this study is methodological: duplicate records in TON-IoT and overlap between unprivatized and private training data are enough to produce results that do not survive controlled evaluation. Future work should test public pretraining on genuinely external public datasets, multiclass and unseen-attack tasks, and stronger empirical privacy audits.
+On three IoT intrusion-detection benchmarks, under a leakage-controlled and pre-declared protocol, self-supervised pretraining on unlabeled client traffic did not improve federated DP training in any configuration we tested, for either of two objectives. Supervised pretraining on public data reliably improved over DP from scratch with an end-to-end guarantee at $\varepsilon=3$, but on in-distribution public data the public model alone was as good, and with public data from other machines the advantage over both baselines was not confirmed. The largest effects in this study are methodological: duplicate records, overlap between unprivatized and private training data, and preprocessing fitted on private records are each enough to produce results or guarantees that do not survive controlled evaluation, and at realistic attack rates none of the evaluated detectors would be usable without further calibration. Future work should test public pretraining on genuinely external public datasets, machine-disjoint test sets, multiclass and unseen-attack tasks, and empirical privacy audits.
 
 \vspace{6pt}
 
@@ -305,9 +394,9 @@ On three IoT intrusion-detection benchmarks, under a leakage-controlled and pre-
 
 \informedconsent{Not applicable.}
 
-\dataavailability{The Bot-IoT, TON-IoT and Edge-IIoTset datasets are publicly available from their authors. The code, the cleaning pipeline, the pre-declared test plans and the per-run results are available at [repository URL to be added before submission].}
+\dataavailability{The Bot-IoT, TON-IoT and Edge-IIoTset datasets are publicly available from their authors. The code, the cleaning pipeline, the pre-declared test plans, the automated tests and the per-run results are available at [repository URL to be added before submission].}
 
-\acknowledgments{During the preparation of this study, the authors used Claude (Anthropic) for writing and running experiment code, statistical analysis and drafting the manuscript text. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
+\acknowledgments{During the preparation of this study, the authors used Claude (Anthropic) for writing and running experiment code, statistical analysis, an audit of the privacy and statistical methodology, and drafting the manuscript text. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
 
 \conflictsofinterest{The authors declare no conflicts of interest.}
 
@@ -319,10 +408,13 @@ AUC & Area under the receiver operating characteristic curve\\
 DP & Differential privacy\\
 DP-SGD & Differentially private stochastic gradient descent\\
 FL & Federated learning\\
+FPR & False-positive rate\\
 IDS & Intrusion detection system\\
 IoT & Internet of Things\\
+PR-AUC & Area under the precision--recall curve\\
 PRV & Privacy loss random variable\\
-RDP & R\'enyi differential privacy
+RDP & R\'enyi differential privacy\\
+TPR & True-positive rate
 \end{tabular}
 }
 
@@ -343,6 +435,25 @@ RDP & R\'enyi differential privacy
 \tabinput{tables/tab_contrastive_tests.tex}
 \bottomrule
 \end{tabular}
+\end{table}
+
+\section[\appendixname~\thesection]{Original versus Corrected Public-Data Runs}
+\label{app:corrected}
+
+The original public-data runs fitted column selection and median imputation on the whole training split, which includes the private records. The corrected runs fit them on the public pool only and use the same seeds, public pools and client partitions; all other settings are identical. Table~\ref{tab:origcorr} compares them at $\varepsilon=3$. No pre-declared verdict changed.
+
+\begin{table}[H]
+\caption{Original / corrected test AUC at $\varepsilon=3$ (mean over 10 seeds). Features: number retained by the original / corrected preprocessing (for random pools, the corrected count is that of the first seed).\label{tab:origcorr}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{lcYYYY}
+\toprule
+\textbf{Setting} & \textbf{Seeds} & \textbf{Features} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Public only} \\
+\midrule
+\tabinput{tables/tab_orig_vs_corr.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
 \end{table}
 
 \begin{adjustwidth}{-\extralength}{0cm}

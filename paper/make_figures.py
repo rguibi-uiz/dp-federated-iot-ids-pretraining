@@ -47,31 +47,35 @@ def forest():
     """ΔAUC with 95% CI for every main comparison, one row per comparison, one marker per dataset."""
     r10 = range(10)
     rows_a = [
-        ("Every round, 20% labels", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_cssl_dp_s1", r10),
+        ("Contrastive, every round, 20%", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_cssl_dp_s1", r10),
                                                  seeds(f"outputs/{ds}/lf0.2", "fedavg_dp_s1", r10))),
-        ("Every round, 10% labels", lambda ds: (seeds(f"outputs/{ds}/lf0.1", "fed_cssl_dp_s1", r10),
+        ("Contrastive, every round, 10%", lambda ds: (seeds(f"outputs/{ds}/lf0.1", "fed_cssl_dp_s1", r10),
                                                  seeds(f"outputs/{ds}/lf0.1", "fedavg_dp_s1", r10))),
-        ("Every round, 5% labels", lambda ds: (seeds(f"outputs/{ds}/lf0.05", "fed_cssl_dp_s1", r10),
+        ("Contrastive, every round, 5%", lambda ds: (seeds(f"outputs/{ds}/lf0.05", "fed_cssl_dp_s1", r10),
                                                 seeds(f"outputs/{ds}/lf0.05", "fedavg_dp_s1", r10))),
-        ("Warm-up 5, 20% labels", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_cssl_dp_w5_s1", r10),
+        ("Contrastive, warm-up 5, 20%", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_cssl_dp_w5_s1", r10),
                                                seeds(f"outputs/{ds}/lf0.2", "fedavg_dp_s1", r10))),
-        ("Warm-up 5, 5% labels (n=30)", lambda ds: (seeds(f"outputs/{ds}/lf0.05", "fed_cssl_dp_w5_s1", range(100, 130)),
+        ("Masked reconstr., every round, 20%", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_mfr_dp_s1", r10),
+                                                            seeds(f"outputs/{ds}/lf0.2", "fedavg_dp_s1", r10))),
+        ("Masked reconstr., warm-up 5, 20%", lambda ds: (seeds(f"outputs/{ds}/lf0.2", "fed_mfr_dp_w5_s1", r10),
+                                                          seeds(f"outputs/{ds}/lf0.2", "fedavg_dp_s1", r10))),
+        ("Contrastive, warm-up 5, 5% (n=30)", lambda ds: (seeds(f"outputs/{ds}/lf0.05", "fed_cssl_dp_w5_s1", range(100, 130)),
                                                      seeds(f"outputs/{ds}/lf0.05", "fedavg_dp_s1", range(100, 130)))),
     ]
     r200, r300 = range(200, 210), range(300, 310)
     rows_b = [
-        ("Random 5% pool, vs scratch", lambda ds: (seeds(f"outputs_public_confirm/{ds}_rand0.05", "pub_sup_eps3", r200),
-                                                    seeds(f"outputs_public_confirm/{ds}_rand0.05", "scratch_eps3", r200))),
-        ("Random 20% pool, vs scratch", lambda ds: (seeds(f"outputs_public_confirm/{ds}_rand0.2", "pub_sup_eps3", r200),
-                                                     seeds(f"outputs_public_confirm/{ds}_rand0.2", "scratch_eps3", r200))),
-        ("Other machines, vs scratch", lambda ds: (seeds(f"outputs_public_srcip/{ds}", "pub_sup_eps3", r300),
-                                                    seeds(f"outputs_public_srcip/{ds}", "scratch_eps3", r300))),
-        ("Other machines, vs public only", lambda ds: (seeds(f"outputs_public_srcip/{ds}", "pub_sup_eps3", r300),
-                                                        seeds(f"outputs_public_srcip/{ds}", "public_only", r300))),
+        ("Random 5% pool, vs scratch", lambda ds: (seeds(f"outputs_public_confirm_v2/{ds}_rand0.05", "pub_sup_eps3", r200),
+                                                    seeds(f"outputs_public_confirm_v2/{ds}_rand0.05", "scratch_eps3", r200))),
+        ("Random 20% pool, vs scratch", lambda ds: (seeds(f"outputs_public_confirm_v2/{ds}_rand0.2", "pub_sup_eps3", r200),
+                                                     seeds(f"outputs_public_confirm_v2/{ds}_rand0.2", "scratch_eps3", r200))),
+        ("Other machines, vs scratch", lambda ds: (seeds(f"outputs_public_srcip_v2/{ds}", "pub_sup_eps3", r300),
+                                                    seeds(f"outputs_public_srcip_v2/{ds}", "scratch_eps3", r300))),
+        ("Other machines, vs public only", lambda ds: (seeds(f"outputs_public_srcip_v2/{ds}", "pub_sup_eps3", r300),
+                                                        seeds(f"outputs_public_srcip_v2/{ds}", "public_only", r300))),
     ]
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"wspace": 0.95})
-    panels = [(axes[0], rows_a, "(a) Contrastive pretraining minus FedAvg+DP"),
-              (axes[1], rows_b, "(b) Public supervised pretraining + DP (ε = 3)")]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.4), gridspec_kw={"wspace": 1.0})
+    panels = [(axes[0], rows_a, "(a) Self-supervised pretraining minus FedAvg+DP"),
+              (axes[1], rows_b, "(b) Public supervised pretraining + DP (ε = 3, corrected)")]
     for ax, rows, title in panels:
         for i, (label, paths) in enumerate(rows):
             for j, ds in enumerate(DATASETS):
@@ -121,7 +125,7 @@ def srcip():
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.1), gridspec_kw={"wspace": 0.45})
     for ax, ds in zip(axes, DATASETS):
         for i, (tag, _) in enumerate(methods):
-            v = np.array([load(p, "auc") for p in seeds(f"outputs_public_srcip/{ds}", tag, range(300, 310))])
+            v = np.array([load(p, "auc") for p in seeds(f"outputs_public_srcip_v2/{ds}", tag, range(300, 310))])
             h = stats.t.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
             ax.errorbar(i, v.mean(), yerr=h, fmt="o", color=SLOT[0], ms=5, lw=1.2, mec="white", mew=0.6)
             ax.annotate(f"{v.mean():.4f}", (i, v.mean()), xytext=(6, -3), textcoords="offset points",

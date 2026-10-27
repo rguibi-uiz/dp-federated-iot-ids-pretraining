@@ -43,6 +43,7 @@ reports/     data-cleaning and diagnostic reports (committed)
 - [x] Pre-declared follow-up (label fractions 0.05/0.1, warm-up 5/10): no variant meets the rule (`reports/followup_decision.md`)
 - [x] Confirmatory test (warm-up 5, 5% labels, 30 fresh seeds): NOT CONFIRMED (`reports/confirmatory_decision.md`)
 - [x] Public-pretraining pilot (ε = 3, 8): contrastive FAIL; supervised public pretraining large gain, descriptive only (`reports/public_pilot_decision.md`)
+- [x] Audit 2026-10-27 (branch audit-2026-10-27): privacy fix + corrected re-runs, exploratory E1–E4, 62 tests, revised manuscript (`reports/final_review.md`)
 - [ ] Step 3: end-to-end DP variant (on hold)
 - [ ] Step 4: stronger MIA
 - [ ] Step 5: unified statistics, 10 seeds

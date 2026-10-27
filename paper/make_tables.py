@@ -1,6 +1,9 @@
 """Paper tables (LaTeX), computed from reports/ and the run outputs. Run from the repo root:
 
-    python paper/make_tables.py
+    PYTHONPATH=. python paper/make_tables.py
+
+Public-pretraining tables use the corrected re-execution (public-only preprocessing,
+outputs_public_*_v2); the original runs appear only in tab_orig_vs_corr.
 """
 
 import json
@@ -14,6 +17,8 @@ from evaluate_followup import holm
 OUT = "paper/tables"
 DATASETS = ["edgeiiot", "toniot", "botiot"]
 NAMES = {"edgeiiot": "Edge-IIoTset", "toniot": "TON-IoT", "botiot": "Bot-IoT"}
+CONFIRM = [(f"{ds}_rand{f}", ds, f"random {float(f) * 100:g}\\%") for f in ("0.05", "0.2") for ds in DATASETS]
+CONFIRM.append(("toniot_srcip0.2", "toniot", "other machines$^{\\dagger}$"))
 
 
 def vals(paths, metric):
@@ -61,7 +66,9 @@ def main_grid():
     methods = [("centralized", "Centralized (all labels)"), ("fedavg", "FedAvg"), ("fed_cssl", "Fed-CSSL"),
                ("fedprox_mu0.01", "FedProx ($\\mu=0.01$)"), ("fedavg_dp_s1", "FedAvg+DP"),
                ("fedprox_dp_mu0.01_s1", "FedProx+DP ($\\mu=0.01$)"), ("fedprox_dp_mu1_s1", "FedProx+DP ($\\mu=1$)"),
-               ("fed_cssl_dp_s1", "Fed-CSSL-DP (every round)"), ("fed_cssl_dp_w5_s1", "Fed-CSSL-DP (warm-up 5)")]
+               ("fed_cssl_dp_s1", "Contrastive + DP, every round"), ("fed_cssl_dp_w5_s1", "Contrastive + DP, warm-up 5"),
+               ("fed_mfr_dp_s1", "Masked reconstr.\\ + DP, every round$^{*}$"),
+               ("fed_mfr_dp_w5_s1", "Masked reconstr.\\ + DP, warm-up 5$^{*}$")]
     rows = []
     for tag, label in methods:
         cells = [ms(vals(seeds(f"outputs/{ds}/lf0.2", tag, range(10)), "auc")) for ds in DATASETS]
@@ -73,72 +80,119 @@ def main_grid():
     return {"epsMainEdge": f"{eps[0]:.1f}", "epsMainTon": f"{eps[1]:.1f}", "epsMainBot": f"{eps[2]:.1f}"}
 
 
+def probe():
+    p = json.load(open("reports/exploratory_summary.json"))["probe"]
+    enc = ("random", "contrastive", "masked_reconstruction", "supervised")
+    rows = [f"{NAMES[ds]} & " + " & ".join(f"{p[f'{ds}/{e}']['auc']:.4f} $\\pm$ {p[f'{ds}/{e}']['sd']:.4f}" for e in enc)
+            + " \\\\" for ds in DATASETS]
+    write("tab_probe", "\n".join(rows) + "\n")
+
+
 def contrastive_tests():
-    """Every pre-declared contrastive comparison vs FedAvg+DP, with the Holm family it belonged to."""
     rows = []
-    fam = json.load(open("reports/followup_decision.json"))
-    for r in fam:
+    for r in json.load(open("reports/followup_decision.json")):
         if r["metric"] != "auc":
             continue
         name = ("Every round" if r["variant"] == "fed_cssl_dp_s1" else
                 f"Warm-up {r['variant'].split('_w')[1].split('_')[0]}")
         rows.append((name, f"{100 * r['lf']:g}\\%", r["dataset"], 10, r["diff"], r["p_holm"], "Follow-up (48)"))
-    conf = json.load(open("reports/confirmatory_decision.json"))
-    for r in conf:
+    for r in json.load(open("reports/confirmatory_decision.json")):
         if r["metric"] == "auc":
             rows.append(("Warm-up 5", "5\\%", r["dataset"], 30, r["diff"], r["p_holm"], "Confirmatory (3)"))
-    lines = [f"{n} & {lf} & {NAMES[ds]} & {k} & {d:+.4f} & {pfmt(p)} & {fam_} \\\\"
-             for n, lf, ds, k, d, p, fam_ in rows]
-    write("tab_contrastive_tests", "\n".join(lines) + "\n")
+    write("tab_contrastive_tests", "\n".join(f"{n} & {lf} & {NAMES[ds]} & {k} & {d:+.4f} & {pfmt(p)} & {f} \\\\"
+                                             for n, lf, ds, k, d, p, f in rows) + "\n")
 
 
 def public_random():
-    rows = []
-    family = []
-    for frac in ("0.05", "0.2"):
-        for ds in DATASETS:
-            root = f"outputs_public_confirm/{ds}_rand{frac}"
-            r200 = range(200, 210)
-            pub = json.load(open("reports/public_only_baseline.json"))[f"{ds}_rand{frac}"]
-            for t in (3, 8):
-                sc = vals(seeds(root, f"scratch_eps{t}", r200), "auc")
-                ps = vals(seeds(root, f"pub_sup_eps{t}", r200), "auc")
-                family.append(stats.ttest_rel(ps, sc).pvalue)
-                rows.append([f"{100 * float(frac):g}\\%", NAMES[ds], t, f"{pub['auc']:.4f}", f"{sc.mean():.4f}",
-                             f"{ps.mean():.4f}", f"{vals(seeds(root, 'fedavg', r200), 'auc').mean():.4f}",
-                             f"{(ps - sc).mean():+.4f}"])
-    # Holm over the 14-test family declared in PREDECLARED_public_confirmatory.md (12 random + 2 source-IP).
-    for t in (3, 8):
-        root = "outputs_public_confirm/toniot_srcip0.2"
-        family.append(stats.ttest_rel(vals(seeds(root, f"pub_sup_eps{t}", range(200, 210)), "auc"),
-                                      vals(seeds(root, f"scratch_eps{t}", range(200, 210)), "auc")).pvalue)
+    """Corrected R1: the 14-test pre-declared family (12 random-pool rows + 2 TON-IoT source-IP rows)."""
+    root, r200 = "outputs_public_confirm_v2", range(200, 210)
+    rows, family = [], []
+    for setting, ds, pool in CONFIRM:
+        po = vals(seeds(f"{root}/{setting}", "public_only", r200), "auc")
+        npv = vals(seeds(f"{root}/{setting}", "fedavg", r200), "auc")
+        for t in (3, 8):
+            sc = vals(seeds(f"{root}/{setting}", f"scratch_eps{t}", r200), "auc")
+            ps = vals(seeds(f"{root}/{setting}", f"pub_sup_eps{t}", r200), "auc")
+            family.append(stats.ttest_rel(ps, sc).pvalue)
+            rows.append([pool, NAMES[ds], t, f"{po.mean():.4f}", f"{sc.mean():.4f}", f"{ps.mean():.4f}",
+                         f"{npv.mean():.4f}", f"{(ps - sc).mean():+.4f}", f"{(ps - po).mean():+.4f}"])
     adj = holm(np.array(family))
-    lines = [" & ".join(map(str, r)) + f" & {pfmt(a)} \\\\" for r, a in zip(rows, adj[:len(rows)])]
+    lines = [" & ".join(map(str, r)) + f" & {pfmt(a)} \\\\" for r, a in zip(rows, adj)]
+    lines.insert(12, "\\midrule")
     write("tab_public_random", "\n".join(lines) + "\n")
 
 
 def public_srcip():
-    r300 = range(300, 310)
+    root, r300 = "outputs_public_srcip_v2", range(300, 310)
     family, rows = [], []
     for ds in DATASETS:
-        root = f"outputs_public_srcip/{ds}"
-        po = vals(seeds(root, "public_only", r300), "auc")
-        npv = vals(seeds(root, "fedavg", r300), "auc")
+        po = vals(seeds(f"{root}/{ds}", "public_only", r300), "auc")
+        npv = vals(seeds(f"{root}/{ds}", "fedavg", r300), "auc")
+        nf = json.load(open(f"{root}/{ds}/public_only/seed_300.json"))["n_features"]
         for t in (3, 8):
-            sc = vals(seeds(root, f"scratch_eps{t}", r300), "auc")
-            ps = vals(seeds(root, f"pub_sup_eps{t}", r300), "auc")
+            sc = vals(seeds(f"{root}/{ds}", f"scratch_eps{t}", r300), "auc")
+            ps = vals(seeds(f"{root}/{ds}", f"pub_sup_eps{t}", r300), "auc")
             family += [stats.ttest_rel(ps, po).pvalue, stats.ttest_rel(ps, sc).pvalue]
-            rows.append([NAMES[ds], t, f"{po.mean():.4f}", f"{sc.mean():.4f}", f"{ps.mean():.4f}", f"{npv.mean():.4f}",
+            rows.append([NAMES[ds], nf, t, f"{po.mean():.4f}", f"{sc.mean():.4f}", f"{ps.mean():.4f}", f"{npv.mean():.4f}",
                          f"{(ps - po).mean():+.4f}", f"{(ps - sc).mean():+.4f}"])
     adj = holm(np.array(family))
-    lines = [" & ".join(map(str, r)) + f" & {pfmt(adj[2 * i])} & {pfmt(adj[2 * i + 1])} \\\\"
-             for i, r in enumerate(rows)]
-    write("tab_public_srcip", "\n".join(lines) + "\n")
+    write("tab_public_srcip", "\n".join(" & ".join(map(str, r)) + f" & {pfmt(adj[2 * i])} & {pfmt(adj[2 * i + 1])} \\\\"
+                                        for i, r in enumerate(rows)) + "\n")
+
+
+def orig_vs_corr():
+    """Public + DP, scratch and public-only AUC at ε = 3: original vs corrected preprocessing."""
+    base = json.load(open("reports/public_only_baseline.json"))
+    groups = [(s, ds, pool, "outputs_public_confirm", "outputs_public_confirm_v2", range(200, 210)) for s, ds, pool in CONFIRM]
+    groups += [(ds, ds, "other machines", "outputs_public_srcip", "outputs_public_srcip_v2", range(300, 310)) for ds in DATASETS]
+    rows = []
+    for s, ds, pool, r1, r2, sd in groups:
+        nf1 = json.load(open(f"reports/data_cleaning_{ds}.json"))["num_features"]
+        nf2 = json.load(open(f"{r2}/{s}/public_only/seed_{sd[0]}.json"))["n_features"]
+        ps1, ps2 = (vals(seeds(f"{r}/{s}", "pub_sup_eps3", sd), "auc").mean() for r in (r1, r2))
+        sc1, sc2 = (vals(seeds(f"{r}/{s}", "scratch_eps3", sd), "auc").mean() for r in (r1, r2))
+        po1 = (vals(seeds(f"{r1}/{s}", "public_only", sd), "auc").mean() if r1 == "outputs_public_srcip" else base[s]["auc"])
+        po2 = vals(seeds(f"{r2}/{s}", "public_only", sd), "auc").mean()
+        lbl = "200--209" if r1 == "outputs_public_confirm" else "300--309"
+        rows.append(f"{NAMES[ds]}, {pool} & {lbl} & {nf1} / {nf2} & {sc1:.4f} / {sc2:.4f} & {ps1:.4f} / {ps2:.4f} & "
+                    f"{po1:.4f} / {po2:.4f} \\\\")
+    write("tab_orig_vs_corr", "\n".join(rows) + "\n")
+
+
+def operational():
+    rows, last = [], None
+    keep = {"edgeiiot_rand0.05", "toniot_rand0.05", "botiot_rand0.05", "edgeiiot", "toniot", "botiot"}
+    for r in json.load(open("reports/corrected_summary.json"))["realistic"]:
+        if r["setting"] not in keep:
+            continue
+        pool = "random 5\\%" if "rand" in r["setting"] else "other machines"
+        if last and last != r["setting"]:
+            rows.append("\\midrule")
+        last = r["setting"]
+        rows.append(f"{NAMES[r['setting'].split('_')[0]]}, {pool} & {r['method']} & {r['auc']:.4f} & {r['pr_auc']:.4f} & "
+                    f"{r['tpr1']:.3f} & {r['fpr']:.3f} & {r['recall']:.3f} & {r['prec01']:.3f} & {r['f1_01']:.3f} \\\\")
+    write("tab_operational", "\n".join(rows) + "\n")
+
+
+def alpha():
+    rows = [f"{r['alpha']} & {r['sigma']:.2f} & {r['scratch_eps3'][0]:.4f} $\\pm$ {r['scratch_eps3'][1]:.4f} & "
+            f"{r['pub_sup_eps3'][0]:.4f} $\\pm$ {r['pub_sup_eps3'][1]:.4f} & {r['public_only'][0]:.4f} & "
+            f"{r['d_init']:+.4f} & {r['d_private']:+.4f} \\\\" for r in json.load(open("reports/exploratory_summary.json"))["alpha"]]
+    write("tab_alpha", "\n".join(rows) + "\n")
+
+
+def costs():
+    c = json.load(open("reports/deployment_costs.json"))
+    rows = [f"{NAMES[ds]} & {c[ds]['parameters_total']:,} & {c[ds]['model_size_mb_float32']:.3f} & "
+            f"{c[ds]['update_size_kb_float32']:.0f} & {c[ds]['communication_30_rounds_mb']:.0f} & "
+            f"{c[ds]['inference_latency_ms_batch1_cpu1']:.3f} & {c[ds]['local_epoch_s_3000_records_plain']:.3f} & "
+            f"{c[ds]['local_epoch_s_3000_records_dp']:.3f} & {c[ds]['dp_overhead_factor']:.1f}$\\times$ \\\\" for ds in DATASETS]
+    write("tab_costs", "\n".join(rows) + "\n")
 
 
 def accounting_example():
-    """Per-client accounting for one representative run (Edge-IIoTset, source-IP pool, pub_sup, ε = 3, seed 300)."""
-    r = json.load(open("outputs_public_srcip/edgeiiot/pub_sup_eps3/seed_300.json"))
+    """Per-client accounting for one corrected run (Edge-IIoTset, source-IP pool, pub_sup, ε = 3, seed 300)."""
+    r = json.load(open("outputs_public_srcip_v2/edgeiiot/pub_sup_eps3/seed_300.json"))
     lines = []
     for k, c in sorted(r["clients"].items(), key=lambda kv: int(kv[0])):
         if not c["dp_steps"]:
@@ -151,13 +205,17 @@ def accounting_example():
 
 
 if __name__ == "__main__":
+    values = main_grid()
     leakage()
     split_diag()
-    values = main_grid()
+    probe()
     contrastive_tests()
     public_random()
     public_srcip()
+    orig_vs_corr()
+    operational()
+    alpha()
+    costs()
     values.update(accounting_example())
-    # Inline values used in running text and captions, as macros (safe in moving arguments).
     write("values", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in values.items()))
     print("tables written to", OUT)
