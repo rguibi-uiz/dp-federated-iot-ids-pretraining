@@ -130,22 +130,53 @@ def average(states, sizes):
     return {k: sum(s[k] * (n / total) for s, n in zip(states, sizes)) for k in states[0]}
 
 
-def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None):
-    """warmup=R: contrastive pretraining only in rounds 1..R (fed_cssl methods)."""
+def calibrate_sigma(clients, schedule, target_eps):
+    """Smallest sigma whose worst-case client epsilon (RDP) is <= target_eps.
+
+    Uses the pre-generated selection schedule, which does not depend on the data."""
+    def worst_eps(sigma):
+        worst = 0.0
+        for k, c in enumerate(clients):
+            rounds = sum(k in sel for sel in schedule)
+            if not rounds:
+                continue
+            batches = math.ceil(len(c["y_l"]) / HP["batch_size"])
+            acc = RDPAccountant()
+            acc.history = [(sigma, 1.0 / batches, rounds * HP["local_epochs"] * batches)]
+            worst = max(worst, acc.get_epsilon(HP["delta"]))
+        return worst
+
+    lo, hi = 0.3, 64.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if worst_eps(mid) <= target_eps else (mid, hi)
+    return hi
+
+
+def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
+                  init_state=None, target_eps=None):
+    """warmup=R: contrastive pretraining only in rounds 1..R (fed_cssl methods).
+    init_state: starting weights (e.g. from public pretraining).
+    target_eps: calibrate sigma so the worst-case client reaches exactly this epsilon."""
     set_seed(seed)
     X_test, y_test = test
     use_dp, use_cssl = method.endswith("_dp"), method.startswith("fed_cssl")
     if not method.startswith("fedprox"):
         mu = 0.0
     K = len(clients)
+    # Client selection uses only Python's RNG, so drawing it up front gives the same sequence.
+    schedule = [random.sample(range(K), max(1, int(HP["client_fraction"] * K))) for _ in range(HP["rounds"])]
+    if use_dp and target_eps is not None:
+        sigma = calibrate_sigma(clients, schedule, target_eps)
     model = FedCSSLModel(clients[0]["X_l"].shape[1], HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
+    if init_state is not None:
+        model.load_state_dict(init_state)
     accs = {k: (RDPAccountant(), PRVAccountant()) for k in range(K)} if use_dp else {}
     log = {k: {"n_labeled": int(len(c["y_l"])), "n_unlabeled": int(len(c["X_u"])),
                "attack_frac_labeled": float(np.mean(c["y_l"])), "rounds_selected": 0, "dp_steps": 0}
            for k, c in enumerate(clients)}
     history = []
-    for rnd in range(1, HP["rounds"] + 1):
-        selected = random.sample(range(K), max(1, int(HP["client_fraction"] * K)))
+    for rnd, selected in enumerate(schedule, start=1):
         global_params = [p.detach().clone() for p in supervised_params(model)]
         states, sizes = [], []
         for k in selected:
@@ -164,7 +195,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None):
         m = evaluate(model, X_test, y_test)
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
     out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
-           "warmup": warmup if use_cssl else None,
+           "warmup": warmup if use_cssl else None, "target_eps": target_eps,
            "released_round": HP["rounds"], **evaluate(model, X_test, y_test),
            "history": history, "clients": log}
     if use_dp:
