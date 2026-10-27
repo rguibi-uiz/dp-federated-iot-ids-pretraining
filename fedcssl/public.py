@@ -1,25 +1,54 @@
 """Public / private split and centralized pretraining on the public pool."""
 
+import os
+
 import numpy as np
 import torch
 import torch.nn as nn
 
-from fedcssl.data import dirichlet_partition, load_split
+from fedcssl.data import DATA_ROOT, dirichlet_partition, load_split
 from fedcssl.train import HP, make_loader, nt_xent, set_seed
 from src.model import FedCSSLModel
 
 
-def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0.5):
-    """Random public pool + Dirichlet-partitioned private clients (all labeled).
+def srcip_public(groups, y, rng, target=0.2, band=(0.1, 0.3), tries=5000):
+    """Indices of a public pool made of whole source IPs: the pool is closest to `target` of
+    the rows, and holds between band[0] and band[1] of each class."""
+    ips = np.unique(groups)
+    best, best_gap = None, np.inf
+    for _ in range(tries):
+        chosen = rng.choice(ips, rng.integers(1, len(ips)), replace=False)
+        mask = np.isin(groups, chosen)
+        shares = [mask[y == c].mean() for c in (0, 1)]
+        if not all(band[0] <= s <= band[1] for s in shares):
+            continue
+        gap = abs(mask.mean() - target)
+        if gap < best_gap:
+            best, best_gap = mask, gap
+    if best is None:
+        raise ValueError("no source-IP subset satisfies the class-share band")
+    return np.where(best)[0], np.where(~best)[0]
+
+
+def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0.5, mode="random"):
+    """Public pool + Dirichlet-partitioned private clients (all labeled).
+
+    mode="random": a random public_frac of the training rows.
+    mode="srcip":  whole source IPs (TON-IoT only), so public and private traffic come from
+                   different machines; public_frac is the target size.
 
     Features are re-standardized with public-pool statistics. data_clean/ arrays are an
     affine transform of the raw features, so this equals standardizing the raw data with
     public statistics only."""
     X, y, X_test, y_test = load_split(dataset)
     rng = np.random.default_rng(seed)
-    perm = rng.permutation(len(y))
-    n_pub = int(round(public_frac * len(y)))
-    pub, priv = perm[:n_pub], perm[n_pub:]
+    if mode == "srcip":
+        groups = np.load(os.path.join(DATA_ROOT, dataset, "g_train.npy"))
+        pub, priv = srcip_public(groups, y, rng, target=public_frac)
+    else:
+        perm = rng.permutation(len(y))
+        n_pub = int(round(public_frac * len(y)))
+        pub, priv = perm[:n_pub], perm[n_pub:]
     mean, std = X[pub].mean(0), X[pub].std(0)
     std[std == 0] = 1.0
     z = lambda a: ((a - mean) / std).astype(np.float32)

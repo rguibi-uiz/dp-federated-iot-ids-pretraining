@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 
 RAW_ROOT = "/home/rguibi/researchs/fed_cssl_dp/data"
 LEGACY_PROCESSED = "/home/rguibi/researchs/fed_cssl_dp"
-OUT_ROOT = "data_clean"
+OUT_ROOT = os.environ.get("CLEAN_OUT", "data_clean")
 REPORT_DIR = "reports"
 
 RANDOM_STATE = 42
@@ -49,6 +49,7 @@ CONFIGS = {
         "drop_cols": ["src_ip", "dst_ip", "src_port", "dst_port", "ts", "flow_id", "type"],
         "max_per_class": 200000,
         "legacy_dir": "processed_toniot",
+        "group_col": "src_ip",  # saved as g_train/g_test.npy, never used as a feature
     },
     "edgeiiot": {
         "raw": os.path.join(RAW_ROOT, "Edge-IIoTset dataset", "Selected dataset for ML and DL",
@@ -67,6 +68,8 @@ CONFIGS = {
 
 def strip_columns(df, cfg):
     """Binary label + identifier removal. Row-wise only, so safe before the split."""
+    if cfg.get("group_col"):
+        df["_group"] = df[cfg["group_col"]].astype(str)
     df["label"] = (pd.to_numeric(df[cfg["label_col"]], errors="coerce").fillna(0) != 0).astype(int)
     drop = [c for c in cfg["drop_cols"] + [cfg["label_col"]] if c in df.columns and c != "label"]
     return df.drop(columns=drop)
@@ -96,7 +99,7 @@ def encode(df):
     query on a non-DNS flow), so it is kept as its own category, as in the legacy code.
     """
     for col in df.columns:
-        if col == "label" or pd.api.types.is_numeric_dtype(df[col]):
+        if col in ("label", "_group") or pd.api.types.is_numeric_dtype(df[col]):
             continue
         marker = df[col].isin(MISSING_MARKERS) | df[col].isna()
         converted = pd.to_numeric(df[col], errors="coerce")
@@ -109,9 +112,9 @@ def encode(df):
 
 
 def deduplicate(df):
-    feats = [c for c in df.columns if c != "label"]
+    feats = [c for c in df.columns if c not in ("label", "_group")]
     n0 = len(df)
-    df = df.drop_duplicates()
+    df = df.drop_duplicates(subset=feats + ["label"])  # the group id is not part of the key
     n_exact = n0 - len(df)
     # Feature vectors seen with both labels are ambiguous: drop every copy.
     conflict = df.duplicated(subset=feats, keep=False)
@@ -133,7 +136,7 @@ def balance(df, max_per_class):
 
 
 def select_columns_train_only(train):
-    feats = [c for c in train.columns if c != "label"]
+    feats = [c for c in train.columns if c not in ("label", "_group")]
     missing = train[feats].isna().mean()
     return [c for c in feats if missing[c] <= 0.5 and train[c].nunique(dropna=True) > 1]
 
@@ -142,8 +145,9 @@ def rededup_after_selection(train, test, feats):
     """Dropping columns can make distinct rows identical: deduplicate again on the kept
     features, then remove test rows whose feature vector also occurs in train."""
     n_tr, n_te = len(train), len(test)
-    train, _ = deduplicate(train[feats + ["label"]])
-    test, _ = deduplicate(test[feats + ["label"]])
+    keep = feats + ["label"] + (["_group"] if "_group" in train.columns else [])
+    train, _ = deduplicate(train[keep])
+    test, _ = deduplicate(test[keep])
     key = lambda d: pd.util.hash_pandas_object(d[feats], index=False)
     test = test[~key(test).isin(set(key(train)))]
     return train, test, {"train_rows_removed": n_tr - len(train),
@@ -204,7 +208,11 @@ def run(name):
 
     out = os.path.join(OUT_ROOT, name)
     os.makedirs(out, exist_ok=True)
-    for k, v in {"X_train": Xtr, "X_test": Xte, "y_train": ytr, "y_test": yte}.items():
+    arrays = {"X_train": Xtr, "X_test": Xte, "y_train": ytr, "y_test": yte}
+    if "_group" in train.columns:
+        arrays.update(g_train=np.asarray(train["_group"].values, dtype=str),
+                      g_test=np.asarray(test["_group"].values[~exact], dtype=str))
+    for k, v in arrays.items():
         np.save(os.path.join(out, f"{k}.npy"), v)
 
     report = {"dataset": name, "dedup": dedup, "balance": bal, "rededup": rededup,
