@@ -130,7 +130,8 @@ def average(states, sizes):
     return {k: sum(s[k] * (n / total) for s, n in zip(states, sizes)) for k in states[0]}
 
 
-def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0):
+def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None):
+    """warmup=R: contrastive pretraining only in rounds 1..R (fed_cssl methods)."""
     set_seed(seed)
     X_test, y_test = test
     use_dp, use_cssl = method.endswith("_dp"), method.startswith("fed_cssl")
@@ -149,7 +150,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0):
         states, sizes = [], []
         for k in selected:
             local = copy.deepcopy(model)
-            if use_cssl:
+            if use_cssl and (warmup is None or rnd <= warmup):
                 cssl_pretrain(local, clients[k]["X_u"])
             steps = supervised(local, clients[k]["X_l"], clients[k]["y_l"], mu=mu,
                                global_params=global_params,
@@ -163,6 +164,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0):
         m = evaluate(model, X_test, y_test)
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
     out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
+           "warmup": warmup if use_cssl else None,
            "released_round": HP["rounds"], **evaluate(model, X_test, y_test),
            "history": history, "clients": log}
     if use_dp:

@@ -19,8 +19,10 @@ METHODS = ["centralized", "fedavg", "fedavg_dp", "fedprox", "fedprox_dp", "fed_c
 MUS = [0.01, 0.1, 1.0]
 
 
-def tag(method, mu, sigma):
+def tag(method, mu, sigma, warmup=None):
     t = method if not method.startswith("fedprox") else f"{method}_mu{mu:g}"
+    if warmup is not None:
+        t = f"{t}_w{warmup}"
     return f"{t}_s{sigma:g}" if method.endswith("_dp") else t
 
 
@@ -28,12 +30,15 @@ def jobs(args):
     for ds in args.datasets:
         for seed in args.seeds:
             for method in args.methods:
-                for mu in (MUS if method.startswith("fedprox") else [0.0]):
-                    out = os.path.join("outputs", ds, f"lf{args.label_frac:g}",
-                                       tag(method, mu, args.sigma), f"seed_{seed}.json")
-                    if not os.path.exists(out):
-                        yield dict(dataset=ds, seed=seed, method=method, mu=mu,
-                                   sigma=args.sigma, label_frac=args.label_frac, out=out)
+                mus = MUS if method.startswith("fedprox") else [0.0]
+                warmups = args.warmups if method.startswith("fed_cssl") else [None]
+                for mu in mus:
+                    for w in warmups:
+                        out = os.path.join("outputs", ds, f"lf{args.label_frac:g}",
+                                           tag(method, mu, args.sigma, w), f"seed_{seed}.json")
+                        if not os.path.exists(out):
+                            yield dict(dataset=ds, seed=seed, method=method, mu=mu, warmup=w,
+                                       sigma=args.sigma, label_frac=args.label_frac, out=out)
 
 
 def run(job):
@@ -47,7 +52,7 @@ def run(job):
         res = run_centralized(train, test, job["seed"])
     else:
         res = run_federated(job["method"], clients, test, job["seed"],
-                            sigma=job["sigma"], mu=job["mu"])
+                            sigma=job["sigma"], mu=job["mu"], warmup=job["warmup"])
     res.update(dataset=job["dataset"], label_frac=job["label_frac"], runtime_s=time.time() - t0)
     os.makedirs(os.path.dirname(job["out"]), exist_ok=True)
     with open(job["out"], "w") as f:
@@ -70,6 +75,8 @@ if __name__ == "__main__":
     p.add_argument("--seeds", type=parse_seeds, default=list(range(10)))
     p.add_argument("--label-frac", type=float, default=0.2)
     p.add_argument("--sigma", type=float, default=1.0)
+    p.add_argument("--warmups", type=lambda s: [None if w == "none" else int(w) for w in s.split(",")],
+                   default=[None], help="contrastive warm-up rounds for fed_cssl methods, e.g. none,5,10")
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
