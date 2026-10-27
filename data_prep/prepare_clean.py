@@ -42,6 +42,7 @@ CONFIGS = {
         "max_per_class": 50000,
         "attack_per_file": 3000,
         "legacy_dir": "processed_botiot",
+        "group_col": "saddr",
     },
     "toniot": {
         "raw": os.path.join(RAW_ROOT, "toniots", "train_test_network.csv"),
@@ -62,6 +63,7 @@ CONFIGS = {
                       "mqtt.msg", "Attack_type"],
         "max_per_class": 50000,
         "legacy_dir": "processed_edgeiiot",
+        "group_col": "ip.src_host",
     },
 }
 
