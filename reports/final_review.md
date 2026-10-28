@@ -7,7 +7,7 @@
   client over the cleaned benchmark, with stated exclusions. The original public runs did **not** satisfy it
   (private statistics in preprocessing). Setup A gives only a conditional guarantee, as the paper says.
 - **Reproducible?** Yes: deterministic runs (4/4 reproduced bit-exactly), manifest of 2,310 runs, generated tables
-  and figures, and 62 passing tests. The raw TON-IoT copy is a third-party subset (disclosed).
+  and figures, and 62 passing tests. All three raw files match the authors' releases (TON-IoT verified byte-for-byte on 2026-10-28).
 - **Conclusions supported?** Yes. No pre-declared verdict changed after the corrections; new results (second SSL
   objective, linear probe, α sensitivity, operational metrics) are labeled exploratory.
 - **Ready for submission?** After administrative items (Section J).
@@ -21,7 +21,7 @@
 | 2 | "Exact" accounting overclaim | Opacus source: numerical upper bounds | wording; Proposition 1 | test_manuscript | — | FIXED |
 | 3 | 14-test family showed 12 rows | statistical_audit.md §1 | 2 rows added to Table 7 | test_statistical_consistency | — | FIXED |
 | 4 | Abstract implied all tests pre-declared | first grid had no plan | wording | manual | — | FIXED |
-| 5 | TON-IoT copy ≠ official release | 211,043 vs 461,043 records | disclosed in Section 4 | dataset_provenance.md | conclusions on TON-IoT apply to this copy | PARTIALLY FIXED |
+| 5 | TON-IoT version | 211,043 records vs 461,043 reported in some papers | file re-downloaded from the authors' official folder: byte-identical; manuscript states the version and the difference with earlier reports | dataset_provenance.md (SHA-256) | comparability with studies that used the older version | FIXED |
 | 6 | Negative SSL result tied to one objective | — | masked reconstruction (E1), linear probe (E2) | outputs + tests | other objectives untested | PARTIALLY FIXED |
 | 7 | Only balanced AUC/F1 | — | PR-AUC, TPR@1%FPR, 1% prevalence (Table 10) | realistic_ids_evaluation.md | threshold uncalibrated | PARTIALLY FIXED |
 | 8 | Costs claimed, not measured | — | E4 (Table 11) | deployment_costs.json | no IoT hardware | PARTIALLY FIXED |
@@ -33,7 +33,8 @@
 Preprocessing fitted on public data only for all public-data experiments; raw pre-imputation features saved and
 row-aligned; source-IP pool search made faster with identical output; formal privacy proposition with exclusions;
 corrected re-execution of both public tests; second SSL objective; linear probe; α sensitivity; operational metrics
-and prevalence analysis; cost measurements; TON-IoT provenance disclosed; three verified references added.
+and prevalence analysis; cost measurements; TON-IoT version verified against the authors' folder and stated; three
+verified references added.
 
 ## D. Original vs corrected results (public data, ε = 3, AUC; full table: Appendix Table A2)
 | Setting | Public + DP (orig → corr.) | Public only (orig → corr.) | Verdict |
@@ -91,8 +92,9 @@ models or multiclass detection.
 ### Reviewer C (IoT security) — MAJOR REVISION
 Assessment: the operational metrics are a valuable correction to AUC-only reporting, and the leakage audit is useful
 to the community. Major: (1) at a 1% attack rate the private detectors reach ≤ 0.08 (Edge-IIoTset) and ≤ 0.18
-(TON-IoT) precision with an uncalibrated threshold, so no practical detector is demonstrated; (2) the TON-IoT copy is a
-subset of the official release; (3) costs come from a workstation CPU, not a gateway; (4) binary detection only.
+(TON-IoT) precision with an uncalibrated threshold, so no practical detector is demonstrated; (2) results on TON-IoT
+are not directly comparable with studies that used the older 461,043-record file; (3) costs come from a workstation
+CPU, not a gateway; (4) binary detection only.
 Minor: Bot-IoT is saturated and adds little. Required: threshold calibration on validation data and at least one
 measurement on gateway-class hardware, or explicit scoping as an evaluation-methodology paper. Risk: practitioners may
 over-read the AUC tables.

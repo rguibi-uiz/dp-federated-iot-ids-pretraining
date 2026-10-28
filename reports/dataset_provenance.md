@@ -3,7 +3,7 @@
 | Dataset | Source file(s) used | Records | Official release | Note |
 |---|---|---|---|---|
 | Bot-IoT (Koroniotis et al., UNSW Canberra) | `data/bot_iot_full/*.csv` (74 files, 14 GB) | loaded: all 9,543 normal + 3,000 attacks sampled per file = 231,543 | 74 CSV files | normal count matches the full release |
-| TON-IoT network (Moustafa et al., UNSW Canberra) | `data/toniots/train_test_network.csv` | 211,043 = 50,000 normal + 161,043 attack | Train_Test_Network: 461,043 = 300,000 normal + 161,043 attack | **third-party subset with downsampled normal traffic; disclosed in the manuscript** |
+| TON-IoT network (Moustafa et al., UNSW Canberra) | `data/toniots/train_test_network.csv` | 211,043 = 50,000 normal + 161,043 attack | Official authors' folder (TON_IoT datasets → Train_Test_datasets → Train_Test_Network_dataset), downloaded 2026-10-28: **byte-identical** (same SHA-256), 211,043 records | official current release; some earlier papers report a 461,043-record version (300,000 normal), noted in the manuscript |
 | Edge-IIoTset (Ferrag et al.) | `ML-EdgeIIoT-dataset.csv` (selected ML subset) | 157,800 | 157,800 | matches |
 
 SHA-256 of the raw files used:
