@@ -160,17 +160,17 @@ def orig_vs_corr():
 
 
 def operational():
+    """Audited Table 10 (reports/final_audit/table10_metrics.json, from re-executed runs with exact decisions)."""
     rows, last = [], None
-    keep = {"edgeiiot_rand0.05", "toniot_rand0.05", "botiot_rand0.05", "edgeiiot", "toniot", "botiot"}
-    for r in json.load(open("reports/corrected_summary.json"))["realistic"]:
-        if r["setting"] not in keep:
-            continue
+    for r in json.load(open("reports/final_audit/table10_metrics.json")):
         pool = "random 5\\%" if "rand" in r["setting"] else "other machines"
         if last and last != r["setting"]:
             rows.append("\\midrule")
         last = r["setting"]
+        deg = f"{r['degenerate']}" if r["degenerate"] else "0"
         rows.append(f"{NAMES[r['setting'].split('_')[0]]}, {pool} & {r['method']} & {r['auc']:.4f} & {r['pr_auc']:.4f} & "
-                    f"{r['tpr1']:.3f} & {r['fpr']:.3f} & {r['recall']:.3f} & {r['prec01']:.3f} & {r['f1_01']:.3f} \\\\")
+                    f"{r['tpr1']:.3f} & {r['fpr']:.3f} & {r['recall']:.3f} & {r['prec01']:.3f} & {r['prec01_pooled']:.3f} & "
+                    f"{r['f1_01']:.3f} & {deg} \\\\")
     write("tab_operational", "\n".join(rows) + "\n")
 
 

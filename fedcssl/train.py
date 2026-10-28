@@ -137,7 +137,7 @@ def sampling_rate(m):
 def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=(), public_size=None):
     """One local supervised pass. With dp={"sigma": ...} the update is DP-SGD: Poisson sampling with rate
     q = 1/ceil(m/B), ceil(m/B) steps per epoch, per-sample clipping, Gaussian noise, and division by the
-    expected batch size int(m*q), where m = public_size (default len(y)). An empty Poisson batch still runs
+    expected batch size int(m/len(loader)), where m = public_size (default len(y)). An empty Poisson batch still runs
     the clip-and-noise step (zero per-sample gradients plus noise), so the executed mechanism is the
     Poisson-subsampled Gaussian mechanism in every step. Every noisy step is recorded in each persistent
     per-client accountant. Returns the number of optimizer steps taken."""
@@ -153,7 +153,9 @@ def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=(),
             noise_multiplier=dp["sigma"], max_grad_norm=HP["max_grad_norm"])
         # Sampling rate, steps (= ceil(m/B)) and gradient scaling from the public size m, not from len(y).
         loader = DPDataLoader(loader.dataset, sample_rate=q, collate_fn=loader.collate_fn)
-        opt.expected_batch_size = int(m * q)
+        # Gradient scaling as in Opacus' make_private, with m in place of len(y): m / (batches per epoch), where the
+        # loader runs int(1/q) batches (one fewer than ceil(m/B) when 1/q rounds down in floating point).
+        opt.expected_batch_size = int(m * (1 / len(loader)))
     base_opt = opt.original_optimizer if dp is not None else opt
     params = base_opt.param_groups[0]["params"]
     criterion = nn.CrossEntropyLoss()

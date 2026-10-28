@@ -44,8 +44,10 @@ def run(job):
     np.save(f"{d}/seed_{seed}_pred.npy", res["_pred"])
     stored = json.load(open(f"{root}/{setting}/{method}/seed_{seed}.json"))
     diff = max(abs(float(res[k]) - float(stored[k])) for k in KEYS)
-    return {"run": f"{root}/{setting}/{method}/seed_{seed}", "max_abs_diff": diff,
-            "pred_matches_confusion": int((res["_pred"] == 1).sum()) == stored["tp"] + stored["fp"]}
+    out = {"run": f"{root}/{setting}/{method}/seed_{seed}", "max_abs_diff": diff,
+           "pred_matches_confusion": int((res["_pred"] == 1).sum()) == stored["tp"] + stored["fp"]}
+    json.dump(out, open(f"{d}/seed_{seed}_check.json", "w"))   # written last: marks the run as complete
+    return out
 
 
 if __name__ == "__main__":
@@ -53,8 +55,12 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=16)
     args = p.parse_args()
     jobs = [(r, s, mo, f, m, k) for r, s, mo, f, seeds in SETTINGS for m in METHODS for k in seeds]
+    done = lambda j: os.path.exists(f"{OUT}/{j[0]}/{j[1]}/{j[4]}/seed_{j[5]}_check.json")
+    todo = [j for j in jobs if not done(j)]   # resumable: completed runs are skipped
+    print(len(todo), "of", len(jobs), "runs to execute", flush=True)
     with Pool(args.workers) as pool:
-        out = list(pool.imap_unordered(run, jobs))
+        list(pool.imap_unordered(run, todo))
+    out = [json.load(open(f"{OUT}/{j[0]}/{j[1]}/{j[4]}/seed_{j[5]}_check.json")) for j in jobs]
     json.dump({"tolerance": 0.0, "runs": out}, open("reports/final_audit/table10_reproduction.json", "w"), indent=1)
     print(len(out), "runs; max |diff| =", max(r["max_abs_diff"] for r in out),
           "; all decisions consistent:", all(r["pred_matches_confusion"] for r in out))

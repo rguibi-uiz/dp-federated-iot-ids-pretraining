@@ -44,7 +44,7 @@ def test_privacy_adjacency_assumptions():
     s1, o1, _ = run_local(X, y, m)
     s2, o2, _ = run_local(X2, y2, m)
     assert s1 == s2 == math.ceil(m / HP["batch_size"])
-    assert o1.expected_batch_size == o2.expected_batch_size == int(m * sampling_rate(m))
+    assert o1.expected_batch_size == o2.expected_batch_size == int(m / int(1 / sampling_rate(m)))
     assert o1.noise_multiplier == o2.noise_multiplier and o1.max_grad_norm == o2.max_grad_norm == HP["max_grad_norm"]
 
 
