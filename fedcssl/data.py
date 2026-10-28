@@ -38,5 +38,5 @@ def build_clients(dataset, seed, num_clients=10, alpha=0.5, label_frac=0.2):
         idx = rng.permutation(idx)
         n_l = max(1, int(round(label_frac * len(idx))))
         lab, unl = idx[:n_l], idx[n_l:]
-        clients.append({"X_l": X[lab], "y_l": y[lab], "X_u": X[unl]})
+        clients.append({"X_l": X[lab], "y_l": y[lab], "X_u": X[unl], "m": int(len(lab))})  # m: public size
     return clients, (X, y), (X_test, y_test)

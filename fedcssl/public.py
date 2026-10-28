@@ -97,7 +97,7 @@ def build_public_private(dataset, seed, public_frac=0.2, num_clients=10, alpha=0
     else:
         raise ValueError(preprocess)
     Xp, yp = z(X[priv]), y[priv]
-    clients = [{"X_l": Xp[idx], "y_l": yp[idx], "X_u": Xp[:0]}
+    clients = [{"X_l": Xp[idx], "y_l": yp[idx], "X_u": Xp[:0], "m": int(len(idx))}  # m: public size
                for idx in dirichlet_partition(yp, num_clients, alpha, rng)]
     return clients, (z(X[pub]), y[pub]), (z(X_test), y_test)
 

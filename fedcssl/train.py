@@ -19,6 +19,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from opacus import PrivacyEngine
+from opacus.data_loader import DPDataLoader
 from opacus.accountants import PRVAccountant, RDPAccountant
 from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score, precision_score, recall_score,
                              roc_auc_score, roc_curve)
@@ -69,6 +70,7 @@ def evaluate(model, X, y, return_scores=False):
     out.update(pr_auc=float(average_precision_score(y, prob)), tpr_at_fpr1=float(tpr_c[fpr_c <= 0.01].max()))
     if return_scores:
         out["_scores"] = prob.astype(np.float32)
+        out["_pred"] = pred.astype(np.int8)   # the exact decisions behind tp/fp/tn/fn (argmax; a 0.5 tie -> benign)
     return out
 
 
@@ -121,18 +123,37 @@ def cssl_pretrain(model, X_u):
             opt.step()
 
 
-def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=()):
-    """One local supervised pass. With dp={"sigma": ...} the update is DP-SGD (Poisson
-    sampling, per-sample clipping, Gaussian noise); every noisy step is recorded in each
-    persistent per-client accountant. Returns the number of optimizer steps taken."""
+def public_size(client):
+    """Declared client size m_k: public metadata fixed by the benchmark protocol (equal to the client's
+    labeled-set size in the benchmark). Every DP parameter and the aggregation weight depend on m_k only,
+    never on the size of the data actually held, so neighbouring datasets run the same mechanism."""
+    return client.get("m", len(client["y_l"]))
+
+
+def sampling_rate(m):
+    return 1.0 / math.ceil(m / HP["batch_size"])
+
+
+def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=(), public_size=None):
+    """One local supervised pass. With dp={"sigma": ...} the update is DP-SGD: Poisson sampling with rate
+    q = 1/ceil(m/B), ceil(m/B) steps per epoch, per-sample clipping, Gaussian noise, and division by the
+    expected batch size int(m*q), where m = public_size (default len(y)). An empty Poisson batch still runs
+    the clip-and-noise step (zero per-sample gradients plus noise), so the executed mechanism is the
+    Poisson-subsampled Gaussian mechanism in every step. Every noisy step is recorded in each persistent
+    per-client accountant. Returns the number of optimizer steps taken."""
     model.train()
     opt = torch.optim.Adam(supervised_params(model), lr=HP["lr"], weight_decay=HP["weight_decay"])
     loader = make_loader(X, y)
     module = model
     if dp is not None:
-        module, opt, loader = PrivacyEngine().make_private(
-            module=model, optimizer=opt, data_loader=loader,
+        m = len(y) if public_size is None else public_size
+        q = sampling_rate(m)
+        module, opt, _ = PrivacyEngine().make_private(
+            module=model, optimizer=opt, data_loader=loader, poisson_sampling=False,
             noise_multiplier=dp["sigma"], max_grad_norm=HP["max_grad_norm"])
+        # Sampling rate, steps (= ceil(m/B)) and gradient scaling from the public size m, not from len(y).
+        loader = DPDataLoader(loader.dataset, sample_rate=q, collate_fn=loader.collate_fn)
+        opt.expected_batch_size = int(m * q)
     base_opt = opt.original_optimizer if dp is not None else opt
     params = base_opt.param_groups[0]["params"]
     criterion = nn.CrossEntropyLoss()
@@ -140,8 +161,9 @@ def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=())
     for _ in range(HP["local_epochs"]):
         for xb, yb in loader:
             opt.zero_grad()
-            if len(xb):
-                criterion(module(xb), yb).backward()
+            out = module(xb)
+            # Empty Poisson batch: out.sum() == 0 gives zero per-sample gradients, so pre_step adds noise only.
+            (criterion(out, yb) if len(xb) else out.sum()).backward()
             if dp is not None and not opt.pre_step():  # clip + noise into p.grad
                 continue
             if mu > 0:  # data-independent given current weights: post-processing
@@ -174,7 +196,7 @@ def calibrate_sigma(clients, schedule, target_eps):
             rounds = sum(k in sel for sel in schedule)
             if not rounds:
                 continue
-            batches = math.ceil(len(c["y_l"]) / HP["batch_size"])
+            batches = math.ceil(public_size(c) / HP["batch_size"])
             acc = RDPAccountant()
             acc.history = [(sigma, 1.0 / batches, rounds * HP["local_epochs"] * batches)]
             worst = max(worst, acc.get_epsilon(HP["delta"]))
@@ -207,7 +229,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
     if init_state is not None:
         model.load_state_dict(init_state)
     accs = {k: (RDPAccountant(), PRVAccountant()) for k in range(K)} if use_dp else {}
-    log = {k: {"n_labeled": int(len(c["y_l"])), "n_unlabeled": int(len(c["X_u"])),
+    log = {k: {"n_labeled": int(len(c["y_l"])), "public_size": int(public_size(c)), "n_unlabeled": int(len(c["X_u"])),
                "attack_frac_labeled": float(np.mean(c["y_l"])), "rounds_selected": 0, "dp_steps": 0}
            for k, c in enumerate(clients)}
     history = []
@@ -221,11 +243,11 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
             steps = supervised(local, clients[k]["X_l"], clients[k]["y_l"], mu=mu,
                                global_params=global_params,
                                dp={"sigma": sigma} if use_dp else None,
-                               accountants=accs.get(k, ()))
+                               accountants=accs.get(k, ()), public_size=public_size(clients[k]))
             log[k]["rounds_selected"] += 1
             log[k]["dp_steps"] += steps if use_dp else 0
             states.append(copy.deepcopy(local.state_dict()))
-            sizes.append(len(clients[k]["y_l"]))
+            sizes.append(public_size(clients[k]))  # public aggregation weight
         model.load_state_dict(average(states, sizes))
         m = evaluate(model, X_test, y_test)
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
@@ -237,7 +259,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         for k, (rdp, prv) in accs.items():
             if log[k]["dp_steps"]:
                 # Opacus' DPDataLoader samples with rate 1/len(loader) = 1/ceil(n/B).
-                log[k]["sample_rate"] = 1.0 / math.ceil(log[k]["n_labeled"] / HP["batch_size"])
+                log[k]["sample_rate"] = sampling_rate(log[k]["public_size"])
                 log[k]["eps_rdp"] = float(rdp.get_epsilon(HP["delta"]))
                 log[k]["eps_prv"] = float(prv.get_epsilon(HP["delta"]))
         eps = [c["eps_rdp"] for c in log.values() if "eps_rdp" in c]
