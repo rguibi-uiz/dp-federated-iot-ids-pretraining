@@ -1,6 +1,7 @@
 VERIFIED  table tab_accounting  
 VERIFIED  table tab_alpha  
 VERIFIED  table tab_botfix  
+VERIFIED  table tab_confirm  
 VERIFIED  table tab_contrastive_tests  
 VERIFIED  table tab_costs  
 VERIFIED  table tab_leakage  

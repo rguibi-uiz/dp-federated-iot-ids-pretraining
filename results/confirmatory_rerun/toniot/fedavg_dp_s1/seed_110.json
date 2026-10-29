@@ -1,0 +1,21 @@
+{
+ "dataset": "toniot",
+ "method": "fedavg_dp_s1",
+ "seed": 110,
+ "max_abs_diff": 0.0,
+ "diffs": {
+  "f1": 0.0,
+  "auc": 0.0,
+  "precision": 0.0,
+  "recall": 0.0,
+  "fpr": 0.0,
+  "accuracy": 0.0,
+  "tn": 0,
+  "fp": 0,
+  "fn": 0,
+  "tp": 0
+ },
+ "reproduced": true,
+ "pr_auc": 0.9143460996151862,
+ "tpr_at_fpr1": 0.3376734258271078
+}

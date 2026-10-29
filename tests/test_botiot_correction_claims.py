@@ -34,7 +34,7 @@ def test_confirmatory_claims():
     b = runs("outputs", "botiot", 0.05, "fedavg_dp_s1", range(100, 130))
     assert round(np.mean([r["recall"] for r in b]), 2) == 0.71 and round(np.mean([r["recall"] for r in a]), 2) == 0.85
     assert stats.ttest_rel([r["pr_auc"] for r in a], [r["pr_auc"] for r in b]).pvalue > 0.05
-    assert "recall at the default threshold rose from 0.71 to 0.85" in TEX and "($+0.163$" in TEX
+    assert "raised recall (0.73 to 0.80 and 0.71 to 0.85)" in TEX and "($+0.163$" in TEX
 
 
 def test_main_grid_bot_claims():
@@ -59,3 +59,33 @@ def test_machine_disjoint_bot_claims():
     assert f"{min(i):+.3f}" in ("-0.000", "+0.000") and f"{max(i):+.3f}" == "+0.096"
     assert f"{min(q):+.3f}" == "-0.001" and f"{max(q):+.3f}" in ("+0.000", "-0.000")
     assert c["eps3/delta_init"]["decision"] == c["eps3/delta_private"]["decision"] == "NOT ESTABLISHED"
+
+
+def test_confirmatory_table_and_explanation():
+    import glob
+    conf = {(r["dataset"], r["metric"]): r for r in json.load(open("reports/confirmatory_decision.json"))}
+    tab = open("paper/tables/tab_confirm.tex").read()
+    for ds, fd, fp, ad, ap in (("toniot", "+0.067", "$<$0.001", "+0.008", "0.071"),
+                               ("botiot", "+0.163", "$<$0.001", "-0.001", "0.653"),
+                               ("edgeiiot", "+0.010", "0.477", "-0.022", "0.001")):
+        assert f"{fd} ({fp}) & {ad} ({ap})" in tab
+        assert f"{conf[(ds, 'f1')]['diff']:+.3f}" == fd and f"{conf[(ds, 'auc')]['diff']:+.3f}" == ad
+    rec = [json.load(open(f)) for f in glob.glob("results/confirmatory_rerun/*/*/seed_*.json")]
+    assert len(rec) == 120 and all(r["reproduced"] for r in rec)
+
+    def mean(ds, m, k):
+        if k == "pr_auc" and ds != "botiot":
+            return np.mean([json.load(open(f"results/confirmatory_rerun/{ds}/{m}/seed_{s}.json"))[k] for s in range(100, 130)])
+        return np.mean([r[k] for r in runs("outputs", ds, 0.05, m, range(100, 130))])
+    a, b = "fed_cssl_dp_w5_s1", "fedavg_dp_s1"
+    for ds, rec_txt, fpr_txt, pr_txt in (("toniot", ("0.73", "0.80"), ("0.18", "0.13"), "-0.014"),
+                                         ("botiot", ("0.71", "0.85"), ("0.19", "0.11"), "-0.003")):
+        assert (f"{mean(ds, b, 'recall'):.2f}", f"{mean(ds, a, 'recall'):.2f}") == rec_txt
+        assert (f"{mean(ds, b, 'fpr'):.2f}", f"{mean(ds, a, 'fpr'):.2f}") == fpr_txt
+        assert f"{mean(ds, a, 'pr_auc') - mean(ds, b, 'pr_auc'):+.3f}" == pr_txt
+    collapsed = lambda m: sum(r["recall"] < 0.2 for r in runs("outputs", "botiot", 0.05, m, range(100, 130)))
+    assert (collapsed(b), collapsed(a)) == (6, 0)
+    wins = lambda ds: sum(x["f1"] > y["f1"] for x, y in zip(runs("outputs", ds, 0.05, a, range(100, 130)),
+                                                            runs("outputs", ds, 0.05, b, range(100, 130))))
+    assert (wins("botiot"), wins("toniot")) == (25, 20)
+    assert "PR-AUC by $-0.014$ and $-0.003$" in TEX and "higher in 25 of 30 paired seeds (20 of 30 on TON-IoT)" in TEX

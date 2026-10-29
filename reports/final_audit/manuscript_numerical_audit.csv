@@ -2,6 +2,7 @@ item,kind,entries,source,generator,manuscript,recomputed,discrepancies,status
 tab_accounting,table,70,outputs_public_srcip_v2/edgeiiot/pub_sup_eps3/seed_300.json,paper/make_tables.py,,,0,VERIFIED
 tab_alpha,table,27,outputs_alpha/ + outputs_public_confirm_v2/,paper/make_tables.py,,,0,VERIFIED
 tab_botfix,table,76,,paper/make_tables.py,,,0,VERIFIED
+tab_confirm,table,75,,paper/make_tables.py,,,0,VERIFIED
 tab_contrastive_tests,table,156,"reports/followup_decision.json, confirmatory_decision.json",paper/make_tables.py,,,0,VERIFIED
 tab_costs,table,24,reports/deployment_costs.json,paper/make_tables.py,,,0,VERIFIED
 tab_leakage,table,21,reports/data_cleaning_<ds>.json,paper/make_tables.py,,,0,VERIFIED
