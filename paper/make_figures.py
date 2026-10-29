@@ -128,8 +128,8 @@ def srcip():
             v = np.array([load(p, "auc") for p in seeds(f"outputs_public_srcip_v2/{ds}", tag, range(300, 310))])
             h = stats.t.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
             ax.errorbar(i, v.mean(), yerr=h, fmt="o", color=SLOT[0], ms=5, lw=1.2, mec="white", mew=0.6)
-            ax.annotate(f"{v.mean():.4f}", (i, v.mean()), xytext=(6, -3), textcoords="offset points",
-                        fontsize=6.5, color=MUTED)
+            ax.annotate(f"{v.mean():.4f}", (i, v.mean()), xytext=(3, -10), textcoords="offset points",
+                        fontsize=6, color=MUTED, bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.85), zorder=5)
         ax.set_xticks(range(len(methods)))
         ax.set_xticklabels([m[1] for m in methods], fontsize=6.5)
         ax.set_xlim(-0.5, len(methods) - 0.3)

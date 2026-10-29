@@ -50,3 +50,5 @@ reports/     data-cleaning and diagnostic reports (committed)
 - [ ] Step 6: decide on framing and journal
 
 Python environment: `/home/rguibi/researchs/fed_cssl_dp/pyvenv` (torch 2.10, opacus 1.5.4).
+
+See [REPRODUCE.md](REPRODUCE.md) for full reproduction instructions.

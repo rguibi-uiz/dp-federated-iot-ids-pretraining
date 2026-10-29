@@ -32,6 +32,11 @@ HP = {
     "lr": 1e-3, "weight_decay": 1e-5, "temperature": 0.2, "aug_noise_std": 0.05,
     "aug_mask_prob": 0.1, "max_grad_norm": 1.0, "delta": 1e-5,
     "hidden_dim": 128, "latent_dim": 64, "proj_dim": 32,
+    # False (default): historical behaviour used for every reported experiment -- the Poisson sampler runs
+    # int(1/q) batches per epoch (Opacus), one fewer than ceil(m/B) when 1/q evaluates just below an integer.
+    # True: exactly ceil(m/B) batches per epoch, computed with integer arithmetic. Reproduces the paper only
+    # when False.
+    "exact_steps": False,
 }
 
 
@@ -130,8 +135,13 @@ def public_size(client):
     return client.get("m", len(client["y_l"]))
 
 
+def batches_per_epoch(m):
+    """Intended number of local steps per epoch for public size m: ceil(m/B), in integer arithmetic."""
+    return (int(m) + HP["batch_size"] - 1) // HP["batch_size"]
+
+
 def sampling_rate(m):
-    return 1.0 / math.ceil(m / HP["batch_size"])
+    return 1.0 / batches_per_epoch(m)
 
 
 def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=(), public_size=None):
@@ -153,6 +163,8 @@ def supervised(model, X, y, mu=0.0, global_params=None, dp=None, accountants=(),
             noise_multiplier=dp["sigma"], max_grad_norm=HP["max_grad_norm"])
         # Sampling rate, steps (= ceil(m/B)) and gradient scaling from the public size m, not from len(y).
         loader = DPDataLoader(loader.dataset, sample_rate=q, collate_fn=loader.collate_fn)
+        if HP["exact_steps"]:   # fix the batch count to ceil(m/B) instead of Opacus' int(1/q)
+            loader.batch_sampler.steps = batches_per_epoch(m)
         # Gradient scaling as in Opacus' make_private, with m in place of len(y): m / (batches per epoch), where the
         # loader runs int(1/q) batches (one fewer than ceil(m/B) when 1/q rounds down in floating point).
         opt.expected_batch_size = int(m * (1 / len(loader)))
@@ -198,7 +210,7 @@ def calibrate_sigma(clients, schedule, target_eps):
             rounds = sum(k in sel for sel in schedule)
             if not rounds:
                 continue
-            batches = math.ceil(public_size(c) / HP["batch_size"])
+            batches = batches_per_epoch(public_size(c))   # intended steps; >= executed int(1/q): conservative
             acc = RDPAccountant()
             acc.history = [(sigma, 1.0 / batches, rounds * HP["local_epochs"] * batches)]
             worst = max(worst, acc.get_epsilon(HP["delta"]))
