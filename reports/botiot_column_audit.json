@@ -1,0 +1,189 @@
+{
+ "columns": [
+  {
+   "column": "seq",
+   "missing_frac": 0.0,
+   "unique": 13029,
+   "single_feature_auc": 0.8877167598003991,
+   "value_purity": 0.9798218029350105
+  },
+  {
+   "column": "state",
+   "missing_frac": 0.0,
+   "unique": 8,
+   "single_feature_auc": 0.8767473304913879,
+   "value_purity": 0.15002620545073375
+  },
+  {
+   "column": "rate",
+   "missing_frac": 0.0,
+   "unique": 12284,
+   "single_feature_auc": 0.7642629741016529,
+   "value_purity": 0.9425445492662474
+  },
+  {
+   "column": "stddev",
+   "missing_frac": 0.0,
+   "unique": 7368,
+   "single_feature_auc": 0.729518596393207,
+   "value_purity": 0.49056603773584906
+  },
+  {
+   "column": "dur",
+   "missing_frac": 0.0,
+   "unique": 13359,
+   "single_feature_auc": 0.7048901166856752,
+   "value_purity": 0.9452961215932913
+  },
+  {
+   "column": "flgs",
+   "missing_frac": 0.0,
+   "unique": 9,
+   "single_feature_auc": 0.6845609086506556,
+   "value_purity": 0.017557651991614256
+  },
+  {
+   "column": "dbytes",
+   "missing_frac": 0.0,
+   "unique": 793,
+   "single_feature_auc": 0.6781600075567291,
+   "value_purity": 0.21796383647798742
+  },
+  {
+   "column": "spkts",
+   "missing_frac": 0.0,
+   "unique": 1201,
+   "single_feature_auc": 0.6607080426423665,
+   "value_purity": 0.12178983228511531
+  },
+  {
+   "column": "sbytes",
+   "missing_frac": 0.0,
+   "unique": 2118,
+   "single_feature_auc": 0.649854352357282,
+   "value_purity": 0.7525550314465409
+  },
+  {
+   "column": "dpkts",
+   "missing_frac": 0.0,
+   "unique": 439,
+   "single_feature_auc": 0.6483192973478106,
+   "value_purity": 0.056865828092243186
+  },
+  {
+   "column": "pkts",
+   "missing_frac": 0.0,
+   "unique": 1426,
+   "single_feature_auc": 0.6341019647495484,
+   "value_purity": 0.18455188679245282
+  },
+  {
+   "column": "sum",
+   "missing_frac": 0.0,
+   "unique": 10619,
+   "single_feature_auc": 0.6084542296668776,
+   "value_purity": 0.710691823899371
+  },
+  {
+   "column": "min",
+   "missing_frac": 0.0,
+   "unique": 6955,
+   "single_feature_auc": 0.607031050849562,
+   "value_purity": 0.4768736897274633
+  },
+  {
+   "column": "mean",
+   "missing_frac": 0.0,
+   "unique": 10523,
+   "single_feature_auc": 0.6033626139415195,
+   "value_purity": 0.7078092243186582
+  },
+  {
+   "column": "max",
+   "missing_frac": 0.0,
+   "unique": 10157,
+   "single_feature_auc": 0.5999225562318429,
+   "value_purity": 0.7088574423480084
+  },
+  {
+   "column": "proto",
+   "missing_frac": 0.0,
+   "unique": 7,
+   "single_feature_auc": 0.5941395279557771,
+   "value_purity": 0.028105345911949686
+  },
+  {
+   "column": "bytes",
+   "missing_frac": 0.0,
+   "unique": 2235,
+   "single_feature_auc": 0.5451451466763577,
+   "value_purity": 0.7392557651991615
+  },
+  {
+   "column": "drate",
+   "missing_frac": 0.0,
+   "unique": 1466,
+   "single_feature_auc": 0.5434648577763712,
+   "value_purity": 0.10023584905660378
+  },
+  {
+   "column": "srate",
+   "missing_frac": 0.0,
+   "unique": 9744,
+   "single_feature_auc": 0.5353072695541007,
+   "value_purity": 0.7696540880503144
+  },
+  {
+   "column": "smac",
+   "missing_frac": 1.0,
+   "unique": 0
+  },
+  {
+   "column": "dmac",
+   "missing_frac": 1.0,
+   "unique": 0
+  },
+  {
+   "column": "soui",
+   "missing_frac": 1.0,
+   "unique": 0
+  },
+  {
+   "column": "doui",
+   "missing_frac": 1.0,
+   "unique": 0
+  },
+  {
+   "column": "sco",
+   "missing_frac": 1.0,
+   "unique": 0
+  },
+  {
+   "column": "dco",
+   "missing_frac": 1.0,
+   "unique": 0
+  }
+ ],
+ "seq_sensitivity": {
+  "all_features": {
+   "hgb": {
+    "auc": 0.9999989006627904,
+    "f1": 0.9994756161510225
+   },
+   "logreg": {
+    "auc": 0.9959305284843768,
+    "f1": 0.9735671290238157
+   }
+  },
+  "without_seq": {
+   "hgb": {
+    "auc": 0.9999631722034786,
+    "f1": 0.9981689772430029
+   },
+   "logreg": {
+    "auc": 0.9861032783334929,
+    "f1": 0.964247598719317
+   }
+  }
+ }
+}

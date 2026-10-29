@@ -68,8 +68,27 @@ CONFIGS = {
 }
 
 
+# Columns that encode the target (binary label, attack category or subcategory). Matched after header
+# normalization (strip + lower case), because Bot-IoT's raw header spells "subcategory " with a trailing space,
+# which let that column through the drop list in the first version of this script (correction v1).
+TARGET_COLUMNS = {"botiot": ["attack", "category", "subcategory"], "toniot": ["label", "type"],
+                  "edgeiiot": ["Attack_label", "Attack_type"]}
+
+
+def normalize(name):
+    return str(name).strip().lower()
+
+
+def assert_no_target_columns(name, columns):
+    bad = {normalize(c) for c in columns} & {normalize(c) for c in TARGET_COLUMNS[name]}
+    if bad:
+        raise ValueError(f"{name}: target-derived columns among the features: {sorted(bad)}")
+
+
 def strip_columns(df, cfg):
-    """Binary label + identifier removal. Row-wise only, so safe before the split."""
+    """Binary label + identifier removal. Row-wise only, so safe before the split.
+    Header names are stripped of surrounding whitespace first (correction v1)."""
+    df.columns = [str(c).strip() for c in df.columns]
     if cfg.get("group_col"):
         df["_group"] = df[cfg["group_col"]].astype(str)
     df["label"] = (pd.to_numeric(df[cfg["label_col"]], errors="coerce").fillna(0) != 0).astype(int)
@@ -220,6 +239,7 @@ def run(name):
     # Pre-imputation encoded features (all candidate columns, NaN kept), row-aligned with X_*.
     # Lets experiments refit column selection, imputation and scaling on a subset (e.g. public data).
     raw_cols = [c for c in train.columns if c not in ("label", "_group")]
+    assert_no_target_columns(name, raw_cols)
     arrays.update(Xraw_train=train[raw_cols].to_numpy(dtype=np.float64),
                   Xraw_test=test[raw_cols].to_numpy(dtype=np.float64)[~exact])
     with open(os.path.join(out, "raw_columns.json"), "w") as f:

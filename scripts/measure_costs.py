@@ -35,7 +35,8 @@ def main():
     res = {"machine": {"cpu": platform.processor() or platform.machine(), "python": platform.python_version(),
                        "torch": torch.__version__, "threads": 1,
                        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}}
-    for ds, d in (("edgeiiot", 29), ("toniot", 35), ("botiot", 20)):
+    for ds in ("edgeiiot", "toniot", "botiot"):
+        d = int(np.load(f"data_clean/{ds}/X_train.npy", mmap_mode="r").shape[1])  # input features
         torch.manual_seed(0)
         m = FedCSSLModel(d, HP["hidden_dim"], HP["latent_dim"], HP["proj_dim"], 2)
         total = sum(p.numel() for p in m.parameters())

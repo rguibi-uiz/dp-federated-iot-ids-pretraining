@@ -52,7 +52,7 @@ def original_vs_corrected(summary):
     for fam, s, r1, r2, sd, seeds in groups():
         f1 = json.load(open(f"{r1}/{sd}/scratch_eps3/seed_{seeds[0]}.json"))["clients"]
         nf2 = json.load(open(f"{r2}/{sd}/scratch_eps3/seed_{seeds[0]}.json")).get("n_features")
-        nf1 = {"edgeiiot": 29, "toniot": 35, "botiot": 20}[sd.split("_")[0]]
+        nf1 = int(np.load(f"data_clean/{sd.split('_')[0]}/X_train.npy", mmap_mode="r").shape[1])  # legacy features
         for t in (3, 8):
             cells = []
             for name in (f"scratch_eps{t}", f"pub_sup_eps{t}", "public_only", "fedavg"):

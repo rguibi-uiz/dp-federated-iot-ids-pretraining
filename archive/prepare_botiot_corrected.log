@@ -1,0 +1,119 @@
+
+=== botiot ===
+  [1/74] data_1.csv: normal=1993
+  [2/74] data_10.csv: normal=30
+  [3/74] data_11.csv: normal=40
+  [4/74] data_12.csv: normal=27
+  [5/74] data_13.csv: normal=32
+  [6/74] data_14.csv: normal=37
+  [7/74] data_15.csv: normal=50
+  [8/74] data_16.csv: normal=28
+  [9/74] data_17.csv: normal=35
+  [10/74] data_18.csv: normal=31
+  [11/74] data_19.csv: normal=34
+  [12/74] data_2.csv: normal=4941
+  [13/74] data_20.csv: normal=24
+  [14/74] data_21.csv: normal=35
+  [15/74] data_22.csv: normal=45
+  [16/74] data_23.csv: normal=38
+  [17/74] data_24.csv: normal=35
+  [18/74] data_25.csv: normal=36
+  [19/74] data_26.csv: normal=24
+  [20/74] data_27.csv: normal=38
+  [21/74] data_28.csv: normal=26
+  [22/74] data_29.csv: normal=32
+  [23/74] data_3.csv: normal=107
+  [24/74] data_30.csv: normal=36
+  [25/74] data_31.csv: normal=25
+  [26/74] data_32.csv: normal=36
+  [27/74] data_33.csv: normal=27
+  [28/74] data_34.csv: normal=32
+  [29/74] data_35.csv: normal=102
+  [30/74] data_36.csv: normal=31
+  [31/74] data_37.csv: normal=34
+  [32/74] data_38.csv: normal=29
+  [33/74] data_39.csv: normal=34
+  [34/74] data_4.csv: normal=98
+  [35/74] data_40.csv: normal=35
+  [36/74] data_41.csv: normal=31
+  [37/74] data_42.csv: normal=27
+  [38/74] data_43.csv: normal=33
+  [39/74] data_44.csv: normal=39
+  [40/74] data_45.csv: normal=33
+  [41/74] data_46.csv: normal=31
+  [42/74] data_47.csv: normal=36
+  [43/74] data_48.csv: normal=25
+  [44/74] data_49.csv: normal=41
+  [45/74] data_5.csv: normal=76
+  [46/74] data_50.csv: normal=30
+  [47/74] data_51.csv: normal=33
+  [48/74] data_52.csv: normal=26
+  [49/74] data_53.csv: normal=34
+  [50/74] data_54.csv: normal=33
+  [51/74] data_55.csv: normal=36
+  [52/74] data_56.csv: normal=32
+  [53/74] data_57.csv: normal=24
+  [54/74] data_58.csv: normal=33
+  [55/74] data_59.csv: normal=34
+  [56/74] data_6.csv: normal=33
+  [57/74] data_60.csv: normal=33
+  [58/74] data_61.csv: normal=32
+  [59/74] data_62.csv: normal=28
+  [60/74] data_63.csv: normal=31
+  [61/74] data_64.csv: normal=26
+  [62/74] data_65.csv: normal=35
+  [63/74] data_66.csv: normal=47
+  [64/74] data_67.csv: normal=39
+  [65/74] data_68.csv: normal=28
+  [66/74] data_69.csv: normal=38
+  [67/74] data_7.csv: normal=41
+  [68/74] data_70.csv: normal=29
+  [69/74] data_71.csv: normal=28
+  [70/74] data_72.csv: normal=33
+  [71/74] data_73.csv: normal=34
+  [72/74] data_74.csv: normal=19
+  [73/74] data_8.csv: normal=27
+  [74/74] data_9.csv: normal=38
+  loaded: (231543, 27) {1: 222000, 0: 9543}
+  dedup: {'rows_before_dedup': 231543, 'exact_duplicates_removed': 113, 'conflicting_label_rows_removed': 0, 'rows_after_dedup': 231430}
+  after column selection: 19 features {'train_rows_removed': 0, 'test_rows_removed': 0}
+{
+  "dataset": "botiot",
+  "dedup": {
+    "rows_before_dedup": 231543,
+    "exact_duplicates_removed": 113,
+    "conflicting_label_rows_removed": 0,
+    "rows_after_dedup": 231430
+  },
+  "balance": {
+    "normal_available": 9540,
+    "attack_available": 221890,
+    "per_class": 9540
+  },
+  "rededup": {
+    "train_rows_removed": 0,
+    "test_rows_removed": 0
+  },
+  "num_features": 19,
+  "train": [
+    15264,
+    7632
+  ],
+  "test": [
+    3815,
+    1908
+  ],
+  "overlap_check": {
+    "nn_dist_median": 0.0199682442471385,
+    "nn_frac_below_1e-3": 0.2751572327044025,
+    "nn_frac_below_1e-2": 0.41221174004192873,
+    "test_rows_removed_after_imputation_collision": 1
+  },
+  "legacy": {
+    "train": 15268,
+    "test": 3818,
+    "unique_train_rows": 15267,
+    "test_rows_exactly_in_train": 0,
+    "test_overlap_frac": 0.0
+  }
+}
