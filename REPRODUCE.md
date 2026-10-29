@@ -30,6 +30,7 @@ Set `RAW_ROOT` in `data_prep/prepare_clean.py` to the folder holding them.
 | Analyses | `python analyze_corrected.py`; `python analyze_exploratory.py` | summaries |
 | Table 10 inputs | `python scripts/regenerate_table10.py`; `python scripts/table10_audit.py` | `results/table10_rerun/`, `reports/final_audit/table10_*` |
 | Privacy budgets | `python scripts/reconcile_accounting.py` | `reports/final_audit/accountant_reconciliation.csv` |
+| Unseen source hosts (Section 7.5) | `python experiments/machine_disjoint/split.py`; `python experiments/machine_disjoint/run.py --workers 16`; `python experiments/machine_disjoint/analyze.py`; `python experiments/machine_disjoint/make_figure.py` | `experiments/machine_disjoint/split_manifest.json`, `results/machine_disjoint/`, `reports/machine_disjoint/`, Table 10 via `paper/make_tables.py` |
 | Paper | `paper/build.sh` | `paper/main.pdf`, `paper/main_reading.pdf` |
 | Tests | `python -m pytest tests` | — |
 

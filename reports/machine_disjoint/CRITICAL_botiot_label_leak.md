@@ -16,3 +16,14 @@ results are not affected.
 Nothing in the original results, tables or manuscript has been changed. The machine-disjoint experiment excludes this
 column for Bot-IoT. Re-running the original Bot-IoT experiments (or removing Bot-IoT from the paper) needs the authors'
 decision.
+
+## Size of the effect (centralized diagnostic, original random split)
+`experiments/machine_disjoint/leak_diagnostic.py` → `results/machine_disjoint/botiot_leak_diagnostic.json`
+(train-fitted median imputation; not a federated or DP model).
+
+| Model | AUC with `subcategory ` | AUC without | F1 with | F1 without |
+|---|---|---|---|---|
+| Gradient boosting | 1.0000 | 0.99998 | 0.9997 | 0.9976 |
+| Logistic regression | 0.9990 | 0.9951 | 0.9992 | 0.9706 |
+
+Without the leaking column, Bot-IoT remains almost perfectly separable, so the paper's qualitative statement that Bot-IoT is much easier is unlikely to reverse. The exact numbers, however, especially for the noisier DP models and the operational precision at 1% prevalence, cannot be assumed unchanged. They require re-running the Bot-IoT configurations with the column removed.

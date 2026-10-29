@@ -4,6 +4,7 @@ tab_alpha,table,27,outputs_alpha/ + outputs_public_confirm_v2/,paper/make_tables
 tab_contrastive_tests,table,156,"reports/followup_decision.json, confirmatory_decision.json",paper/make_tables.py,,,0,VERIFIED
 tab_costs,table,24,reports/deployment_costs.json,paper/make_tables.py,,,0,VERIFIED
 tab_leakage,table,21,reports/data_cleaning_<ds>.json,paper/make_tables.py,,,0,VERIFIED
+tab_machine_disjoint,table,39,,paper/make_tables.py,,,0,VERIFIED
 tab_main_grid,table,71,outputs/<ds>/lf0.2/*,paper/make_tables.py,,,0,VERIFIED
 tab_operational,table,219,results/table10_rerun/ via reports/final_audit/table10_metrics.json,paper/make_tables.py,,,0,VERIFIED
 tab_orig_vs_corr,table,106,outputs_public_*(_v2)/,paper/make_tables.py,,,0,VERIFIED

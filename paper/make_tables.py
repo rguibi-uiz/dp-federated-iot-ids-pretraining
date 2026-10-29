@@ -206,6 +206,25 @@ def accounting_example():
     return {"accSigma": f"{r['sigma']:.3f}"}
 
 
+def machine_disjoint():
+    """Source-IPv4-disjoint evaluation, TON-IoT, eps = 3 (experiments/machine_disjoint; split means over 5 seeds)."""
+    s = json.load(open("results/machine_disjoint/summary.json"))["toniot"]
+    man = json.load(open("experiments/machine_disjoint/split_manifest.json"))["datasets"]["toniot"]["splits"]
+    c = s["comparisons"]
+    rows = []
+    for sp in man:
+        k, n = sp["k"], sp["counts"]["test"]
+        a = lambda m: s["metrics"][f"split{k}/{m}"]["auc"]["mean"]
+        rows.append(f"{k + 1} & {sp['test_major']} & {n['benign']:,}/{n['attack']:,} & {a('public_only'):.3f} & "
+                    f"{a('scratch_eps3'):.3f} & {a('pub_sup_eps3'):.3f} & {a('fedavg'):.3f} & "
+                    f"{c['eps3/delta_init']['split_means'][k]:+.3f} & {c['eps3/delta_private']['split_means'][k]:+.3f} \\\\")
+    a = lambda m: s["metrics"][f"all/{m}"]["auc"]["mean"]
+    rows.append("\\midrule")
+    rows.append(f"Mean & & & {a('public_only'):.3f} & {a('scratch_eps3'):.3f} & {a('pub_sup_eps3'):.3f} & {a('fedavg'):.3f} & "
+                f"{c['eps3/delta_init']['mean_over_splits']:+.3f} & {c['eps3/delta_private']['mean_over_splits']:+.3f} \\\\")
+    write("tab_machine_disjoint", "\n".join(rows) + "\n")
+
+
 if __name__ == "__main__":
     values = main_grid()
     leakage()
@@ -218,6 +237,7 @@ if __name__ == "__main__":
     operational()
     alpha()
     costs()
+    machine_disjoint()
     values.update(accounting_example())
     write("values", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in values.items()))
     print("tables written to", OUT)
