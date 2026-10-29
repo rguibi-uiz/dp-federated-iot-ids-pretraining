@@ -1,0 +1,58 @@
+{
+ "toniot/split0": {
+  "test_rows": 17077,
+  "n_features": 21,
+  "test_rows_in_train": 887,
+  "frac": 0.05194120747203841,
+  "benign_dups": 604,
+  "attack_dups": 283
+ },
+ "toniot/split1": {
+  "test_rows": 13201,
+  "n_features": 21,
+  "test_rows_in_train": 925,
+  "frac": 0.07007044920839331,
+  "benign_dups": 678,
+  "attack_dups": 247
+ },
+ "toniot/split2": {
+  "test_rows": 9804,
+  "n_features": 21,
+  "test_rows_in_train": 442,
+  "frac": 0.045083639330885356,
+  "benign_dups": 387,
+  "attack_dups": 55
+ },
+ "botiot/split0": {
+  "test_rows": 6317,
+  "n_features": 19,
+  "test_rows_in_train": 0,
+  "frac": 0.0,
+  "benign_dups": 0,
+  "attack_dups": 0
+ },
+ "botiot/split1": {
+  "test_rows": 5701,
+  "n_features": 19,
+  "test_rows_in_train": 0,
+  "frac": 0.0,
+  "benign_dups": 0,
+  "attack_dups": 0
+ },
+ "botiot/split2": {
+  "test_rows": 4784,
+  "n_features": 19,
+  "test_rows_in_train": 0,
+  "frac": 0.0,
+  "benign_dups": 0,
+  "attack_dups": 0
+ },
+ "botiot/split3": {
+  "test_rows": 6303,
+  "n_features": 19,
+  "test_rows_in_train": 0,
+  "frac": 0.0,
+  "benign_dups": 0,
+  "attack_dups": 0
+ }
+}

@@ -1,0 +1,787 @@
+{
+ "edgeiiot": {
+  "clean": {
+   "rows": 47897,
+   "benign_rows": 23950,
+   "attack_rows": 23947,
+   "groups": 3465,
+   "benign_containing": 8,
+   "attack_containing": 3459,
+   "mixed": 2,
+   "groups_ge_100_rows": 4,
+   "singleton_groups": 3459,
+   "largest_group_share": 0.45341044324279184,
+   "top_groups": [
+    {
+     "ip": "192.168.0.128",
+     "rows": 21717,
+     "benign": 10052,
+     "attack": 11665
+    },
+    {
+     "ip": "192.168.0.101",
+     "rows": 9794,
+     "benign": 9794,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.0.170",
+     "rows": 8766,
+     "benign": 0,
+     "attack": 8766
+    },
+    {
+     "ip": "0",
+     "rows": 4152,
+     "benign": 4093,
+     "attack": 59
+    },
+    {
+     "ip": "192.168.0.1",
+     "rows": 7,
+     "benign": 7,
+     "attack": 0
+    },
+    {
+     "ip": "172.217.19.42",
+     "rows": 2,
+     "benign": 0,
+     "attack": 2
+    },
+    {
+     "ip": "246.127.167.38",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.153.84.33",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.184.132.145",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.194.76.201",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.199.194.231",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.211.32.58",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.227.36.103",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.230.135.194",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.247.70.191",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.26.143.109",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.119.181.202",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "247.0.112.174",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "247.112.240.4",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "247.114.12.212",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    }
+   ],
+   "attack_groups": [
+    {
+     "ip": "192.168.0.128",
+     "rows": 21717,
+     "benign": 10052,
+     "attack": 11665
+    },
+    {
+     "ip": "192.168.0.170",
+     "rows": 8766,
+     "benign": 0,
+     "attack": 8766
+    },
+    {
+     "ip": "0",
+     "rows": 4152,
+     "benign": 4093,
+     "attack": 59
+    },
+    {
+     "ip": "172.217.19.42",
+     "rows": 2,
+     "benign": 0,
+     "attack": 2
+    },
+    {
+     "ip": "246.127.167.38",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.153.84.33",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.184.132.145",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.194.76.201",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.199.194.231",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.211.32.58",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.227.36.103",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.230.135.194",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.247.70.191",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.26.143.109",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    },
+    {
+     "ip": "246.119.181.202",
+     "rows": 1,
+     "benign": 0,
+     "attack": 1
+    }
+   ]
+  },
+  "raw": {
+   "raw_files": 1,
+   "attack_families_by_top_attack_source": {
+    "192.168.0.128": {
+     "Backdoor": 5042,
+     "DDoS_HTTP": 3491,
+     "Fingerprinting": 396,
+     "MITM": 4,
+     "Password": 4952,
+     "Port_Scanning": 4567,
+     "Ransomware": 5025,
+     "SQL_injection": 5003,
+     "Uploading": 4604,
+     "Vulnerability_scanner": 5039,
+     "XSS": 4538,
+     "DDoS_ICMP": 2426,
+     "DDoS_UDP": 13096,
+     "DDoS_TCP": 4238
+    },
+    "192.168.0.170": {
+     "Backdoor": 4864,
+     "DDoS_HTTP": 7068,
+     "Fingerprinting": 467,
+     "MITM": 2,
+     "Password": 5024,
+     "Port_Scanning": 4394,
+     "Ransomware": 4796,
+     "SQL_injection": 5293,
+     "Uploading": 5657,
+     "Vulnerability_scanner": 5014,
+     "XSS": 5109
+    },
+    "0": {
+     "Backdoor": 278,
+     "DDoS_HTTP": 1,
+     "Fingerprinting": 132,
+     "MITM": 873,
+     "Password": 13,
+     "Port_Scanning": 1079,
+     "Ransomware": 1039,
+     "SQL_injection": 14,
+     "Uploading": 8,
+     "Vulnerability_scanner": 14,
+     "XSS": 350
+    },
+    "0.0.0.0": {
+     "Backdoor": 11,
+     "Fingerprinting": 6,
+     "MITM": 58,
+     "Port_Scanning": 31,
+     "Ransomware": 65,
+     "SQL_injection": 1,
+     "XSS": 31,
+     "DDoS_ICMP": 1
+    },
+    "192.168.0.101": {
+     "MITM": 155
+    },
+    "192.168.0.152": {
+     "MITM": 120
+    },
+    "172.217.19.42": {
+     "XSS": 17
+    },
+    "104.16.87.20": {
+     "XSS": 7
+    },
+    "142.250.200.205": {
+     "Vulnerability_scanner": 5
+    },
+    "57.72.100.117": {
+     "DDoS_ICMP": 2
+    }
+   }
+  }
+ },
+ "toniot": {
+  "clean": {
+   "rows": 47368,
+   "benign_rows": 23552,
+   "attack_rows": 23816,
+   "groups": 48,
+   "benign_containing": 40,
+   "attack_containing": 12,
+   "mixed": 4,
+   "groups_ge_100_rows": 28,
+   "singleton_groups": 1,
+   "largest_group_share": 0.23131650059111636,
+   "top_groups": [
+    {
+     "ip": "192.168.1.30",
+     "rows": 10957,
+     "benign": 46,
+     "attack": 10911
+    },
+    {
+     "ip": "192.168.1.31",
+     "rows": 8188,
+     "benign": 0,
+     "attack": 8188
+    },
+    {
+     "ip": "192.168.1.32",
+     "rows": 3379,
+     "benign": 0,
+     "attack": 3379
+    },
+    {
+     "ip": "192.168.1.152",
+     "rows": 3149,
+     "benign": 3149,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.195",
+     "rows": 3146,
+     "benign": 3146,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.190",
+     "rows": 2670,
+     "benign": 2670,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.193",
+     "rows": 2504,
+     "benign": 1850,
+     "attack": 654
+    },
+    {
+     "ip": "192.168.1.180",
+     "rows": 2378,
+     "benign": 2378,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.194",
+     "rows": 1584,
+     "benign": 1584,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.184",
+     "rows": 1558,
+     "benign": 1558,
+     "attack": 0
+    },
+    {
+     "ip": "172.17.0.5",
+     "rows": 1025,
+     "benign": 1025,
+     "attack": 0
+    },
+    {
+     "ip": "2405:6e00:10ce:2c00:20c:29ff:feee:e07a",
+     "rows": 950,
+     "benign": 950,
+     "attack": 0
+    },
+    {
+     "ip": "172.17.0.7",
+     "rows": 803,
+     "benign": 803,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.133",
+     "rows": 698,
+     "benign": 698,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.250",
+     "rows": 639,
+     "benign": 639,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.17",
+     "rows": 396,
+     "benign": 396,
+     "attack": 0
+    },
+    {
+     "ip": "172.17.0.8",
+     "rows": 386,
+     "benign": 386,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.103",
+     "rows": 303,
+     "benign": 303,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.1.1",
+     "rows": 285,
+     "benign": 284,
+     "attack": 1
+    },
+    {
+     "ip": "fe80::601f:9cde:4832:2f3f",
+     "rows": 257,
+     "benign": 257,
+     "attack": 0
+    }
+   ],
+   "attack_groups": [
+    {
+     "ip": "192.168.1.30",
+     "rows": 10957,
+     "benign": 46,
+     "attack": 10911
+    },
+    {
+     "ip": "192.168.1.31",
+     "rows": 8188,
+     "benign": 0,
+     "attack": 8188
+    },
+    {
+     "ip": "192.168.1.32",
+     "rows": 3379,
+     "benign": 0,
+     "attack": 3379
+    },
+    {
+     "ip": "192.168.1.193",
+     "rows": 2504,
+     "benign": 1850,
+     "attack": 654
+    },
+    {
+     "ip": "192.168.1.39",
+     "rows": 233,
+     "benign": 0,
+     "attack": 233
+    },
+    {
+     "ip": "192.168.1.34",
+     "rows": 187,
+     "benign": 0,
+     "attack": 187
+    },
+    {
+     "ip": "192.168.1.36",
+     "rows": 178,
+     "benign": 0,
+     "attack": 178
+    },
+    {
+     "ip": "192.168.1.33",
+     "rows": 50,
+     "benign": 0,
+     "attack": 50
+    },
+    {
+     "ip": "192.168.1.37",
+     "rows": 30,
+     "benign": 0,
+     "attack": 30
+    },
+    {
+     "ip": "192.168.1.38",
+     "rows": 4,
+     "benign": 0,
+     "attack": 4
+    },
+    {
+     "ip": "192.168.1.1",
+     "rows": 285,
+     "benign": 284,
+     "attack": 1
+    },
+    {
+     "ip": "192.168.1.169",
+     "rows": 53,
+     "benign": 52,
+     "attack": 1
+    }
+   ]
+  },
+  "raw": {
+   "raw_files": 1,
+   "attack_families_by_top_attack_source": {
+    "192.168.1.30": {
+     "dos": 18686,
+     "scanning": 8651,
+     "ddos": 16666,
+     "injection": 7852,
+     "password": 9730
+    },
+    "192.168.1.31": {
+     "mitm": 510,
+     "dos": 621,
+     "scanning": 3487,
+     "ddos": 3320,
+     "injection": 12147,
+     "password": 10270
+    },
+    "192.168.1.32": {
+     "scanning": 7858,
+     "xss": 19369
+    },
+    "192.168.1.193": {
+     "ransomware": 3190,
+     "backdoor": 19857
+    },
+    "192.168.1.33": {
+     "ransomware": 9346,
+     "backdoor": 93
+    },
+    "192.168.1.37": {
+     "ransomware": 7450,
+     "backdoor": 50
+    },
+    "192.168.1.39": {
+     "dos": 692
+    },
+    "192.168.1.36": {
+     "xss": 631
+    },
+    "192.168.1.34": {
+     "mitm": 524,
+     "ddos": 4
+    },
+    "192.168.1.38": {
+     "ddos": 10
+    }
+   }
+  }
+ },
+ "botiot": {
+  "clean": {
+   "rows": 19079,
+   "benign_rows": 9539,
+   "attack_rows": 9540,
+   "groups": 28,
+   "benign_containing": 28,
+   "attack_containing": 6,
+   "mixed": 6,
+   "groups_ge_100_rows": 13,
+   "singleton_groups": 4,
+   "largest_group_share": 0.1587609413491273,
+   "top_groups": [
+    {
+     "ip": "192.168.100.150",
+     "rows": 3029,
+     "benign": 605,
+     "attack": 2424
+    },
+    {
+     "ip": "192.168.100.147",
+     "rows": 3013,
+     "benign": 598,
+     "attack": 2415
+    },
+    {
+     "ip": "192.168.100.149",
+     "rows": 2970,
+     "benign": 603,
+     "attack": 2367
+    },
+    {
+     "ip": "192.168.100.148",
+     "rows": 2914,
+     "benign": 591,
+     "attack": 2323
+    },
+    {
+     "ip": "192.168.100.7",
+     "rows": 2784,
+     "benign": 2784,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.3",
+     "rows": 1814,
+     "benign": 1804,
+     "attack": 10
+    },
+    {
+     "ip": "192.168.100.46",
+     "rows": 894,
+     "benign": 894,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.6",
+     "rows": 457,
+     "benign": 457,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.5",
+     "rows": 375,
+     "benign": 374,
+     "attack": 1
+    },
+    {
+     "ip": "192.168.100.55",
+     "rows": 218,
+     "benign": 218,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.1",
+     "rows": 199,
+     "benign": 199,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.4",
+     "rows": 125,
+     "benign": 125,
+     "attack": 0
+    },
+    {
+     "ip": "192.168.100.27",
+     "rows": 103,
+     "benign": 103,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::c0c0:aa20:45b9:bdd9",
+     "rows": 32,
+     "benign": 32,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:254",
+     "rows": 27,
+     "benign": 27,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:bf1a",
+     "rows": 24,
+     "benign": 24,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:89ee",
+     "rows": 23,
+     "benign": 23,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:c038",
+     "rows": 18,
+     "benign": 18,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:e9d9",
+     "rows": 17,
+     "benign": 17,
+     "attack": 0
+    },
+    {
+     "ip": "fe80::250:56ff:febe:26db",
+     "rows": 17,
+     "benign": 17,
+     "attack": 0
+    }
+   ],
+   "attack_groups": [
+    {
+     "ip": "192.168.100.150",
+     "rows": 3029,
+     "benign": 605,
+     "attack": 2424
+    },
+    {
+     "ip": "192.168.100.147",
+     "rows": 3013,
+     "benign": 598,
+     "attack": 2415
+    },
+    {
+     "ip": "192.168.100.149",
+     "rows": 2970,
+     "benign": 603,
+     "attack": 2367
+    },
+    {
+     "ip": "192.168.100.148",
+     "rows": 2914,
+     "benign": 591,
+     "attack": 2323
+    },
+    {
+     "ip": "192.168.100.3",
+     "rows": 1814,
+     "benign": 1804,
+     "attack": 10
+    },
+    {
+     "ip": "192.168.100.5",
+     "rows": 375,
+     "benign": 374,
+     "attack": 1
+    }
+   ]
+  },
+  "raw": {
+   "raw_files": 74,
+   "attack_families_by_top_attack_source": {
+    "192.168.100.147": {
+     "DDoS": 9632783,
+     "DoS": 8283897,
+     "Reconnaissance": 437235
+    },
+    "192.168.100.150": {
+     "DDoS": 9614901,
+     "DoS": 8242493,
+     "Reconnaissance": 453536,
+     "Theft": 222
+    },
+    "192.168.100.149": {
+     "DDoS": 9619722,
+     "DoS": 8240388,
+     "Reconnaissance": 448214,
+     "Theft": 262
+    },
+    "192.168.100.148": {
+     "DDoS": 9626794,
+     "DoS": 8228606,
+     "Reconnaissance": 447368
+    },
+    "192.168.100.3": {
+     "DDoS": 35222,
+     "DoS": 4041,
+     "Reconnaissance": 21631,
+     "Theft": 1099
+    },
+    "192.168.100.6": {
+     "DDoS": 1338,
+     "DoS": 2437,
+     "Reconnaissance": 3983,
+     "Theft": 4
+    },
+    "192.168.100.5": {
+     "DDoS": 878,
+     "DoS": 1553,
+     "Reconnaissance": 5281
+    },
+    "192.168.100.7": {
+     "DDoS": 842,
+     "DoS": 1779,
+     "Reconnaissance": 4391
+    }
+   }
+  }
+ }
+}
