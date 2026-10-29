@@ -164,11 +164,13 @@ def operational():
     rows, last = [], None
     for r in json.load(open("reports/final_audit/table10_metrics.json")):
         pool = "random 5\\%" if "rand" in r["setting"] else "other machines"
-        if last and last != r["setting"]:
+        first = last != r["setting"]
+        if last and first:
             rows.append("\\midrule")
         last = r["setting"]
         deg = f"{r['degenerate']}" if r["degenerate"] else "0"
-        rows.append(f"{NAMES[r['setting'].split('_')[0]]}, {pool} & {r['method']} & {r['auc']:.4f} & {r['pr_auc']:.4f} & "
+        label = f"{NAMES[r['setting'].split('_')[0]]}, {pool}" if first else ""   # setting printed once per block
+        rows.append(f"{label} & {r['method']} & {r['auc']:.4f} & {r['pr_auc']:.4f} & "
                     f"{r['tpr1']:.3f} & {r['fpr']:.3f} & {r['recall']:.3f} & {r['prec01']:.3f} & {r['prec01_pooled']:.3f} & "
                     f"{r['f1_01']:.3f} & {deg} \\\\")
     write("tab_operational", "\n".join(rows) + "\n")

@@ -30,7 +30,24 @@ def test_make_private_configuration(monkeypatch):
     clients, test = tiny_clients()
     run_federated("fedavg_dp", clients, test, seed=0, sigma=1.7)
     assert seen and all(k["noise_multiplier"] == 1.7 and k["max_grad_norm"] == HP["max_grad_norm"] for k in seen)
-    assert all(k.get("poisson_sampling", True) for k in seen)
+    # Poisson sampling is done by fedcssl's own DPDataLoader with q = 1/ceil(m/B) from the public size, so Opacus'
+    # make_private is called with poisson_sampling=False (its loader is discarded).
+    assert all(k.get("poisson_sampling") is False for k in seen)
+
+
+def test_poisson_sampler_uses_public_size(monkeypatch):
+    import fedcssl.train as tr
+    rates = []
+    orig = tr.DPDataLoader
+
+    def spy(dataset, **kw):
+        rates.append((len(dataset), kw["sample_rate"]))
+        return orig(dataset, **kw)
+    monkeypatch.setattr(tr, "DPDataLoader", spy)
+    monkeypatch.setitem(HP, "rounds", 2)
+    clients, test = tiny_clients()
+    run_federated("fedavg_dp", clients, test, seed=0, sigma=1.0)
+    assert rates and all(q == pytest.approx(1 / math.ceil(n / HP["batch_size"])) for n, q in rates)
 
 
 def test_steps_counted_and_accountants_persist(monkeypatch):
