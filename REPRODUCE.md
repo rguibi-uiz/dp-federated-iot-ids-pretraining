@@ -8,6 +8,8 @@ Python 3.12; `pip install -r requirements-lock.txt` (torch 2.10.0, opacus 1.5.4,
 numpy 2.4.3, pandas 3.0.1, matplotlib 3.10.8, pytest 8.3.5). CPU is enough; all runs use one thread per process.
 LaTeX: a full TeX Live (the MDPI class needs `bbm` and `verse`; `paper/preview_tex/` only stubs them for local preview).
 
+Environment variables: `PY` (interpreter used by the `.sh` scripts, default `python`), `FEDCSSL_RAW_ROOT` (raw datasets, default `data/raw`), `FEDCSSL_LEGACY_ROOT` (original study's processed arrays, default `legacy`; only needed for the split diagnostic and legacy comparisons).
+
 ## 2. Data (not redistributed)
 Obtain the releases from their authors and check the SHA-256 hashes in `reports/final_audit/dataset_provenance.md`:
 - **TON-IoT** (UNSW Canberra): `Train_Test_datasets/Train_Test_Network_dataset/train_test_network.csv` (211,043 records).

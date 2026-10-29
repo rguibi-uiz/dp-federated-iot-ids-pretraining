@@ -3,9 +3,8 @@
 Improved experimental version of **Fed-CSSL-DP** (federated contrastive self-supervised
 learning with differentially private fine-tuning for IoT intrusion detection).
 
-The original project, its outputs and manuscripts stay untouched in
-`/home/rguibi/researchs/fed_cssl_dp/`. This repo re-runs the study on cleaned data and fixed
-experiments. The target journal will be chosen once the clean results are known.
+The original project, its outputs and manuscripts are kept separately and untouched. This repo
+re-runs the study on cleaned data and fixed experiments.
 
 ## Why this version exists
 
@@ -49,6 +48,6 @@ reports/     data-cleaning and diagnostic reports (committed)
 - [ ] Step 5: unified statistics, 10 seeds
 - [ ] Step 6: decide on framing and journal
 
-Python environment: `/home/rguibi/researchs/fed_cssl_dp/pyvenv` (torch 2.10, opacus 1.5.4).
+Python environment: torch 2.10, opacus 1.5.4 (`requirements-lock.txt`). Set `PY` to the interpreter for the shell scripts, `FEDCSSL_RAW_ROOT` to the raw-dataset directory and `FEDCSSL_LEGACY_ROOT` to the original study's processed data.
 
 See [REPRODUCE.md](REPRODUCE.md) for full reproduction instructions.

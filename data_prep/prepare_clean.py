@@ -24,8 +24,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
-RAW_ROOT = "/home/rguibi/researchs/fed_cssl_dp/data"
-LEGACY_PROCESSED = "/home/rguibi/researchs/fed_cssl_dp"
+RAW_ROOT = os.environ.get("FEDCSSL_RAW_ROOT", "data/raw")
+LEGACY_PROCESSED = os.environ.get("FEDCSSL_LEGACY_ROOT", "legacy")
 OUT_ROOT = os.environ.get("CLEAN_OUT", "data_clean")
 REPORT_DIR = "reports"
 

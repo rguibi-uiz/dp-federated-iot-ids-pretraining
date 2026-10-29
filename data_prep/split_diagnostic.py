@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from prepare_clean import (CONFIGS, RANDOM_STATE, deduplicate, encode,  # noqa: E402
                            fit_transform_train_only, select_columns_train_only, strip_columns)
 
-LEGACY_DIR = "/home/rguibi/researchs/fed_cssl_dp/processed_toniot"
+LEGACY_DIR = os.path.join(os.environ.get("FEDCSSL_LEGACY_ROOT", "legacy"), "processed_toniot")
 
 
 def load_npy(d):
