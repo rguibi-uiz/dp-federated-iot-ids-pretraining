@@ -1,0 +1,61 @@
+{
+  "dataset": "botiot",
+  "dedup": {
+    "rows_before_dedup": 231543,
+    "exact_duplicates_removed": 113,
+    "conflicting_label_rows_removed": 0,
+    "rows_after_dedup": 231430
+  },
+  "balance": {
+    "normal_available": 9540,
+    "attack_available": 221890,
+    "per_class": 9540
+  },
+  "rededup": {
+    "train_rows_removed": 0,
+    "test_rows_removed": 0
+  },
+  "features": [
+    "flgs",
+    "proto",
+    "pkts",
+    "bytes",
+    "state",
+    "seq",
+    "dur",
+    "mean",
+    "stddev",
+    "sum",
+    "min",
+    "max",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "rate",
+    "srate",
+    "drate"
+  ],
+  "num_features": 19,
+  "train": [
+    15264,
+    7632
+  ],
+  "test": [
+    3815,
+    1908
+  ],
+  "overlap_check": {
+    "nn_dist_median": 0.0199682442471385,
+    "nn_frac_below_1e-3": 0.2751572327044025,
+    "nn_frac_below_1e-2": 0.41221174004192873,
+    "test_rows_removed_after_imputation_collision": 1
+  },
+  "legacy": {
+    "train": 15268,
+    "test": 3818,
+    "unique_train_rows": 15267,
+    "test_rows_exactly_in_train": 0,
+    "test_overlap_frac": 0.0
+  }
+}

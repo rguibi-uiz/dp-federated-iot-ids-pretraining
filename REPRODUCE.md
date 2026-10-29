@@ -31,6 +31,7 @@ Set `RAW_ROOT` in `data_prep/prepare_clean.py` to the folder holding them.
 | Table 10 inputs | `python scripts/regenerate_table10.py`; `python scripts/table10_audit.py` | `results/table10_rerun/`, `reports/final_audit/table10_*` |
 | Privacy budgets | `python scripts/reconcile_accounting.py` | `reports/final_audit/accountant_reconciliation.csv` |
 | Unseen source hosts (Section 7.5) | `python experiments/machine_disjoint/split.py`; `python experiments/machine_disjoint/run.py --workers 16`; `python experiments/machine_disjoint/analyze.py`; `python experiments/machine_disjoint/make_figure.py` | `experiments/machine_disjoint/split_manifest.json`, `results/machine_disjoint/`, `reports/machine_disjoint/`, Table 10 via `paper/make_tables.py` |
+| Bot-IoT correction v1 (Section 4.2, Appendix C) | `python data_prep/prepare_clean.py --dataset botiot`; `./run_correction_botiot.sh`; then the Decisions/Analyses rows above; `python experiments/botiot_column_audit.py`; `python experiments/botiot_old_vs_corrected.py` | `reports/CORRECTION_botiot_label_leak_v1.md`, `reports/botiot_*`, `archive/botiot_leaky/` (old outputs) |
 | Paper | `paper/build.sh` | `paper/main.pdf`, `paper/main_reading.pdf` |
 | Tests | `python -m pytest tests` | — |
 

@@ -225,6 +225,32 @@ def machine_disjoint():
     write("tab_machine_disjoint", "\n".join(rows) + "\n")
 
 
+def botiot_correction():
+    """Bot-IoT before and after removing the leaked `subcategory ` column (reports/botiot_old_vs_corrected.json)."""
+    rows = {r["config"]: r for r in json.load(open("reports/botiot_old_vs_corrected.json"))}
+    sel = [("outputs/botiot/lf0.2/centralized", "Self-supervised grid", "Centralized, all labels"),
+           ("outputs/botiot/lf0.2/fedavg", "", "FedAvg, 20\\% labels"),
+           ("outputs/botiot/lf0.2/fedavg_dp_s1", "", "FedAvg+DP, 20\\% labels"),
+           ("outputs/botiot/lf0.2/fed_cssl_dp_s1", "", "Contrastive + DP every round, 20\\%"),
+           ("outputs/botiot/lf0.05/fedavg_dp_s1", "", "FedAvg+DP, 5\\% labels"),
+           ("outputs/botiot/lf0.05/fed_cssl_dp_w5_s1", "", "Contrastive warm-up 5 + DP, 5\\%"),
+           ("outputs_public_confirm_v2/botiot_rand0.05/public_only", "Random 5\\% public pool", "Public only"),
+           ("outputs_public_confirm_v2/botiot_rand0.05/scratch_eps3", "", "Scratch, $\\varepsilon=3$"),
+           ("outputs_public_confirm_v2/botiot_rand0.05/pub_sup_eps3", "", "Public + DP, $\\varepsilon=3$"),
+           ("outputs_public_confirm_v2/botiot_rand0.05/fedavg", "", "Non-private"),
+           ("outputs_public_srcip_v2/botiot/public_only", "Pool from other machines", "Public only"),
+           ("outputs_public_srcip_v2/botiot/scratch_eps3", "", "Scratch, $\\varepsilon=3$"),
+           ("outputs_public_srcip_v2/botiot/pub_sup_eps3", "", "Public + DP, $\\varepsilon=3$")]
+    lines = []
+    for cfg, group, name in sel:
+        r = rows[cfg]
+        if group and lines:
+            lines.append("\\midrule")
+        lines.append(f"{group} & {name} & {r['n_paired']} & {r['auc']['old']:.4f} & {r['auc']['new']:.4f} & "
+                     f"{r['f1']['old']:.3f} & {r['f1']['new']:.3f} \\\\")
+    write("tab_botfix", "\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     values = main_grid()
     leakage()
@@ -238,6 +264,7 @@ if __name__ == "__main__":
     alpha()
     costs()
     machine_disjoint()
+    botiot_correction()
     values.update(accounting_example())
     write("values", "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in values.items()))
     print("tables written to", OUT)

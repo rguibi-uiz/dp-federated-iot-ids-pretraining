@@ -52,6 +52,32 @@
     "sigma": 0.0
    },
    "status": "REPRODUCED"
+  },
+  {
+   "path": "outputs/botiot/lf0.05/fed_cssl_dp_w5_s1/seed_100.json",
+   "max_abs_diff": 0.0,
+   "diffs": {
+    "f1": 0.0,
+    "auc": 0.0,
+    "fpr": 0.0,
+    "epsilon_worst": 0.0,
+    "epsilon_worst_prv": 0.0,
+    "sigma": 0.0
+   },
+   "status": "REPRODUCED"
+  },
+  {
+   "path": "outputs_public_srcip/botiot/pub_sup_eps3/seed_300.json",
+   "max_abs_diff": 0.0,
+   "diffs": {
+    "f1": 0.0,
+    "auc": 0.0,
+    "fpr": 0.0,
+    "epsilon_worst": 0.0,
+    "epsilon_worst_prv": 0.0,
+    "sigma": 0.0
+   },
+   "status": "REPRODUCED"
   }
  ]
 }

@@ -61,4 +61,8 @@ def test_aggregation_reconciliation():
         assert f(r, "A_precision_from_mean_rates") == pytest.approx(a)
         assert f(r, "D_pooled_confusion") == pytest.approx(a, abs=1e-9)  # equal test sizes per seed
         assert abs(f(r, "C_mean_monte_carlo") - f(r, "B_mean_per_seed_analytic")) < 0.005
-        assert abs(f(r, "new_minus_reported")) < 0.002
+        if r["setting"].startswith("botiot"):
+            # Correction v1: the earlier reported Bot-IoT values were computed with the leaked label column.
+            assert f(r, "new_minus_reported") < -0.3
+        else:
+            assert abs(f(r, "new_minus_reported")) < 0.002

@@ -1,0 +1,5 @@
+figures written to paper/figures/
+tables written to paper/tables
+main: build clean, Pages:           19
+main_reading: build clean, Pages:           19
+exit 0

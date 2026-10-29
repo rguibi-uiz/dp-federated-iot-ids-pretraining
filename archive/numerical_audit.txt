@@ -1,0 +1,28 @@
+VERIFIED  table tab_accounting  
+VERIFIED  table tab_alpha  
+VERIFIED  table tab_botfix  
+VERIFIED  table tab_contrastive_tests  
+VERIFIED  table tab_costs  
+VERIFIED  table tab_leakage  
+VERIFIED  table tab_machine_disjoint  
+VERIFIED  table tab_main_grid  
+VERIFIED  table tab_operational  
+VERIFIED  table tab_orig_vs_corr  
+VERIFIED  table tab_probe  
+VERIFIED  table tab_public_random  
+VERIFIED  table tab_public_srcip  
+VERIFIED  table tab_split_diag  
+VERIFIED  table values  
+VERIFIED  text  TON-IoT test-in-train share (%)  55.9
+VERIFIED  text  TON-IoT duplicates removed  117,311
+VERIFIED  text  max mean precision at 1%, private models, Edge-IIoTset  0.08
+VERIFIED  text  max mean precision at 1%, private models, all datasets (abstract; correction v1)  0.32
+VERIFIED  text  Bot-IoT mean precision at 1%, private models: min / max (correction v1)  0.14 / 0.32
+VERIFIED  text  Bot-IoT mean precision at 1%, non-private: min / max (correction v1)  0.50 / 0.57
+VERIFIED  text  Edge-IIoTset non-private random 5%: mean / pooled precision at 1%  0.155 / 0.029
+VERIFIED  text  Delta_private range, random pools  -0.010 / 0.001
+VERIFIED  text  Delta_init range, Edge/TON (14-test family minus Bot-IoT)  0.011 / 0.026
+VERIFIED  text  Edge other machines: pub+DP - public only, eps=3  0.107
+VERIFIED  text  Edge other machines: pub+DP - scratch, eps=3  0.037
+VERIFIED  text  TON other machines: pub+DP - public only, eps=3  0.041
+VERIFIED  text  Edge non-private AUC: random 5% / other machines  0.914 / 0.797

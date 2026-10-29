@@ -1,0 +1,312 @@
+{
+ "ssl": [
+  {
+   "dataset": "edgeiiot",
+   "variant": "fedavg_dp_s1",
+   "label": "FedAvg+DP (no pretraining)",
+   "auc": 0.8668619800582039,
+   "auc_sd": 0.011025172650442124,
+   "f1": 0.757199050498216,
+   "delta": 0.0,
+   "p": null
+  },
+  {
+   "dataset": "edgeiiot",
+   "variant": "fed_cssl_dp_s1",
+   "label": "Contrastive, every round",
+   "auc": 0.8475141966346748,
+   "auc_sd": 0.015230050464298995,
+   "f1": 0.7332019137376381,
+   "delta": -0.019347783423529143,
+   "p": 0.006926264210440051
+  },
+  {
+   "dataset": "edgeiiot",
+   "variant": "fed_cssl_dp_w5_s1",
+   "label": "Contrastive, warm-up 5",
+   "auc": 0.865180187468409,
+   "auc_sd": 0.007837511627965494,
+   "f1": 0.7620005574239875,
+   "delta": -0.0016817925897949504,
+   "p": 0.3024618097191059
+  },
+  {
+   "dataset": "edgeiiot",
+   "variant": "fed_mfr_dp_s1",
+   "label": "Masked reconstruction, every round",
+   "auc": 0.8400537642615067,
+   "auc_sd": 0.01924557458143677,
+   "f1": 0.7222458811611485,
+   "delta": -0.0268082157966971,
+   "p": 0.0016234364798753996
+  },
+  {
+   "dataset": "edgeiiot",
+   "variant": "fed_mfr_dp_w5_s1",
+   "label": "Masked reconstruction, warm-up 5",
+   "auc": 0.8634068717773825,
+   "auc_sd": 0.010263463816067197,
+   "f1": 0.7372340223335212,
+   "delta": -0.003455108280821395,
+   "p": 0.41121696863546586
+  },
+  {
+   "dataset": "toniot",
+   "variant": "fedavg_dp_s1",
+   "label": "FedAvg+DP (no pretraining)",
+   "auc": 0.968257467693846,
+   "auc_sd": 0.006787746006962537,
+   "f1": 0.9177787816987075,
+   "delta": 0.0,
+   "p": null
+  },
+  {
+   "dataset": "toniot",
+   "variant": "fed_cssl_dp_s1",
+   "label": "Contrastive, every round",
+   "auc": 0.9536808339551431,
+   "auc_sd": 0.008024109215501595,
+   "f1": 0.9244653759455128,
+   "delta": -0.014576633738702749,
+   "p": 0.00056172272137924
+  },
+  {
+   "dataset": "toniot",
+   "variant": "fed_cssl_dp_w5_s1",
+   "label": "Contrastive, warm-up 5",
+   "auc": 0.964156368279172,
+   "auc_sd": 0.0059557980767607445,
+   "f1": 0.9258456519189797,
+   "delta": -0.0041010994146739145,
+   "p": 0.008057809427514856
+  },
+  {
+   "dataset": "toniot",
+   "variant": "fed_mfr_dp_s1",
+   "label": "Masked reconstruction, every round",
+   "auc": 0.9273686516545536,
+   "auc_sd": 0.023244922739642578,
+   "f1": 0.8819968227506874,
+   "delta": -0.040888816039292494,
+   "p": 9.798394739305283e-05
+  },
+  {
+   "dataset": "toniot",
+   "variant": "fed_mfr_dp_w5_s1",
+   "label": "Masked reconstruction, warm-up 5",
+   "auc": 0.9602083367028953,
+   "auc_sd": 0.009153892426446961,
+   "f1": 0.9211127588000136,
+   "delta": -0.00804913099095067,
+   "p": 0.0022699104373444723
+  },
+  {
+   "dataset": "botiot",
+   "variant": "fedavg_dp_s1",
+   "label": "FedAvg+DP (no pretraining)",
+   "auc": 0.9988084833653792,
+   "auc_sd": 0.00025751236604938893,
+   "f1": 0.9964825458852374,
+   "delta": 0.0,
+   "p": null
+  },
+  {
+   "dataset": "botiot",
+   "variant": "fed_cssl_dp_s1",
+   "label": "Contrastive, every round",
+   "auc": 0.9926425620493404,
+   "auc_sd": 0.009470840487247017,
+   "f1": 0.9762548492686138,
+   "delta": -0.00616592131603857,
+   "p": 0.07160500590092059
+  },
+  {
+   "dataset": "botiot",
+   "variant": "fed_cssl_dp_w5_s1",
+   "label": "Contrastive, warm-up 5",
+   "auc": 0.9986695546255163,
+   "auc_sd": 0.0002573707261789376,
+   "f1": 0.9937360632651447,
+   "delta": -0.00013892873986274257,
+   "p": 0.08763953999476977
+  },
+  {
+   "dataset": "botiot",
+   "variant": "fed_mfr_dp_s1",
+   "label": "Masked reconstruction, every round",
+   "auc": 0.9986535592691166,
+   "auc_sd": 0.000496312153637864,
+   "f1": 0.9939531668560411,
+   "delta": -0.00015492409626235437,
+   "p": 0.36470943709765885
+  },
+  {
+   "dataset": "botiot",
+   "variant": "fed_mfr_dp_w5_s1",
+   "label": "Masked reconstruction, warm-up 5",
+   "auc": 0.9988846811757192,
+   "auc_sd": 0.00015996883249572524,
+   "f1": 0.9962480829459031,
+   "delta": 7.619781034016171e-05,
+   "p": 0.33025750616450655
+  }
+ ],
+ "probe": {
+  "edgeiiot/random": {
+   "auc": 0.8714500868523093,
+   "sd": 0.0074483221559829334
+  },
+  "edgeiiot/contrastive": {
+   "auc": 0.8961105952839393,
+   "sd": 0.006268140285101099
+  },
+  "edgeiiot/masked_reconstruction": {
+   "auc": 0.8978531365175255,
+   "sd": 0.0037914296699757357
+  },
+  "edgeiiot/supervised": {
+   "auc": 0.9051782205896014,
+   "sd": 0.004948202607268116
+  },
+  "toniot/random": {
+   "auc": 0.9672209646547223,
+   "sd": 0.005435558102950419
+  },
+  "toniot/contrastive": {
+   "auc": 0.9767379951656944,
+   "sd": 0.0021137222427286633
+  },
+  "toniot/masked_reconstruction": {
+   "auc": 0.9807582033647984,
+   "sd": 0.001705959424595814
+  },
+  "toniot/supervised": {
+   "auc": 0.9851501022214487,
+   "sd": 0.0016712504708875984
+  },
+  "botiot/random": {
+   "auc": 0.9984210219658569,
+   "sd": 0.0005598485171709659
+  },
+  "botiot/contrastive": {
+   "auc": 0.9990075733340369,
+   "sd": 0.0003607277433513208
+  },
+  "botiot/masked_reconstruction": {
+   "auc": 0.9991226739398817,
+   "sd": 0.0003083303680313238
+  },
+  "botiot/supervised": {
+   "auc": 0.9989937766520566,
+   "sd": 1.880798583924385e-05
+  }
+ },
+ "alpha": [
+  {
+   "alpha": "0.1",
+   "scratch_eps3": [
+    0.8776604936037188,
+    0.01583316646370135
+   ],
+   "pub_sup_eps3": [
+    0.9073106334003931,
+    0.002981907055867639
+   ],
+   "public_only": [
+    0.9086512183091559,
+    0.002735865637192502
+   ],
+   "sigma": 2.9998645871663667,
+   "d_init": 0.029650139796674434,
+   "d_private": -0.0013405849087625653
+  },
+  {
+   "alpha": "0.5",
+   "scratch_eps3": [
+    0.8857571240481243,
+    0.005155510889526632
+   ],
+   "pub_sup_eps3": [
+    0.9083140795813993,
+    0.0026852587412271737
+   ],
+   "public_only": [
+    0.9086512183091559,
+    0.002735865637192502
+   ],
+   "sigma": 2.6274698069373335,
+   "d_init": 0.022556955533274893,
+   "d_private": -0.0003371387277565252
+  },
+  {
+   "alpha": "1",
+   "scratch_eps3": [
+    0.8909126644753339,
+    0.003385087782146919
+   ],
+   "pub_sup_eps3": [
+    0.9091164789118757,
+    0.0014715662350362996
+   ],
+   "public_only": [
+    0.9086512183091559,
+    0.002735865637192502
+   ],
+   "sigma": 1.8775124840013535,
+   "d_init": 0.018203814436541545,
+   "d_private": 0.00046526060271967484
+  }
+ ],
+ "costs": {
+  "machine": {
+   "cpu": "x86_64",
+   "python": "3.12.3",
+   "torch": "2.10.0+cu128",
+   "threads": 1,
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "edgeiiot": {
+   "input_features": 29,
+   "parameters_total": 34978,
+   "parameters_transmitted": 34978,
+   "model_size_mb_float32": 0.13343048095703125,
+   "update_size_kb_float32": 136.6328125,
+   "communication_per_round_mb": 1.601165771484375,
+   "communication_30_rounds_mb": 48.03497314453125,
+   "inference_latency_ms_batch1_cpu1": 0.0225984986172989,
+   "inference_throughput_flows_per_s_cpu1": 1958049.1863433218,
+   "local_epoch_s_3000_records_plain": 0.036902309002471156,
+   "local_epoch_s_3000_records_dp": 0.24406668600568082,
+   "dp_overhead_factor": 6.6138594739244345
+  },
+  "toniot": {
+   "input_features": 35,
+   "parameters_total": 35746,
+   "parameters_transmitted": 35746,
+   "model_size_mb_float32": 0.13636016845703125,
+   "update_size_kb_float32": 139.6328125,
+   "communication_per_round_mb": 1.636322021484375,
+   "communication_30_rounds_mb": 49.08966064453125,
+   "inference_latency_ms_batch1_cpu1": 0.022809497750131413,
+   "inference_throughput_flows_per_s_cpu1": 1872005.2972992796,
+   "local_epoch_s_3000_records_plain": 0.03938205900340108,
+   "local_epoch_s_3000_records_dp": 0.24962002000393113,
+   "dp_overhead_factor": 6.338419735300627
+  },
+  "botiot": {
+   "input_features": 20,
+   "parameters_total": 33826,
+   "parameters_transmitted": 33826,
+   "model_size_mb_float32": 0.12903594970703125,
+   "update_size_kb_float32": 132.1328125,
+   "communication_per_round_mb": 1.548431396484375,
+   "communication_30_rounds_mb": 46.45294189453125,
+   "inference_latency_ms_batch1_cpu1": 0.022919000912224874,
+   "inference_throughput_flows_per_s_cpu1": 1955704.4403902558,
+   "local_epoch_s_3000_records_plain": 0.03716390699992189,
+   "local_epoch_s_3000_records_dp": 0.24046710400580196,
+   "dp_overhead_factor": 6.470447361907007
+  },
+  "peak_rss_mb": 784.91796875
+ }
+}

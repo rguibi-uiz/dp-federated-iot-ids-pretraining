@@ -104,9 +104,9 @@
    "dataset": "botiot",
    "variant": "fedavg_dp_s1",
    "label": "FedAvg+DP (no pretraining)",
-   "auc": 0.9988084833653792,
-   "auc_sd": 0.00025751236604938893,
-   "f1": 0.9964825458852374,
+   "auc": 0.9877899089638855,
+   "auc_sd": 0.0019569875398885803,
+   "f1": 0.9500595277369032,
    "delta": 0.0,
    "p": null
   },
@@ -114,41 +114,41 @@
    "dataset": "botiot",
    "variant": "fed_cssl_dp_s1",
    "label": "Contrastive, every round",
-   "auc": 0.9926425620493404,
-   "auc_sd": 0.009470840487247017,
-   "f1": 0.9762548492686138,
-   "delta": -0.00616592131603857,
-   "p": 0.07160500590092059
+   "auc": 0.9760839327469467,
+   "auc_sd": 0.01366776808746984,
+   "f1": 0.9267334897561235,
+   "delta": -0.011705976216938774,
+   "p": 0.017954822379977562
   },
   {
    "dataset": "botiot",
    "variant": "fed_cssl_dp_w5_s1",
    "label": "Contrastive, warm-up 5",
-   "auc": 0.9986695546255163,
-   "auc_sd": 0.0002573707261789376,
-   "f1": 0.9937360632651447,
-   "delta": -0.00013892873986274257,
-   "p": 0.08763953999476977
+   "auc": 0.9872085107388756,
+   "auc_sd": 0.001991259906565779,
+   "f1": 0.9494619048679844,
+   "delta": -0.0005813982250101213,
+   "p": 0.1610668093583281
   },
   {
    "dataset": "botiot",
    "variant": "fed_mfr_dp_s1",
    "label": "Masked reconstruction, every round",
-   "auc": 0.9986535592691166,
-   "auc_sd": 0.000496312153637864,
-   "f1": 0.9939531668560411,
-   "delta": -0.00015492409626235437,
-   "p": 0.36470943709765885
+   "auc": 0.9867154580003715,
+   "auc_sd": 0.0029464534182159605,
+   "f1": 0.9475331549006345,
+   "delta": -0.001074450963514073,
+   "p": 0.21345943918848417
   },
   {
    "dataset": "botiot",
    "variant": "fed_mfr_dp_w5_s1",
    "label": "Masked reconstruction, warm-up 5",
-   "auc": 0.9988846811757192,
-   "auc_sd": 0.00015996883249572524,
-   "f1": 0.9962480829459031,
-   "delta": 7.619781034016171e-05,
-   "p": 0.33025750616450655
+   "auc": 0.9894164333323439,
+   "auc_sd": 0.0014462889064541505,
+   "f1": 0.9515505401104946,
+   "delta": 0.001626524368458282,
+   "p": 0.02347091676349757
   }
  ],
  "probe": {
@@ -185,20 +185,20 @@
    "sd": 0.0016712504708875984
   },
   "botiot/random": {
-   "auc": 0.9984210219658569,
-   "sd": 0.0005598485171709659
+   "auc": 0.9908089362923093,
+   "sd": 0.0019786457479409932
   },
   "botiot/contrastive": {
-   "auc": 0.9990075733340369,
-   "sd": 0.0003607277433513208
+   "auc": 0.995488484992398,
+   "sd": 0.0012169618935422958
   },
   "botiot/masked_reconstruction": {
-   "auc": 0.9991226739398817,
-   "sd": 0.0003083303680313238
+   "auc": 0.995977745017529,
+   "sd": 0.0005692014937004343
   },
   "botiot/supervised": {
-   "auc": 0.9989937766520566,
-   "sd": 1.880798583924385e-05
+   "auc": 0.9972750178917131,
+   "sd": 0.00014649712444750752
   }
  },
  "alpha": [
@@ -294,19 +294,20 @@
    "dp_overhead_factor": 6.338419735300627
   },
   "botiot": {
-   "input_features": 20,
-   "parameters_total": 33826,
-   "parameters_transmitted": 33826,
-   "model_size_mb_float32": 0.12903594970703125,
-   "update_size_kb_float32": 132.1328125,
-   "communication_per_round_mb": 1.548431396484375,
-   "communication_30_rounds_mb": 46.45294189453125,
-   "inference_latency_ms_batch1_cpu1": 0.022919000912224874,
-   "inference_throughput_flows_per_s_cpu1": 1955704.4403902558,
-   "local_epoch_s_3000_records_plain": 0.03716390699992189,
-   "local_epoch_s_3000_records_dp": 0.24046710400580196,
-   "dp_overhead_factor": 6.470447361907007
+   "input_features": 19,
+   "parameters_total": 33698,
+   "parameters_transmitted": 33698,
+   "model_size_mb_float32": 0.12854766845703125,
+   "update_size_kb_float32": 131.6328125,
+   "communication_per_round_mb": 1.542572021484375,
+   "communication_30_rounds_mb": 46.27716064453125,
+   "inference_latency_ms_batch1_cpu1": 0.025424499881410156,
+   "inference_throughput_flows_per_s_cpu1": 1769064.5203014018,
+   "local_epoch_s_3000_records_plain": 0.03893234699989989,
+   "local_epoch_s_3000_records_dp": 0.2564978440000232,
+   "dp_overhead_factor": 6.588296462082872
   },
-  "peak_rss_mb": 784.91796875
+  "peak_rss_mb": 784.91796875,
+  "note_correction_v1": "Edge-IIoTset and TON-IoT entries from the original measurement; Bot-IoT re-measured after removing the leaked column (19 input features)."
  }
 }

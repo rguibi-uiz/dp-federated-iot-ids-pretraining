@@ -35,18 +35,19 @@
   "dp_overhead_factor": 6.338419735300627
  },
  "botiot": {
-  "input_features": 20,
-  "parameters_total": 33826,
-  "parameters_transmitted": 33826,
-  "model_size_mb_float32": 0.12903594970703125,
-  "update_size_kb_float32": 132.1328125,
-  "communication_per_round_mb": 1.548431396484375,
-  "communication_30_rounds_mb": 46.45294189453125,
-  "inference_latency_ms_batch1_cpu1": 0.022919000912224874,
-  "inference_throughput_flows_per_s_cpu1": 1955704.4403902558,
-  "local_epoch_s_3000_records_plain": 0.03716390699992189,
-  "local_epoch_s_3000_records_dp": 0.24046710400580196,
-  "dp_overhead_factor": 6.470447361907007
+  "input_features": 19,
+  "parameters_total": 33698,
+  "parameters_transmitted": 33698,
+  "model_size_mb_float32": 0.12854766845703125,
+  "update_size_kb_float32": 131.6328125,
+  "communication_per_round_mb": 1.542572021484375,
+  "communication_30_rounds_mb": 46.27716064453125,
+  "inference_latency_ms_batch1_cpu1": 0.025424499881410156,
+  "inference_throughput_flows_per_s_cpu1": 1769064.5203014018,
+  "local_epoch_s_3000_records_plain": 0.03893234699989989,
+  "local_epoch_s_3000_records_dp": 0.2564978440000232,
+  "dp_overhead_factor": 6.588296462082872
  },
- "peak_rss_mb": 784.91796875
+ "peak_rss_mb": 784.91796875,
+ "note_correction_v1": "Edge-IIoTset and TON-IoT entries from the original measurement; Bot-IoT re-measured after removing the leaked column (19 input features)."
 }

@@ -16,11 +16,11 @@ Paired against FedAvg+DP on the same seeds and pools; unadjusted p-values, descr
 | TON-IoT | Contrastive, warm-up 5 | 0.9642 ± 0.0060 | -0.0041 | 0.00806 | 0.9258 |
 | TON-IoT | Masked reconstruction, every round | 0.9274 ± 0.0232 | -0.0409 | 9.8e-05 | 0.8820 |
 | TON-IoT | Masked reconstruction, warm-up 5 | 0.9602 ± 0.0092 | -0.0080 | 0.00227 | 0.9211 |
-| Bot-IoT | FedAvg+DP (no pretraining) | 0.9988 ± 0.0003 | +0.0000 | — | 0.9965 |
-| Bot-IoT | Contrastive, every round | 0.9926 ± 0.0095 | -0.0062 | 0.0716 | 0.9763 |
-| Bot-IoT | Contrastive, warm-up 5 | 0.9987 ± 0.0003 | -0.0001 | 0.0876 | 0.9937 |
-| Bot-IoT | Masked reconstruction, every round | 0.9987 ± 0.0005 | -0.0002 | 0.365 | 0.9940 |
-| Bot-IoT | Masked reconstruction, warm-up 5 | 0.9989 ± 0.0002 | +0.0001 | 0.33 | 0.9962 |
+| Bot-IoT | FedAvg+DP (no pretraining) | 0.9878 ± 0.0020 | +0.0000 | — | 0.9501 |
+| Bot-IoT | Contrastive, every round | 0.9761 ± 0.0137 | -0.0117 | 0.018 | 0.9267 |
+| Bot-IoT | Contrastive, warm-up 5 | 0.9872 ± 0.0020 | -0.0006 | 0.161 | 0.9495 |
+| Bot-IoT | Masked reconstruction, every round | 0.9867 ± 0.0029 | -0.0011 | 0.213 | 0.9475 |
+| Bot-IoT | Masked reconstruction, warm-up 5 | 0.9894 ± 0.0014 | +0.0016 | 0.0235 | 0.9516 |
 
 ## E2: linear probe on frozen federated encoders (non-private, 5 seeds)
 
@@ -28,4 +28,4 @@ Paired against FedAvg+DP on the same seeds and pools; unadjusted p-values, descr
 |---|---|---|---|---|
 | Edge-IIoTset | 0.8715 ± 0.0074 | 0.8961 ± 0.0063 | 0.8979 ± 0.0038 | 0.9052 ± 0.0049 |
 | TON-IoT | 0.9672 ± 0.0054 | 0.9767 ± 0.0021 | 0.9808 ± 0.0017 | 0.9852 ± 0.0017 |
-| Bot-IoT | 0.9984 ± 0.0006 | 0.9990 ± 0.0004 | 0.9991 ± 0.0003 | 0.9990 ± 0.0000 |
+| Bot-IoT | 0.9908 ± 0.0020 | 0.9955 ± 0.0012 | 0.9960 ± 0.0006 | 0.9973 ± 0.0001 |

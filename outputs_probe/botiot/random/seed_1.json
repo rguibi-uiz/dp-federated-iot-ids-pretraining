@@ -1,0 +1,8 @@
+{
+ "dataset": "botiot",
+ "encoder": "random",
+ "seed": 1,
+ "auc": 0.9905940708346938,
+ "f1": 0.9617965926690759,
+ "n_labeled": 3053
+}

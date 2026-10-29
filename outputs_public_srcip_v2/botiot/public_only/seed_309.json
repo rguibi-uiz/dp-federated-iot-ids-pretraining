@@ -1,0 +1,23 @@
+{
+ "method": "public_only",
+ "seed": 309,
+ "accuracy": 0.9680209698558322,
+ "precision": 0.9442786069651742,
+ "recall": 0.9947589098532494,
+ "f1": 0.968861664114344,
+ "auc": 0.9953278168592157,
+ "fpr": 0.05873099108547457,
+ "tn": 1795,
+ "fp": 112,
+ "fn": 10,
+ "tp": 1898,
+ "pr_auc": 0.9941668845907208,
+ "tpr_at_fpr1": 0.9025157232704403,
+ "dataset": "botiot",
+ "srcip_method": "public_only",
+ "n_public": 3053,
+ "preprocess": "public",
+ "n_features": 19,
+ "public_attack_frac": 0.629217163445791,
+ "runtime_s": 2.556070327758789
+}

@@ -58,6 +58,7 @@ def run(job):
                public_attack_frac=float(public[1].mean()), runtime_s=time.time() - t0)
     os.makedirs(os.path.dirname(job["out"]), exist_ok=True)
     scores = res.pop("_scores", None)
+    res.pop("_pred", None)   # decisions are not stored by this runner (Table 11 uses regenerate_table10.py)
     if scores is not None:
         np.save(job["out"].replace(".json", "_scores.npy"), scores.astype(np.float16))
     with open(job["out"], "w") as f:

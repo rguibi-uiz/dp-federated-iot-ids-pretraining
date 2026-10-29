@@ -6,6 +6,6 @@ Measured on this workstation (Intel Core Ultra 9 185H, one CPU thread; GPU: NVID
 |---|---|---|---|---|---|---|---|---|
 | Edge-IIoTset | 34,978 | 0.133 | 136.6 | 1.60 | 48.0 | 0.023 | 0.037 / 0.244 | 6.6× |
 | TON-IoT | 35,746 | 0.136 | 139.6 | 1.64 | 49.1 | 0.023 | 0.039 / 0.250 | 6.3× |
-| Bot-IoT | 33,826 | 0.129 | 132.1 | 1.55 | 46.5 | 0.023 | 0.037 / 0.240 | 6.5× |
+| Bot-IoT | 33,698 | 0.129 | 131.6 | 1.54 | 46.3 | 0.025 | 0.039 / 0.256 | 6.6× |
 
 Peak resident memory of the measurement process (PyTorch + Opacus included): 785 MB; this is a process-level upper bound, not the model's footprint.

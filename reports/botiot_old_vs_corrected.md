@@ -1,0 +1,97 @@
+# Bot-IoT: old (label leaked) vs corrected results
+
+Mean over the seeds present in both versions (machine-disjoint: splits regenerated, so seeds pair but test hosts may differ).
+
+| Configuration | Seeds | AUC old | AUC new | ΔAUC | F1 old | F1 new | ΔF1 | FPR old | FPR new |
+|---|---|---|---|---|---|---|---|---|---|
+| outputs/botiot/lf0.05/fed_cssl | 10 | 0.9985 | 0.9926 | -0.0059 | 0.9943 | 0.9583 | -0.0359 | 0.0044 | 0.0448 |
+| outputs/botiot/lf0.05/fed_cssl_dp_s1 | 10 | 0.9547 | 0.9245 | -0.0302 | 0.8815 | 0.8123 | -0.0692 | 0.1187 | 0.1346 |
+| outputs/botiot/lf0.05/fed_cssl_dp_w10_s1 | 10 | 0.9840 | 0.9508 | -0.0332 | 0.9323 | 0.8557 | -0.0767 | 0.0816 | 0.1315 |
+| outputs/botiot/lf0.05/fed_cssl_dp_w5_s1 | 40 | 0.9863 | 0.9644 | -0.0219 | 0.9337 | 0.8593 | -0.0745 | 0.0725 | 0.1135 |
+| outputs/botiot/lf0.05/fedavg | 10 | 0.9989 | 0.9938 | -0.0051 | 0.9974 | 0.9630 | -0.0344 | 0.0027 | 0.0418 |
+| outputs/botiot/lf0.05/fedavg_dp_s1 | 40 | 0.9926 | 0.9676 | -0.0250 | 0.8868 | 0.7107 | -0.1761 | 0.1039 | 0.1878 |
+| outputs/botiot/lf0.1/fed_cssl | 10 | 0.9990 | 0.9954 | -0.0036 | 0.9978 | 0.9706 | -0.0272 | 0.0018 | 0.0317 |
+| outputs/botiot/lf0.1/fed_cssl_dp_s1 | 10 | 0.9760 | 0.9455 | -0.0306 | 0.9265 | 0.8663 | -0.0602 | 0.0815 | 0.1283 |
+| outputs/botiot/lf0.1/fed_cssl_dp_w10_s1 | 10 | 0.9938 | 0.9699 | -0.0239 | 0.9747 | 0.9104 | -0.0643 | 0.0347 | 0.1226 |
+| outputs/botiot/lf0.1/fed_cssl_dp_w5_s1 | 10 | 0.9955 | 0.9756 | -0.0199 | 0.9805 | 0.9140 | -0.0665 | 0.0255 | 0.1123 |
+| outputs/botiot/lf0.1/fedavg | 10 | 0.9989 | 0.9955 | -0.0034 | 0.9982 | 0.9726 | -0.0256 | 0.0017 | 0.0311 |
+| outputs/botiot/lf0.1/fedavg_dp_s1 | 10 | 0.9983 | 0.9786 | -0.0197 | 0.9901 | 0.9079 | -0.0822 | 0.0074 | 0.0973 |
+| outputs/botiot/lf0.2/centralized | 10 | 1.0000 | 0.9992 | -0.0008 | 0.9998 | 0.9915 | -0.0082 | 0.0003 | 0.0062 |
+| outputs/botiot/lf0.2/fed_cssl | 10 | 0.9991 | 0.9970 | -0.0021 | 0.9985 | 0.9771 | -0.0214 | 0.0010 | 0.0248 |
+| outputs/botiot/lf0.2/fed_cssl_dp_s1 | 10 | 0.9926 | 0.9761 | -0.0166 | 0.9763 | 0.9267 | -0.0495 | 0.0300 | 0.0793 |
+| outputs/botiot/lf0.2/fed_cssl_dp_w10_s1 | 10 | 0.9983 | 0.9865 | -0.0118 | 0.9919 | 0.9482 | -0.0437 | 0.0085 | 0.0700 |
+| outputs/botiot/lf0.2/fed_cssl_dp_w5_s1 | 10 | 0.9987 | 0.9872 | -0.0115 | 0.9937 | 0.9495 | -0.0443 | 0.0055 | 0.0639 |
+| outputs/botiot/lf0.2/fed_mfr_dp_s1 | 10 | 0.9987 | 0.9867 | -0.0119 | 0.9940 | 0.9475 | -0.0464 | 0.0061 | 0.0670 |
+| outputs/botiot/lf0.2/fed_mfr_dp_w5_s1 | 10 | 0.9989 | 0.9894 | -0.0095 | 0.9962 | 0.9516 | -0.0447 | 0.0026 | 0.0607 |
+| outputs/botiot/lf0.2/fedavg | 10 | 0.9989 | 0.9970 | -0.0019 | 0.9985 | 0.9779 | -0.0206 | 0.0010 | 0.0214 |
+| outputs/botiot/lf0.2/fedavg_dp_s1 | 10 | 0.9988 | 0.9878 | -0.0110 | 0.9965 | 0.9501 | -0.0464 | 0.0019 | 0.0610 |
+| outputs/botiot/lf0.2/fedprox_dp_mu0.01_s1 | 10 | 0.9988 | 0.9878 | -0.0110 | 0.9965 | 0.9501 | -0.0464 | 0.0019 | 0.0610 |
+| outputs/botiot/lf0.2/fedprox_dp_mu0.1_s1 | 10 | 0.9988 | 0.9877 | -0.0111 | 0.9965 | 0.9500 | -0.0465 | 0.0019 | 0.0613 |
+| outputs/botiot/lf0.2/fedprox_dp_mu1_s1 | 10 | 0.9988 | 0.9867 | -0.0121 | 0.9962 | 0.9473 | -0.0489 | 0.0023 | 0.0652 |
+| outputs/botiot/lf0.2/fedprox_mu0.01 | 10 | 0.9990 | 0.9971 | -0.0020 | 0.9987 | 0.9773 | -0.0214 | 0.0014 | 0.0214 |
+| outputs/botiot/lf0.2/fedprox_mu0.1 | 10 | 0.9991 | 0.9970 | -0.0021 | 0.9986 | 0.9767 | -0.0219 | 0.0015 | 0.0191 |
+| outputs/botiot/lf0.2/fedprox_mu1 | 10 | 0.9991 | 0.9961 | -0.0029 | 0.9983 | 0.9721 | -0.0262 | 0.0017 | 0.0277 |
+| outputs_public_confirm/botiot_rand0.05/fedavg | 10 | 0.9991 | 0.9980 | -0.0011 | 0.9990 | 0.9716 | -0.0274 | 0.0002 | 0.0098 |
+| outputs_public_confirm/botiot_rand0.05/pub_sup_eps3 | 10 | 0.9989 | 0.9966 | -0.0023 | 0.9981 | 0.9811 | -0.0170 | 0.0020 | 0.0239 |
+| outputs_public_confirm/botiot_rand0.05/pub_sup_eps8 | 10 | 0.9990 | 0.9969 | -0.0021 | 0.9986 | 0.9818 | -0.0169 | 0.0009 | 0.0230 |
+| outputs_public_confirm/botiot_rand0.05/scratch_eps3 | 10 | 0.9986 | 0.9901 | -0.0085 | 0.9971 | 0.9548 | -0.0423 | 0.0016 | 0.0620 |
+| outputs_public_confirm/botiot_rand0.05/scratch_eps8 | 10 | 0.9987 | 0.9922 | -0.0064 | 0.9978 | 0.9640 | -0.0339 | 0.0014 | 0.0498 |
+| outputs_public_confirm/botiot_rand0.2/fedavg | 10 | 0.9991 | 0.9980 | -0.0011 | 0.9991 | 0.9774 | -0.0217 | 0.0007 | 0.0241 |
+| outputs_public_confirm/botiot_rand0.2/pub_sup_eps3 | 10 | 0.9995 | 0.9979 | -0.0016 | 0.9988 | 0.9868 | -0.0121 | 0.0009 | 0.0137 |
+| outputs_public_confirm/botiot_rand0.2/pub_sup_eps8 | 10 | 0.9995 | 0.9979 | -0.0016 | 0.9988 | 0.9861 | -0.0128 | 0.0009 | 0.0135 |
+| outputs_public_confirm/botiot_rand0.2/scratch_eps3 | 10 | 0.9989 | 0.9900 | -0.0089 | 0.9968 | 0.9522 | -0.0446 | 0.0017 | 0.0582 |
+| outputs_public_confirm/botiot_rand0.2/scratch_eps8 | 10 | 0.9989 | 0.9923 | -0.0066 | 0.9980 | 0.9609 | -0.0371 | 0.0013 | 0.0517 |
+| outputs_public_confirm_v2/botiot_rand0.05/fedavg | 10 | 0.9991 | 0.9980 | -0.0011 | 0.9990 | 0.9721 | -0.0269 | 0.0002 | 0.0088 |
+| outputs_public_confirm_v2/botiot_rand0.05/pub_sup_eps3 | 10 | 0.9989 | 0.9966 | -0.0023 | 0.9981 | 0.9811 | -0.0170 | 0.0020 | 0.0239 |
+| outputs_public_confirm_v2/botiot_rand0.05/pub_sup_eps8 | 10 | 0.9990 | 0.9969 | -0.0021 | 0.9986 | 0.9818 | -0.0169 | 0.0009 | 0.0230 |
+| outputs_public_confirm_v2/botiot_rand0.05/public_only | 10 | 0.9986 | 0.9962 | -0.0024 | 0.9978 | 0.9819 | -0.0159 | 0.0024 | 0.0163 |
+| outputs_public_confirm_v2/botiot_rand0.05/scratch_eps3 | 10 | 0.9986 | 0.9901 | -0.0085 | 0.9971 | 0.9548 | -0.0423 | 0.0016 | 0.0620 |
+| outputs_public_confirm_v2/botiot_rand0.05/scratch_eps8 | 10 | 0.9987 | 0.9922 | -0.0064 | 0.9978 | 0.9640 | -0.0339 | 0.0014 | 0.0498 |
+| outputs_public_confirm_v2/botiot_rand0.2/fedavg | 10 | 0.9991 | 0.9980 | -0.0011 | 0.9991 | 0.9776 | -0.0215 | 0.0007 | 0.0242 |
+| outputs_public_confirm_v2/botiot_rand0.2/pub_sup_eps3 | 10 | 0.9995 | 0.9979 | -0.0016 | 0.9988 | 0.9868 | -0.0120 | 0.0009 | 0.0139 |
+| outputs_public_confirm_v2/botiot_rand0.2/pub_sup_eps8 | 10 | 0.9995 | 0.9979 | -0.0016 | 0.9988 | 0.9860 | -0.0129 | 0.0009 | 0.0139 |
+| outputs_public_confirm_v2/botiot_rand0.2/public_only | 10 | 0.9995 | 0.9979 | -0.0016 | 0.9988 | 0.9857 | -0.0132 | 0.0008 | 0.0146 |
+| outputs_public_confirm_v2/botiot_rand0.2/scratch_eps3 | 10 | 0.9989 | 0.9900 | -0.0089 | 0.9968 | 0.9522 | -0.0446 | 0.0017 | 0.0582 |
+| outputs_public_confirm_v2/botiot_rand0.2/scratch_eps8 | 10 | 0.9989 | 0.9923 | -0.0066 | 0.9980 | 0.9609 | -0.0371 | 0.0013 | 0.0517 |
+| outputs_public_srcip/botiot/fedavg | 10 | 0.9992 | 0.9982 | -0.0009 | 0.9991 | 0.9832 | -0.0159 | 0.0003 | 0.0125 |
+| outputs_public_srcip/botiot/pub_sup_eps3 | 10 | 0.9996 | 0.9953 | -0.0043 | 0.9966 | 0.9757 | -0.0209 | 0.0053 | 0.0238 |
+| outputs_public_srcip/botiot/pub_sup_eps8 | 10 | 0.9997 | 0.9960 | -0.0036 | 0.9987 | 0.9777 | -0.0210 | 0.0008 | 0.0218 |
+| outputs_public_srcip/botiot/public_only | 10 | 0.9994 | 0.9884 | -0.0111 | 0.9929 | 0.9615 | -0.0314 | 0.0133 | 0.0675 |
+| outputs_public_srcip/botiot/scratch_eps3 | 10 | 0.9986 | 0.9896 | -0.0090 | 0.9963 | 0.9544 | -0.0419 | 0.0014 | 0.0564 |
+| outputs_public_srcip/botiot/scratch_eps8 | 10 | 0.9987 | 0.9922 | -0.0065 | 0.9977 | 0.9655 | -0.0322 | 0.0011 | 0.0450 |
+| outputs_public_srcip_v2/botiot/fedavg | 10 | 0.9991 | 0.9982 | -0.0009 | 0.9991 | 0.9831 | -0.0160 | 0.0003 | 0.0126 |
+| outputs_public_srcip_v2/botiot/pub_sup_eps3 | 10 | 0.9996 | 0.9952 | -0.0044 | 0.9966 | 0.9756 | -0.0210 | 0.0053 | 0.0240 |
+| outputs_public_srcip_v2/botiot/pub_sup_eps8 | 10 | 0.9997 | 0.9960 | -0.0037 | 0.9987 | 0.9776 | -0.0211 | 0.0008 | 0.0219 |
+| outputs_public_srcip_v2/botiot/public_only | 10 | 0.9994 | 0.9881 | -0.0113 | 0.9929 | 0.9608 | -0.0321 | 0.0134 | 0.0690 |
+| outputs_public_srcip_v2/botiot/scratch_eps3 | 10 | 0.9986 | 0.9896 | -0.0090 | 0.9963 | 0.9544 | -0.0419 | 0.0014 | 0.0564 |
+| outputs_public_srcip_v2/botiot/scratch_eps8 | 10 | 0.9987 | 0.9922 | -0.0065 | 0.9977 | 0.9655 | -0.0322 | 0.0011 | 0.0450 |
+| outputs_probe/botiot/contrastive | 5 | 0.9990 | 0.9955 | -0.0035 | 0.9978 | 0.9755 | -0.0223 | — | — |
+| outputs_probe/botiot/masked_reconstruction | 5 | 0.9991 | 0.9960 | -0.0031 | 0.9989 | 0.9758 | -0.0231 | — | — |
+| outputs_probe/botiot/random | 5 | 0.9984 | 0.9908 | -0.0076 | 0.9943 | 0.9548 | -0.0395 | — | — |
+| outputs_probe/botiot/supervised | 5 | 0.9990 | 0.9973 | -0.0017 | 0.9980 | 0.9814 | -0.0166 | — | — |
+| results/machine_disjoint/runs/botiot/split0/fedavg | 5 | 0.9616 | 0.9644 | +0.0027 | 0.8834 | 0.8709 | -0.0125 | 0.1488 | 0.1788 |
+| results/machine_disjoint/runs/botiot/split0/pub_sup_eps3 | 5 | 0.9937 | 0.9948 | +0.0010 | 0.9724 | 0.9723 | -0.0002 | 0.0235 | 0.0263 |
+| results/machine_disjoint/runs/botiot/split0/pub_sup_eps8 | 5 | 0.9934 | 0.9945 | +0.0011 | 0.9686 | 0.9661 | -0.0025 | 0.0294 | 0.0339 |
+| results/machine_disjoint/runs/botiot/split0/public_only | 5 | 0.9923 | 0.9946 | +0.0023 | 0.9622 | 0.9729 | +0.0106 | 0.0346 | 0.0154 |
+| results/machine_disjoint/runs/botiot/split0/scratch_eps3 | 5 | 0.9768 | 0.9764 | -0.0004 | 0.8930 | 0.8498 | -0.0432 | 0.1238 | 0.2037 |
+| results/machine_disjoint/runs/botiot/split0/scratch_eps8 | 5 | 0.9816 | 0.9837 | +0.0021 | 0.9156 | 0.9069 | -0.0087 | 0.0944 | 0.1075 |
+| results/machine_disjoint/runs/botiot/split1/fedavg | 5 | 0.9621 | 0.9597 | -0.0024 | 0.9176 | 0.9247 | +0.0072 | 0.1193 | 0.1069 |
+| results/machine_disjoint/runs/botiot/split1/pub_sup_eps3 | 5 | 0.9839 | 0.9851 | +0.0012 | 0.9686 | 0.9671 | -0.0015 | 0.0375 | 0.0414 |
+| results/machine_disjoint/runs/botiot/split1/pub_sup_eps8 | 5 | 0.9843 | 0.9852 | +0.0009 | 0.9626 | 0.9641 | +0.0014 | 0.0464 | 0.0457 |
+| results/machine_disjoint/runs/botiot/split1/public_only | 5 | 0.9838 | 0.9849 | +0.0010 | 0.9500 | 0.9204 | -0.0297 | 0.0699 | 0.1291 |
+| results/machine_disjoint/runs/botiot/split1/scratch_eps3 | 5 | 0.9868 | 0.9855 | -0.0013 | 0.9196 | 0.9182 | -0.0014 | 0.1060 | 0.1089 |
+| results/machine_disjoint/runs/botiot/split1/scratch_eps8 | 5 | 0.9884 | 0.9872 | -0.0012 | 0.9238 | 0.9246 | +0.0008 | 0.1029 | 0.1017 |
+| results/machine_disjoint/runs/botiot/split2/fedavg | 5 | 0.9942 | 0.9950 | +0.0008 | 0.9541 | 0.9711 | +0.0171 | 0.0179 | 0.0219 |
+| results/machine_disjoint/runs/botiot/split2/pub_sup_eps3 | 5 | 0.9955 | 0.9948 | -0.0007 | 0.9702 | 0.9727 | +0.0025 | 0.0090 | 0.0135 |
+| results/machine_disjoint/runs/botiot/split2/pub_sup_eps8 | 5 | 0.9957 | 0.9948 | -0.0009 | 0.9727 | 0.9733 | +0.0007 | 0.0088 | 0.0132 |
+| results/machine_disjoint/runs/botiot/split2/public_only | 5 | 0.9954 | 0.9957 | +0.0003 | 0.9863 | 0.9830 | -0.0032 | 0.0148 | 0.0179 |
+| results/machine_disjoint/runs/botiot/split2/scratch_eps3 | 5 | 0.9787 | 0.9791 | +0.0005 | 0.9254 | 0.9305 | +0.0050 | 0.0618 | 0.0650 |
+| results/machine_disjoint/runs/botiot/split2/scratch_eps8 | 5 | 0.9853 | 0.9859 | +0.0006 | 0.9469 | 0.9516 | +0.0046 | 0.0500 | 0.0491 |
+| results/machine_disjoint/runs/botiot/split3/fedavg | 5 | 0.9905 | 0.9949 | +0.0043 | 0.9536 | 0.9701 | +0.0165 | 0.0581 | 0.0239 |
+| results/machine_disjoint/runs/botiot/split3/pub_sup_eps3 | 5 | 0.9968 | 0.9972 | +0.0004 | 0.9716 | 0.9788 | +0.0073 | 0.0304 | 0.0204 |
+| results/machine_disjoint/runs/botiot/split3/pub_sup_eps8 | 5 | 0.9970 | 0.9972 | +0.0002 | 0.9711 | 0.9783 | +0.0072 | 0.0313 | 0.0211 |
+| results/machine_disjoint/runs/botiot/split3/public_only | 5 | 0.9960 | 0.9969 | +0.0008 | 0.9747 | 0.9808 | +0.0061 | 0.0228 | 0.0162 |
+| results/machine_disjoint/runs/botiot/split3/scratch_eps3 | 5 | 0.9189 | 0.9016 | -0.0172 | 0.8230 | 0.8261 | +0.0031 | 0.2872 | 0.2828 |
+| results/machine_disjoint/runs/botiot/split3/scratch_eps8 | 5 | 0.9905 | 0.9920 | +0.0015 | 0.9252 | 0.9390 | +0.0138 | 0.0877 | 0.0653 |
+
+Configurations with fewer corrected than old runs: none

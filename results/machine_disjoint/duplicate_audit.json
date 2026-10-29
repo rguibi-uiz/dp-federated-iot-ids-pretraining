@@ -24,7 +24,7 @@
   "attack_dups": 55
  },
  "botiot/split0": {
-  "test_rows": 6317,
+  "test_rows": 6281,
   "n_features": 19,
   "test_rows_in_train": 0,
   "frac": 0.0,
@@ -32,7 +32,7 @@
   "attack_dups": 0
  },
  "botiot/split1": {
-  "test_rows": 5701,
+  "test_rows": 5748,
   "n_features": 19,
   "test_rows_in_train": 0,
   "frac": 0.0,
@@ -40,7 +40,7 @@
   "attack_dups": 0
  },
  "botiot/split2": {
-  "test_rows": 4784,
+  "test_rows": 4771,
   "n_features": 19,
   "test_rows_in_train": 0,
   "frac": 0.0,
@@ -48,7 +48,7 @@
   "attack_dups": 0
  },
  "botiot/split3": {
-  "test_rows": 6303,
+  "test_rows": 6301,
   "n_features": 19,
   "test_rows_in_train": 0,
   "frac": 0.0,

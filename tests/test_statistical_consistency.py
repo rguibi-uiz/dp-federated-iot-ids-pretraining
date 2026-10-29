@@ -46,5 +46,8 @@ def test_confirmatory_contrastive_decision():
     auc = {r["dataset"]: r for r in conf if r["metric"] == "auc"}
     wins = [d for d, r in f1.items() if r["diff"] > 0 and r["p_holm"] < 0.05]
     losses = {d for d, r in auc.items() if r["diff"] < 0 and r["p_holm"] < 0.05}
-    assert wins == ["toniot"] and losses == {"edgeiiot", "botiot"}
-    assert len([d for d in wins if d not in losses]) < 2      # NOT CONFIRMED
+    # Correction v1 (Bot-IoT label leak): with the leaked column the verdict was NOT CONFIRMED
+    # (wins ["toniot"], AUC losses {"edgeiiot", "botiot"}); on the corrected data the unchanged rule confirms it.
+    assert sorted(wins) == ["botiot", "toniot"] and losses == {"edgeiiot"}
+    assert len([d for d in wins if d not in losses]) >= 2     # CONFIRMED
+    assert "**Verdict: CONFIRMED**" in open("reports/confirmatory_decision.md").read()

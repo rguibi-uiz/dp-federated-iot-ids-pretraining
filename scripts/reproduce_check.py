@@ -22,6 +22,11 @@ CASES = [
      dict(dataset="toniot", seed=200, frac=0.05, mode="random", method="scratch", target=3.0)),
     ("outputs_public_srcip/edgeiiot/pub_sup_eps3/seed_300.json", "public",
      dict(dataset="edgeiiot", seed=300, frac=0.2, mode="srcip", method="pub_sup", target=3.0)),
+    # Correction v1: one corrected Bot-IoT run of each kind
+    ("outputs/botiot/lf0.05/fed_cssl_dp_w5_s1/seed_100.json", "grid",
+     dict(dataset="botiot", seed=100, method="fed_cssl_dp", label_frac=0.05, sigma=1.0, warmup=5)),
+    ("outputs_public_srcip/botiot/pub_sup_eps3/seed_300.json", "public",
+     dict(dataset="botiot", seed=300, frac=0.2, mode="srcip", method="pub_sup", target=3.0)),
 ]
 
 
