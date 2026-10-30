@@ -1,0 +1,30 @@
+item,kind,entries,source,generator,manuscript,recomputed,discrepancies,status
+tab_accounting,table,70,outputs_public_srcip_v2/edgeiiot/pub_sup_eps3/seed_300.json,paper/make_tables.py,,,0,VERIFIED
+tab_alpha,table,27,outputs_alpha/ + outputs_public_confirm_v2/,paper/make_tables.py,,,0,VERIFIED
+tab_botfix,table,76,,paper/make_tables.py,,,0,VERIFIED
+tab_confirm,table,75,,paper/make_tables.py,,,0,VERIFIED
+tab_contrastive_tests,table,156,"reports/followup_decision.json, confirmatory_decision.json",paper/make_tables.py,,,0,VERIFIED
+tab_costs,table,24,reports/deployment_costs.json,paper/make_tables.py,,,0,VERIFIED
+tab_leakage,table,21,reports/data_cleaning_<ds>.json,paper/make_tables.py,,,0,VERIFIED
+tab_machine_disjoint,table,39,,paper/make_tables.py,,,0,VERIFIED
+tab_main_grid,table,71,outputs/<ds>/lf0.2/*,paper/make_tables.py,,,0,VERIFIED
+tab_operational,table,219,results/table10_rerun/ via reports/final_audit/table10_metrics.json,paper/make_tables.py,,,0,VERIFIED
+tab_orig_vs_corr,table,106,outputs_public_*(_v2)/,paper/make_tables.py,,,0,VERIFIED
+tab_probe,table,24,outputs_probe/ via reports/exploratory_summary.json,paper/make_tables.py,,,0,VERIFIED
+tab_public_random,table,124,outputs_public_confirm_v2/,paper/make_tables.py,,,0,VERIFIED
+tab_public_srcip,table,60,outputs_public_srcip_v2/,paper/make_tables.py,,,0,VERIFIED
+tab_split_diag,table,12,reports/split_diagnostic_toniot.json,paper/make_tables.py,,,0,VERIFIED
+values,table,4,"outputs/, outputs_public_srcip_v2/",paper/make_tables.py,,,0,VERIFIED
+TON-IoT test-in-train share (%),text,1,reports/data_cleaning_toniot.json,recomputed here,present,55.9,0,VERIFIED
+TON-IoT duplicates removed,text,1,reports/data_cleaning_toniot.json,recomputed here,present,"117,311",0,VERIFIED
+"max mean precision at 1%, private models, Edge-IIoTset",text,1,table10_metrics.json,recomputed here,present,0.08,0,VERIFIED
+"max mean precision at 1%, private models, all datasets (abstract; correction v1)",text,1,table10_metrics.json,recomputed here,present,0.32,0,VERIFIED
+"Bot-IoT mean precision at 1%, private models: min / max (correction v1)",text,2,table10_metrics.json,recomputed here,present,0.14 / 0.32,0,VERIFIED
+"Bot-IoT mean precision at 1%, non-private: min / max (correction v1)",text,2,table10_metrics.json,recomputed here,present,0.50 / 0.57,0,VERIFIED
+Edge-IIoTset non-private random 5%: mean / pooled precision at 1%,text,2,table10_metrics.json,recomputed here,present,0.155 / 0.029,0,VERIFIED
+"Delta_private range, random pools",text,2,outputs_public_confirm_v2,recomputed here,present,-0.010 / 0.001,0,VERIFIED
+"Delta_init range, Edge/TON (14-test family minus Bot-IoT)",text,2,outputs_public_confirm_v2,recomputed here,present,0.011 / 0.026,0,VERIFIED
+"Edge other machines: pub+DP - public only, eps=3",text,1,outputs_public_srcip_v2,recomputed here,present,0.107,0,VERIFIED
+"Edge other machines: pub+DP - scratch, eps=3",text,1,outputs_public_srcip_v2,recomputed here,present,0.037,0,VERIFIED
+"TON other machines: pub+DP - public only, eps=3",text,1,outputs_public_srcip_v2,recomputed here,present,0.041,0,VERIFIED
+Edge non-private AUC: random 5% / other machines,text,2,fedavg runs,recomputed here,present,0.914 / 0.797,0,VERIFIED

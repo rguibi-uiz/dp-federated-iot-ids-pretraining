@@ -1,5 +1,5 @@
 """Recover PR-AUC for the 30-seed contrastive confirmatory runs whose stored JSON predates that metric
-(Edge-IIoTset, TON-IoT). Each run is re-executed deterministically with the stored configuration; PR-AUC is
+(Edge-IIoTset, TON-IoT), made before correction v2 (train-split preprocessing; now in archive/ssl_trainsplit_preproc/). Each run is re-executed deterministically with the stored configuration; PR-AUC is
 kept only if every stored metric is reproduced exactly. Stored outputs are never modified.
 
     python scripts/confirmatory_prauc.py --workers 16   # resumable; writes results/confirmatory_rerun/
@@ -25,8 +25,8 @@ def run(job):
     out = f"{OUT}/{ds}/{m}/seed_{s}.json"
     if os.path.exists(out):
         return out + " (exists)"
-    stored = json.load(open(f"outputs/{ds}/lf0.05/{m}/seed_{s}.json"))
-    clients, _, test = build_clients(ds, s, label_frac=0.05)
+    stored = json.load(open(f"archive/ssl_trainsplit_preproc/outputs/{ds}/lf0.05/{m}/seed_{s}.json"))
+    clients, _, test = build_clients(ds, s, label_frac=0.05, preprocess="trainsplit")
     method = "fed_cssl_dp" if m.startswith("fed_cssl") else "fedavg_dp"
     res = run_federated(method, clients, test, s, sigma=1.0, warmup=5 if method == "fed_cssl_dp" else None)
     diffs = {k: abs(res[k] - stored[k]) for k in CHECK}

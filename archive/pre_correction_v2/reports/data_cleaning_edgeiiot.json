@@ -1,0 +1,71 @@
+{
+  "dataset": "edgeiiot",
+  "dedup": {
+    "rows_before_dedup": 157800,
+    "exact_duplicates_removed": 6043,
+    "conflicting_label_rows_removed": 302,
+    "rows_after_dedup": 151455
+  },
+  "balance": {
+    "normal_available": 23950,
+    "attack_available": 127505,
+    "per_class": 23950
+  },
+  "rededup": {
+    "train_rows_removed": 0,
+    "test_rows_removed": 0
+  },
+  "features": [
+    "icmp.checksum",
+    "icmp.seq_le",
+    "http.content_length",
+    "http.response",
+    "tcp.ack",
+    "tcp.ack_raw",
+    "tcp.checksum",
+    "tcp.connection.fin",
+    "tcp.connection.rst",
+    "tcp.connection.syn",
+    "tcp.connection.synack",
+    "tcp.flags",
+    "tcp.flags.ack",
+    "tcp.len",
+    "tcp.seq",
+    "udp.stream",
+    "udp.time_delta",
+    "dns.qry.name",
+    "dns.qry.name.len",
+    "dns.qry.qu",
+    "dns.retransmission",
+    "mqtt.conflag.cleansess",
+    "mqtt.conflags",
+    "mqtt.hdrflags",
+    "mqtt.len",
+    "mqtt.msgtype",
+    "mqtt.proto_len",
+    "mqtt.topic_len",
+    "mqtt.ver"
+  ],
+  "num_features": 29,
+  "train": [
+    38320,
+    19160
+  ],
+  "test": [
+    9577,
+    4787
+  ],
+  "overlap_check": {
+    "nn_dist_median": 0.022568076848983765,
+    "nn_frac_below_1e-3": 0.1024,
+    "nn_frac_below_1e-2": 0.2942,
+    "test_rows_removed_after_imputation_collision": 3
+  },
+  "legacy": {
+    "train": 38881,
+    "test": 9721,
+    "unique_train_rows": 38031,
+    "test_rows_exactly_in_train": 225,
+    "test_overlap_frac": 0.023145766896409833
+  }
+}

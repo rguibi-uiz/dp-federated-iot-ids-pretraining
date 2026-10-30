@@ -1,0 +1,18 @@
+manuscript_item,content,generator,source_artifacts,status
+Table 1,cleaning effect,paper/make_tables.py:leakage,reports/data_cleaning_<ds>.json,VERIFIED
+Table 2,TON-IoT split diagnostic,paper/make_tables.py:split_diag,reports/split_diagnostic_toniot.json,VERIFIED
+Table 3,per-client accounting,paper/make_tables.py:accounting_example,outputs_public_srcip_v2/edgeiiot/pub_sup_eps3/seed_300.json,VERIFIED
+Table 4,pre-declared tests,manual (from decision reports),reports/*decision*.md,VERIFIED
+Table 5,main grid AUC,paper/make_tables.py:main_grid,outputs/<ds>/lf0.2/*/seed_0-9.json,VERIFIED
+Table 6,linear probe,paper/make_tables.py:probe,reports/exploratory_summary.json <- outputs_probe/,VERIFIED (exploratory)
+Table 7,public supervised (14-test family),paper/make_tables.py:public_random,outputs_public_confirm_v2/,VERIFIED
+Table 8,source-IP test,paper/make_tables.py:public_srcip,outputs_public_srcip_v2/,VERIFIED
+Table 9,alpha sensitivity,paper/make_tables.py:alpha,reports/exploratory_summary.json <- outputs_alpha/ + outputs_public_confirm_v2/,VERIFIED (exploratory)
+Table 10,operational metrics,paper/make_tables.py:operational,reports/corrected_summary.json <- *_scores.npy,VERIFIED
+Table 11,costs,paper/make_tables.py:costs,reports/deployment_costs.json,VERIFIED (workstation)
+Table A1,contrastive comparisons,paper/make_tables.py:contrastive_tests,reports/followup_decision.json; reports/confirmatory_decision.json,VERIFIED
+Table A2,original vs corrected,paper/make_tables.py:orig_vs_corr,outputs_public_confirm(_v2)/; outputs_public_srcip(_v2)/; reports/public_only_baseline.json,VERIFIED
+Figure 1,design diagram,paper/figures/fig_design.tex,none (schematic),n/a
+Figure 2,AUC per round,paper/make_figures.py:curves,outputs/<ds>/lf0.2/*/seed_*.json (history),VERIFIED
+Figure 3,forest plot,paper/make_figures.py:forest,outputs/; outputs_public_confirm_v2/; outputs_public_srcip_v2/,VERIFIED
+Figure 4,source-IP AUC,paper/make_figures.py:srcip,outputs_public_srcip_v2/,VERIFIED
