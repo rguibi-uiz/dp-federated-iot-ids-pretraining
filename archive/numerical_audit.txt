@@ -17,7 +17,7 @@ VERIFIED  table values
 VERIFIED  text  TON-IoT test-in-train share (%)  55.9
 VERIFIED  text  TON-IoT duplicates removed  117,311
 VERIFIED  text  max mean precision at 1%, private models, Edge-IIoTset  0.08
-VERIFIED  text  max mean precision at 1%, private models, all datasets (abstract; correction v1)  0.32
+VERIFIED  text  max mean precision at 1%, private models, Table 11 settings (Section 8 range 0.14--0.32)  0.32
 VERIFIED  text  Bot-IoT mean precision at 1%, private models: min / max (correction v1)  0.14 / 0.32
 VERIFIED  text  Bot-IoT mean precision at 1%, non-private: min / max (correction v1)  0.50 / 0.57
 VERIFIED  text  Edge-IIoTset non-private random 5%: mean / pooled precision at 1%  0.155 / 0.029

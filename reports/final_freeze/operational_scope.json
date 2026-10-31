@@ -1,0 +1,500 @@
+{
+ "rows": [
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.06980267437834355,
+   "auc": 0.8857571240481243
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.08394660964763866,
+   "auc": 0.9083140795813993
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.07360281038954672,
+   "auc": 0.8965443007833063
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.0761458327451566,
+   "auc": 0.9099467154650315
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.06917980914749719,
+   "auc": 0.9086512183091559
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "edgeiiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.1558551011438763,
+   "auc": 0.9138318070033968
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.17716262618052755,
+   "auc": 0.971857951172692
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.16290156832895386,
+   "auc": 0.987263712025438
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.15360797147732774,
+   "auc": 0.9764350821984046
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.16936588461910954,
+   "auc": 0.9876220121439419
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.17638155066079114,
+   "auc": 0.9872731725486951
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "toniot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.19728573939710942,
+   "auc": 0.9908782402412857
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.13762796692922158,
+   "auc": 0.9901477399275977
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.2965913714161796,
+   "auc": 0.9966404941960493
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.1686225472519642,
+   "auc": 0.9922121303066381
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.30427421525887355,
+   "auc": 0.9968819361307067
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.4218266872345124,
+   "auc": 0.9962168783440463
+  },
+  {
+   "setting": "random 5%",
+   "dataset": "botiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.5752271702820579,
+   "auc": 0.9980393595701151
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.08461488852343772,
+   "auc": 0.8811467252340085
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.07548491892791667,
+   "auc": 0.9076027825011458
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.1581857295045624,
+   "auc": 0.891896923775378
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.14637918852851292,
+   "auc": 0.9109898590170926
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.06676485758516008,
+   "auc": 0.9172114564802989
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "edgeiiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.31112324507999867,
+   "auc": 0.913990188720059
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.17628727661010896,
+   "auc": 0.9721791213324782
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.16764723364068249,
+   "auc": 0.9913369464694675
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.15961918744121212,
+   "auc": 0.9760146887960994
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.1693624482763344,
+   "auc": 0.9914235251034587
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.1711248766534676,
+   "auc": 0.9918341972689287
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "toniot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.17077698324434312,
+   "auc": 0.9905027861349621
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.15024267745086642,
+   "auc": 0.9899597120396113
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.44577288559703476,
+   "auc": 0.9978742116378034
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.16592635042758958,
+   "auc": 0.9923002696674175
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.45370885401931726,
+   "auc": 0.9979156429088901
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.4385735549044205,
+   "auc": 0.9979292197234289
+  },
+  {
+   "setting": "random 20%",
+   "dataset": "botiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.5143655342693622,
+   "auc": 0.9980374082465682
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.027680983577205436,
+   "auc": 0.7123532505616071
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.023233819285251915,
+   "auc": 0.7488822437071871
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.025740589642265665,
+   "auc": 0.7201330150856552
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.026697432794230834,
+   "auc": 0.7662757018944402
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.02001573202775717,
+   "auc": 0.6417828208182128
+  },
+  {
+   "setting": "other machines",
+   "dataset": "edgeiiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.029143634251653217,
+   "auc": 0.7967027064862953
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.14030851745049994,
+   "auc": 0.9657768238664934
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.13459469435674098,
+   "auc": 0.9781908070944028
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.12537529749699125,
+   "auc": 0.9710401988954919
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.14317198583126017,
+   "auc": 0.9815208340323919
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.10116988374368215,
+   "auc": 0.9370834527264726
+  },
+  {
+   "setting": "other machines",
+   "dataset": "toniot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.16256434543425974,
+   "auc": 0.9805427332487302
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "scratch_eps3",
+   "label": "DP scratch",
+   "private": true,
+   "prec01_mean": 0.1575912964654137,
+   "auc": 0.9896248127004229
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "pub_sup_eps3",
+   "label": "Public + DP",
+   "private": true,
+   "prec01_mean": 0.32473683040829576,
+   "auc": 0.995216399033023
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "scratch_eps8",
+   "label": "DP scratch (eps 8)",
+   "private": true,
+   "prec01_mean": 0.18541665628902684,
+   "auc": 0.9921778996942745
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "pub_sup_eps8",
+   "label": "Public + DP (eps 8)",
+   "private": true,
+   "prec01_mean": 0.3447066911152693,
+   "auc": 0.9959962138826504
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "public_only",
+   "label": "Public only",
+   "private": false,
+   "prec01_mean": 0.13544215851652058,
+   "auc": 0.9880931473914378
+  },
+  {
+   "setting": "other machines",
+   "dataset": "botiot",
+   "method": "fedavg",
+   "label": "Non-private",
+   "private": false,
+   "prec01_mean": 0.5001327206390576,
+   "auc": 0.9982204204085358
+  }
+ ],
+ "all public-data settings": {
+  "edgeiiot": 0.1581857295045624,
+  "toniot": 0.17716262618052755,
+  "botiot": 0.45370885401931726
+ },
+ "Table 11 settings (random 5%, other machines; eps 3)": {
+  "edgeiiot": 0.08394660964763866,
+  "toniot": 0.17716262618052755,
+  "botiot": 0.32473683040829576
+ }
+}

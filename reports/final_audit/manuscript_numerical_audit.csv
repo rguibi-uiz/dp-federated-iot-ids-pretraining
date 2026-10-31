@@ -18,7 +18,7 @@ values,table,4,"outputs/, outputs_public_srcip_v2/",paper/make_tables.py,,,0,VER
 TON-IoT test-in-train share (%),text,1,reports/data_cleaning_toniot.json,recomputed here,present,55.9,0,VERIFIED
 TON-IoT duplicates removed,text,1,reports/data_cleaning_toniot.json,recomputed here,present,"117,311",0,VERIFIED
 "max mean precision at 1%, private models, Edge-IIoTset",text,1,table10_metrics.json,recomputed here,present,0.08,0,VERIFIED
-"max mean precision at 1%, private models, all datasets (abstract; correction v1)",text,1,table10_metrics.json,recomputed here,present,0.32,0,VERIFIED
+"max mean precision at 1%, private models, Table 11 settings (Section 8 range 0.14--0.32)",text,1,table10_metrics.json,recomputed here,present,0.32,0,VERIFIED
 "Bot-IoT mean precision at 1%, private models: min / max (correction v1)",text,2,table10_metrics.json,recomputed here,present,0.14 / 0.32,0,VERIFIED
 "Bot-IoT mean precision at 1%, non-private: min / max (correction v1)",text,2,table10_metrics.json,recomputed here,present,0.50 / 0.57,0,VERIFIED
 Edge-IIoTset non-private random 5%: mean / pooled precision at 1%,text,2,table10_metrics.json,recomputed here,present,0.155 / 0.029,0,VERIFIED

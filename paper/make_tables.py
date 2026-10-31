@@ -254,8 +254,7 @@ def botiot_correction():
 def confirmatory():
     """30-seed contrastive confirmation (seeds 100-129, 5% labels): pre-declared F1/AUC differences with their
     registered Holm p-values (reports/confirmatory_decision.json) and descriptive diagnostics from the stored runs.
-    PR-AUC for Edge-IIoTset/TON-IoT comes from exact re-executions (scripts/confirmatory_prauc.py); it is shown only
-    if every re-executed run reproduced all stored metrics."""
+    PR-AUC is taken from the stored runs (shown as n/a if any run lacks it)."""
     dec = {(r["dataset"], r["metric"]): r for r in json.load(open("reports/confirmatory_decision.json"))}
     seeds = range(100, 130)
     lines = []
@@ -263,11 +262,8 @@ def confirmatory():
         for m, name in (("fedavg_dp_s1", "FedAvg+DP"), ("fed_cssl_dp_w5_s1", "Warm-up 5")):
             runs = [json.load(open(f"outputs/{ds}/lf0.05/{m}/seed_{s}.json")) for s in seeds]
             cell = lambda v: f"{np.mean(v):.3f} ({np.std(v, ddof=1):.2f})"
-            if all("pr_auc" in r for r in runs):
-                pr = [r["pr_auc"] for r in runs]
-            else:
-                rec = [json.load(open(f"results/confirmatory_rerun/{ds}/{m}/seed_{s}.json")) for s in seeds]
-                pr = [r["pr_auc"] for r in rec] if all(r["reproduced"] for r in rec) else None
+            # current (correction v2) runs only; no fallback to artifacts of an earlier pipeline
+            pr = [r["pr_auc"] for r in runs] if all("pr_auc" in r for r in runs) else None
             row = [NAMES[ds] if m == "fedavg_dp_s1" else "", name] + [cell([r[k] for r in runs]) for k in ("f1", "recall", "fpr", "auc")]
             row.append(cell(pr) if pr is not None else "n/a")
             if m == "fed_cssl_dp_w5_s1":

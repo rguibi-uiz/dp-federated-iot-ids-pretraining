@@ -57,7 +57,7 @@ def text_claims():
         ("TON-IoT duplicates removed", leak["dedup"]["exact_duplicates_removed"], 0, "reports/data_cleaning_toniot.json"),
         ("max mean precision at 1%, private models, Edge-IIoTset",
          max(r["prec01"] for (st, m), r in t10.items() if st.startswith("edgeiiot") and m in ("DP scratch", "Public + DP")), 2, "table10_metrics.json"),
-        ("max mean precision at 1%, private models, all datasets (abstract; correction v1)",
+        ("max mean precision at 1%, private models, Table 11 settings (Section 8 range 0.14--0.32)",
          max(r["prec01"] for (st, m), r in t10.items() if m in ("DP scratch", "Public + DP")), 2, "table10_metrics.json"),
         ("Bot-IoT mean precision at 1%, private models: min / max (correction v1)",
          (min(r["prec01"] for (st, m), r in t10.items() if st.startswith("botiot") and m in ("DP scratch", "Public + DP")),

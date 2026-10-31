@@ -13,10 +13,21 @@ def prec(ds_prefix, methods=PRIVATE):
 
 
 def test_abstract_operational_numbers():
-    # Correction v1 (Bot-IoT label leak): the previous Bot-IoT claim (0.75--0.88) was withdrawn.
-    e, n, b = max(prec("edgeiiot")), max(prec("toniot")), max(prec("botiot"))
+    # Freeze round: the abstract bound must hold for EVERY corrected public-data setting (incl. 20% pools, eps 8),
+    # computed exactly from the stored per-seed rates (scripts/operational_scope.py), not only for Table 11.
+    import subprocess, sys
+    subprocess.run([sys.executable, "scripts/operational_scope.py"], check=True, capture_output=True)
+    scope = json.load(open("reports/final_freeze/operational_scope.json"))
+    allmax = scope["all public-data settings"]
+    assert allmax["edgeiiot"] < 0.2 and allmax["toniot"] < 0.2 and allmax["botiot"] < 0.5
+    assert round(allmax["botiot"], 2) == 0.45                      # "reach at most 0.45" in Section 8
+    t11 = scope["Table 11 settings (random 5%, other machines; eps 3)"]
+    assert (round(t11["edgeiiot"], 2), round(t11["toniot"], 2)) == (0.08, 0.18)
+    assert "below 0.2 on Edge-IIoTset and TON-IoT and below 0.5 on Bot-IoT in all public-data settings" in TEX
+    assert "reach at most 0.45 on Bot-IoT" in TEX and "(at most 0.08 and 0.18)" in TEX
+    assert "every private model" not in TEX
+    e, n, b = max(prec("edgeiiot")), max(prec("toniot")), max(prec("botiot"))   # Table 11 (Monte Carlo) values
     assert e < n < b and round(b, 2) == 0.32
-    assert "mean precision of every private model was at most 0.32" in TEX
 
 
 def test_bot_iot_statement_in_section_8():
