@@ -1,0 +1,555 @@
+### summarize.py
+# Results summary (label fraction 0.2)
+
+## edgeiiot (label fraction 0.2)
+
+| Method | n | F1 mean ± sd [95% CI] | AUC mean ± sd | FPR mean ± sd | ε worst RDP / PRV |
+|---|---|---|---|---|---|
+| centralized | 10 | 0.8146 ± 0.0021 [±0.0015] | 0.9212 ± 0.0009 | 0.0993 ± 0.0130 | — |
+| fed_cssl | 10 | 0.7685 ± 0.0247 [±0.0177] | 0.9028 ± 0.0083 | 0.3249 ± 0.2935 | — |
+| fed_cssl_dp_s1 | 10 | 0.7292 ± 0.0363 [±0.0260] | 0.8475 ± 0.0110 | 0.2844 ± 0.2185 | 21.80 / 20.13 |
+| fed_cssl_dp_w10_s1 | 10 | 0.7645 ± 0.0119 [±0.0085] | 0.8673 ± 0.0060 | 0.2794 ± 0.2122 | 21.80 / 20.13 |
+| fed_cssl_dp_w5_s1 | 10 | 0.7628 ± 0.0149 [±0.0107] | 0.8653 ± 0.0082 | 0.2878 ± 0.2143 | 21.80 / 20.13 |
+| fed_mfr_dp_s1 | 10 | 0.7214 ± 0.0467 [±0.0334] | 0.8405 ± 0.0200 | 0.3512 ± 0.2545 | 21.80 / 20.13 |
+| fed_mfr_dp_w5_s1 | 10 | 0.7368 ± 0.0320 [±0.0229] | 0.8636 ± 0.0104 | 0.3305 ± 0.3027 | 21.80 / 20.13 |
+| fedavg | 10 | 0.7749 ± 0.0187 [±0.0134] | 0.9048 ± 0.0038 | 0.3275 ± 0.2514 | — |
+| fedavg_dp_s1 | 10 | 0.7569 ± 0.0241 [±0.0172] | 0.8669 ± 0.0110 | 0.2771 ± 0.2347 | 21.80 / 20.13 |
+| fedprox_dp_mu0.01_s1 | 10 | 0.7567 ± 0.0241 [±0.0172] | 0.8668 ± 0.0111 | 0.2770 ± 0.2355 | 21.80 / 20.13 |
+| fedprox_dp_mu0.1_s1 | 10 | 0.7533 ± 0.0265 [±0.0189] | 0.8660 ± 0.0111 | 0.2808 ± 0.2514 | 21.80 / 20.13 |
+| fedprox_dp_mu1_s1 | 10 | 0.7092 ± 0.0367 [±0.0263] | 0.8441 ± 0.0175 | 0.2172 ± 0.2713 | 21.80 / 20.13 |
+| fedprox_mu0.01 | 10 | 0.7745 ± 0.0199 [±0.0142] | 0.9051 ± 0.0036 | 0.3281 ± 0.2548 | — |
+| fedprox_mu0.1 | 10 | 0.7703 ± 0.0232 [±0.0166] | 0.9046 ± 0.0034 | 0.3331 ± 0.2615 | — |
+| fedprox_mu1 | 10 | 0.7660 ± 0.0346 [±0.0247] | 0.8984 ± 0.0039 | 0.3286 ± 0.2503 | — |
+
+Paired differences, fed_cssl_dp_s1 minus method (F1 and AUC):
+
+| Method | n | ΔF1 [95% CI] | p (t / Wilcoxon) | d_z | ΔAUC [95% CI] | p (t / Wilcoxon) |
+|---|---|---|---|---|---|---|
+| centralized | 10 | -0.0854 [±0.0266] | 0.000 / 0.002 | -2.30 | -0.0737 [±0.0076] | 0.000 / 0.002 |
+| fed_cssl | 10 | -0.0393 [±0.0374] | 0.041 / 0.020 | -0.75 | -0.0553 [±0.0084] | 0.000 / 0.002 |
+| fed_cssl_dp_w10_s1 | 10 | -0.0353 [±0.0284] | 0.020 / 0.004 | -0.89 | -0.0198 [±0.0078] | 0.000 / 0.002 |
+| fed_cssl_dp_w5_s1 | 10 | -0.0337 [±0.0308] | 0.035 / 0.010 | -0.78 | -0.0178 [±0.0073] | 0.000 / 0.002 |
+| fed_mfr_dp_s1 | 10 | +0.0078 [±0.0355] | 0.631 / 0.193 | +0.16 | +0.0070 [±0.0136] | 0.278 / 0.375 |
+| fed_mfr_dp_w5_s1 | 10 | -0.0076 [±0.0423] | 0.693 / 0.695 | -0.13 | -0.0161 [±0.0070] | 0.001 / 0.004 |
+| fedavg | 10 | -0.0457 [±0.0335] | 0.013 / 0.002 | -0.98 | -0.0573 [±0.0078] | 0.000 / 0.002 |
+| fedavg_dp_s1 | 10 | -0.0277 [±0.0263] | 0.041 / 0.010 | -0.75 | -0.0193 [±0.0093] | 0.001 / 0.002 |
+| fedprox_dp_mu0.01_s1 | 10 | -0.0275 [±0.0263] | 0.042 / 0.010 | -0.75 | -0.0193 [±0.0093] | 0.001 / 0.002 |
+| fedprox_dp_mu0.1_s1 | 10 | -0.0241 [±0.0260] | 0.065 / 0.006 | -0.66 | -0.0185 [±0.0092] | 0.001 / 0.002 |
+| fedprox_dp_mu1_s1 | 10 | +0.0199 [±0.0168] | 0.025 / 0.027 | +0.85 | +0.0034 [±0.0126] | 0.553 / 0.492 |
+| fedprox_mu0.01 | 10 | -0.0453 [±0.0340] | 0.015 / 0.004 | -0.95 | -0.0575 [±0.0078] | 0.000 / 0.002 |
+| fedprox_mu0.1 | 10 | -0.0412 [±0.0349] | 0.026 / 0.020 | -0.84 | -0.0571 [±0.0079] | 0.000 / 0.002 |
+| fedprox_mu1 | 10 | -0.0368 [±0.0390] | 0.061 / 0.049 | -0.68 | -0.0509 [±0.0083] | 0.000 / 0.002 |
+
+## toniot (label fraction 0.2)
+
+| Method | n | F1 mean ± sd [95% CI] | AUC mean ± sd | FPR mean ± sd | ε worst RDP / PRV |
+|---|---|---|---|---|---|
+| centralized | 10 | 0.9795 ± 0.0020 [±0.0015] | 0.9960 ± 0.0007 | 0.0342 ± 0.0053 | — |
+| fed_cssl | 10 | 0.9582 ± 0.0102 [±0.0073] | 0.9859 ± 0.0036 | 0.0483 ± 0.0184 | — |
+| fed_cssl_dp_s1 | 10 | 0.9224 ± 0.0153 [±0.0110] | 0.9552 ± 0.0086 | 0.0577 ± 0.0158 | 24.96 / 23.25 |
+| fed_cssl_dp_w10_s1 | 10 | 0.9278 ± 0.0162 [±0.0116] | 0.9657 ± 0.0032 | 0.0397 ± 0.0030 | 24.96 / 23.25 |
+| fed_cssl_dp_w5_s1 | 10 | 0.9246 ± 0.0111 [±0.0079] | 0.9661 ± 0.0038 | 0.0393 ± 0.0044 | 24.96 / 23.25 |
+| fed_mfr_dp_s1 | 10 | 0.8802 ± 0.0433 [±0.0310] | 0.9251 ± 0.0239 | 0.0411 ± 0.0066 | 24.96 / 23.25 |
+| fed_mfr_dp_w5_s1 | 10 | 0.9198 ± 0.0160 [±0.0115] | 0.9614 ± 0.0090 | 0.0400 ± 0.0050 | 24.96 / 23.25 |
+| fedavg | 10 | 0.9624 ± 0.0079 [±0.0057] | 0.9849 ± 0.0035 | 0.0477 ± 0.0115 | — |
+| fedavg_dp_s1 | 10 | 0.9170 ± 0.0108 [±0.0077] | 0.9684 ± 0.0065 | 0.0363 ± 0.0019 | 24.96 / 23.25 |
+| fedprox_dp_mu0.01_s1 | 10 | 0.9166 ± 0.0102 [±0.0073] | 0.9684 ± 0.0065 | 0.0363 ± 0.0019 | 24.96 / 23.25 |
+| fedprox_dp_mu0.1_s1 | 10 | 0.9159 ± 0.0098 [±0.0070] | 0.9677 ± 0.0075 | 0.0364 ± 0.0019 | 24.96 / 23.25 |
+| fedprox_dp_mu1_s1 | 10 | 0.9091 ± 0.0017 [±0.0012] | 0.9547 ± 0.0147 | 0.0388 ± 0.0040 | 24.96 / 23.25 |
+| fedprox_mu0.01 | 10 | 0.9618 ± 0.0081 [±0.0058] | 0.9855 ± 0.0035 | 0.0483 ± 0.0118 | — |
+| fedprox_mu0.1 | 10 | 0.9610 ± 0.0078 [±0.0056] | 0.9860 ± 0.0029 | 0.0487 ± 0.0146 | — |
+| fedprox_mu1 | 10 | 0.9607 ± 0.0059 [±0.0042] | 0.9808 ± 0.0020 | 0.0526 ± 0.0100 | — |
+
+Paired differences, fed_cssl_dp_s1 minus method (F1 and AUC):
+
+| Method | n | ΔF1 [95% CI] | p (t / Wilcoxon) | d_z | ΔAUC [95% CI] | p (t / Wilcoxon) |
+|---|---|---|---|---|---|---|
+| centralized | 10 | -0.0571 [±0.0115] | 0.000 / 0.002 | -3.56 | -0.0408 [±0.0065] | 0.000 / 0.002 |
+| fed_cssl | 10 | -0.0358 [±0.0105] | 0.000 / 0.002 | -2.43 | -0.0307 [±0.0065] | 0.000 / 0.002 |
+| fed_cssl_dp_w10_s1 | 10 | -0.0054 [±0.0089] | 0.200 / 0.193 | -0.44 | -0.0106 [±0.0050] | 0.001 / 0.002 |
+| fed_cssl_dp_w5_s1 | 10 | -0.0022 [±0.0088] | 0.585 / 0.557 | -0.18 | -0.0109 [±0.0049] | 0.001 / 0.002 |
+| fed_mfr_dp_s1 | 10 | +0.0422 [±0.0307] | 0.012 / 0.006 | +0.98 | +0.0301 [±0.0139] | 0.001 / 0.002 |
+| fed_mfr_dp_w5_s1 | 10 | +0.0026 [±0.0112] | 0.618 / 0.770 | +0.16 | -0.0062 [±0.0062] | 0.048 / 0.105 |
+| fedavg | 10 | -0.0401 [±0.0118] | 0.000 / 0.002 | -2.42 | -0.0297 [±0.0066] | 0.000 / 0.002 |
+| fedavg_dp_s1 | 10 | +0.0054 [±0.0097] | 0.239 / 0.375 | +0.40 | -0.0132 [±0.0048] | 0.000 / 0.002 |
+| fedprox_dp_mu0.01_s1 | 10 | +0.0057 [±0.0098] | 0.217 / 0.322 | +0.42 | -0.0132 [±0.0047] | 0.000 / 0.002 |
+| fedprox_dp_mu0.1_s1 | 10 | +0.0065 [±0.0100] | 0.177 / 0.275 | +0.46 | -0.0125 [±0.0043] | 0.000 / 0.002 |
+| fedprox_dp_mu1_s1 | 10 | +0.0133 [±0.0104] | 0.017 / 0.027 | +0.92 | +0.0005 [±0.0056] | 0.843 / 0.846 |
+| fedprox_mu0.01 | 10 | -0.0394 [±0.0117] | 0.000 / 0.002 | -2.41 | -0.0303 [±0.0063] | 0.000 / 0.002 |
+| fedprox_mu0.1 | 10 | -0.0387 [±0.0112] | 0.000 / 0.002 | -2.48 | -0.0308 [±0.0059] | 0.000 / 0.002 |
+| fedprox_mu1 | 10 | -0.0384 [±0.0110] | 0.000 / 0.002 | -2.51 | -0.0257 [±0.0060] | 0.000 / 0.002 |
+
+## botiot (label fraction 0.2)
+
+| Method | n | F1 mean ± sd [95% CI] | AUC mean ± sd | FPR mean ± sd | ε worst RDP / PRV |
+|---|---|---|---|---|---|
+| centralized | 10 | 0.9918 ± 0.0014 [±0.0010] | 0.9993 ± 0.0002 | 0.0056 ± 0.0016 | — |
+| fed_cssl | 10 | 0.9775 ± 0.0053 [±0.0038] | 0.9970 ± 0.0006 | 0.0241 ± 0.0135 | — |
+| fed_cssl_dp_s1 | 10 | 0.9261 ± 0.0140 [±0.0100] | 0.9744 ± 0.0133 | 0.0824 ± 0.0507 | 25.87 / 24.04 |
+| fed_cssl_dp_w10_s1 | 10 | 0.9482 ± 0.0107 [±0.0076] | 0.9867 ± 0.0025 | 0.0701 ± 0.0283 | 25.87 / 24.04 |
+| fed_cssl_dp_w5_s1 | 10 | 0.9495 ± 0.0107 [±0.0077] | 0.9872 ± 0.0020 | 0.0641 ± 0.0259 | 25.87 / 24.04 |
+| fed_mfr_dp_s1 | 10 | 0.9478 ± 0.0063 [±0.0045] | 0.9867 ± 0.0031 | 0.0663 ± 0.0205 | 25.87 / 24.04 |
+| fed_mfr_dp_w5_s1 | 10 | 0.9516 ± 0.0071 [±0.0051] | 0.9894 ± 0.0015 | 0.0607 ± 0.0125 | 25.87 / 24.04 |
+| fedavg | 10 | 0.9776 ± 0.0045 [±0.0032] | 0.9970 ± 0.0003 | 0.0219 ± 0.0123 | — |
+| fedavg_dp_s1 | 10 | 0.9501 ± 0.0048 [±0.0034] | 0.9878 ± 0.0019 | 0.0610 ± 0.0176 | 25.87 / 24.04 |
+| fedprox_dp_mu0.01_s1 | 10 | 0.9500 ± 0.0048 [±0.0034] | 0.9878 ± 0.0019 | 0.0610 ± 0.0177 | 25.87 / 24.04 |
+| fedprox_dp_mu0.1_s1 | 10 | 0.9500 ± 0.0048 [±0.0034] | 0.9877 ± 0.0020 | 0.0611 ± 0.0178 | 25.87 / 24.04 |
+| fedprox_dp_mu1_s1 | 10 | 0.9474 ± 0.0052 [±0.0037] | 0.9867 ± 0.0022 | 0.0651 ± 0.0202 | 25.87 / 24.04 |
+| fedprox_mu0.01 | 10 | 0.9772 ± 0.0045 [±0.0032] | 0.9971 ± 0.0003 | 0.0216 ± 0.0129 | — |
+| fedprox_mu0.1 | 10 | 0.9766 ± 0.0058 [±0.0042] | 0.9970 ± 0.0003 | 0.0191 ± 0.0099 | — |
+| fedprox_mu1 | 10 | 0.9722 ± 0.0044 [±0.0031] | 0.9961 ± 0.0004 | 0.0278 ± 0.0089 | — |
+
+Paired differences, fed_cssl_dp_s1 minus method (F1 and AUC):
+
+| Method | n | ΔF1 [95% CI] | p (t / Wilcoxon) | d_z | ΔAUC [95% CI] | p (t / Wilcoxon) |
+|---|---|---|---|---|---|---|
+| centralized | 10 | -0.0657 [±0.0101] | 0.000 / 0.002 | -4.64 | -0.0249 [±0.0095] | 0.000 / 0.002 |
+| fed_cssl | 10 | -0.0514 [±0.0094] | 0.000 / 0.002 | -3.91 | -0.0226 [±0.0095] | 0.000 / 0.002 |
+| fed_cssl_dp_w10_s1 | 10 | -0.0221 [±0.0072] | 0.000 / 0.002 | -2.19 | -0.0123 [±0.0079] | 0.007 / 0.002 |
+| fed_cssl_dp_w5_s1 | 10 | -0.0234 [±0.0081] | 0.000 / 0.002 | -2.06 | -0.0129 [±0.0083] | 0.007 / 0.002 |
+| fed_mfr_dp_s1 | 10 | -0.0217 [±0.0074] | 0.000 / 0.002 | -2.09 | -0.0124 [±0.0087] | 0.011 / 0.002 |
+| fed_mfr_dp_w5_s1 | 10 | -0.0255 [±0.0103] | 0.000 / 0.002 | -1.78 | -0.0150 [±0.0088] | 0.004 / 0.002 |
+| fedavg | 10 | -0.0515 [±0.0090] | 0.000 / 0.002 | -4.09 | -0.0226 [±0.0095] | 0.000 / 0.002 |
+| fedavg_dp_s1 | 10 | -0.0240 [±0.0088] | 0.000 / 0.002 | -1.95 | -0.0134 [±0.0088] | 0.007 / 0.002 |
+| fedprox_dp_mu0.01_s1 | 10 | -0.0239 [±0.0088] | 0.000 / 0.002 | -1.95 | -0.0134 [±0.0088] | 0.007 / 0.002 |
+| fedprox_dp_mu0.1_s1 | 10 | -0.0239 [±0.0087] | 0.000 / 0.002 | -1.95 | -0.0133 [±0.0088] | 0.008 / 0.002 |
+| fedprox_dp_mu1_s1 | 10 | -0.0213 [±0.0085] | 0.000 / 0.002 | -1.79 | -0.0123 [±0.0090] | 0.013 / 0.002 |
+| fedprox_mu0.01 | 10 | -0.0511 [±0.0093] | 0.000 / 0.002 | -3.95 | -0.0227 [±0.0095] | 0.000 / 0.002 |
+| fedprox_mu0.1 | 10 | -0.0505 [±0.0079] | 0.000 / 0.002 | -4.57 | -0.0226 [±0.0095] | 0.000 / 0.002 |
+| fedprox_mu1 | 10 | -0.0461 [±0.0091] | 0.000 / 0.002 | -3.64 | -0.0217 [±0.0094] | 0.001 / 0.002 |
+### evaluate_followup.py
+# Follow-up decision (pre-declared rule, Holm over 48 paired comparisons vs fedavg_dp_s1)
+
+| Variant | Label frac | Dataset | Metric | Variant | FedAvg+DP | Δ | p | p (Holm) | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| fed_cssl_dp_s1 | 0.05 | edgeiiot | f1 | 0.5127 | 0.4755 | +0.0372 | 0.5430 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.05 | edgeiiot | auc | 0.7112 | 0.7796 | -0.0684 | 0.0004 | 0.0178 | loss |
+| fed_cssl_dp_s1 | 0.05 | toniot | f1 | 0.8152 | 0.7781 | +0.0371 | 0.2123 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.05 | toniot | auc | 0.8918 | 0.8823 | +0.0095 | 0.4237 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.05 | botiot | f1 | 0.8053 | 0.7507 | +0.0546 | 0.2099 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.05 | botiot | auc | 0.9275 | 0.9651 | -0.0376 | 0.0016 | 0.0709 | n.s. |
+| fed_cssl_dp_s1 | 0.1 | edgeiiot | f1 | 0.5917 | 0.6742 | -0.0825 | 0.0436 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.1 | edgeiiot | auc | 0.7843 | 0.8119 | -0.0276 | 0.0375 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.1 | toniot | f1 | 0.8794 | 0.8973 | -0.0179 | 0.2334 | 1.0000 | n.s. |
+| fed_cssl_dp_s1 | 0.1 | toniot | auc | 0.9328 | 0.9110 | +0.0218 | 0.0013 | 0.0582 | n.s. |
+| fed_cssl_dp_s1 | 0.1 | botiot | f1 | 0.8558 | 0.9077 | -0.0520 | 0.0004 | 0.0191 | loss |
+| fed_cssl_dp_s1 | 0.1 | botiot | auc | 0.9411 | 0.9785 | -0.0374 | 0.0015 | 0.0660 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | edgeiiot | f1 | 0.5983 | 0.4755 | +0.1228 | 0.0563 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | edgeiiot | auc | 0.7620 | 0.7796 | -0.0176 | 0.1437 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | toniot | f1 | 0.8489 | 0.7781 | +0.0708 | 0.0182 | 0.6922 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | toniot | auc | 0.9076 | 0.8823 | +0.0254 | 0.0325 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | botiot | f1 | 0.8555 | 0.7507 | +0.1048 | 0.0242 | 0.8947 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.05 | botiot | auc | 0.9552 | 0.9651 | -0.0099 | 0.0291 | 0.9902 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | edgeiiot | f1 | 0.6599 | 0.6742 | -0.0144 | 0.1207 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | edgeiiot | auc | 0.8062 | 0.8119 | -0.0057 | 0.4625 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | toniot | f1 | 0.9093 | 0.8973 | +0.0120 | 0.2823 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | toniot | auc | 0.9349 | 0.9110 | +0.0239 | 0.0092 | 0.3677 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | botiot | f1 | 0.9141 | 0.9077 | +0.0063 | 0.5216 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.1 | botiot | auc | 0.9752 | 0.9785 | -0.0034 | 0.2183 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | edgeiiot | f1 | 0.7628 | 0.7569 | +0.0059 | 0.4409 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | edgeiiot | auc | 0.8653 | 0.8669 | -0.0016 | 0.3327 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | toniot | f1 | 0.9246 | 0.9170 | +0.0076 | 0.0346 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | toniot | auc | 0.9661 | 0.9684 | -0.0023 | 0.2121 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | botiot | f1 | 0.9495 | 0.9501 | -0.0006 | 0.7862 | 1.0000 | n.s. |
+| fed_cssl_dp_w5_s1 | 0.2 | botiot | auc | 0.9872 | 0.9878 | -0.0005 | 0.1780 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | edgeiiot | f1 | 0.5682 | 0.4755 | +0.0927 | 0.1294 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | edgeiiot | auc | 0.7605 | 0.7796 | -0.0190 | 0.2189 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | toniot | f1 | 0.8641 | 0.7781 | +0.0860 | 0.0038 | 0.1568 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | toniot | auc | 0.9204 | 0.8823 | +0.0382 | 0.0027 | 0.1147 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | botiot | f1 | 0.8508 | 0.7507 | +0.1002 | 0.0242 | 0.8947 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.05 | botiot | auc | 0.9485 | 0.9651 | -0.0166 | 0.0093 | 0.3677 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | edgeiiot | f1 | 0.6603 | 0.6742 | -0.0139 | 0.1649 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | edgeiiot | auc | 0.8135 | 0.8119 | +0.0017 | 0.7843 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | toniot | f1 | 0.9098 | 0.8973 | +0.0125 | 0.2617 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | toniot | auc | 0.9363 | 0.9110 | +0.0253 | 0.0025 | 0.1060 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | botiot | f1 | 0.9112 | 0.9077 | +0.0035 | 0.7331 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.1 | botiot | auc | 0.9691 | 0.9785 | -0.0094 | 0.0414 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | edgeiiot | f1 | 0.7645 | 0.7569 | +0.0076 | 0.3376 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | edgeiiot | auc | 0.8673 | 0.8669 | +0.0004 | 0.8650 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | toniot | f1 | 0.9278 | 0.9170 | +0.0108 | 0.0281 | 0.9826 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | toniot | auc | 0.9657 | 0.9684 | -0.0027 | 0.1763 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | botiot | f1 | 0.9482 | 0.9501 | -0.0019 | 0.4554 | 1.0000 | n.s. |
+| fed_cssl_dp_w10_s1 | 0.2 | botiot | auc | 0.9867 | 0.9878 | -0.0010 | 0.1072 | 1.0000 | n.s. |
+
+## Rule check (real gain needs ≥ 2 of 3 datasets)
+
+| Variant | Label frac | Datasets with a clean gain |
+|---|---|---|
+| fed_cssl_dp_s1 | 0.05 | 0/3 |
+| fed_cssl_dp_s1 | 0.1 | 0/3 |
+| fed_cssl_dp_w5_s1 | 0.05 | 0/3 |
+| fed_cssl_dp_w5_s1 | 0.1 | 0/3 |
+| fed_cssl_dp_w5_s1 | 0.2 | 0/3 |
+| fed_cssl_dp_w10_s1 | 0.05 | 0/3 |
+| fed_cssl_dp_w10_s1 | 0.1 | 0/3 |
+| fed_cssl_dp_w10_s1 | 0.2 | 0/3 |
+
+**Verdict:** no variant meets the rule: no real gain from contrastive pretraining.
+
+### evaluate_confirmatory.py
+# Confirmatory test: fed_cssl_dp_w5_s1 vs fedavg_dp_s1, label fraction 0.05, seeds 100–129 (n = 30)
+
+| Dataset | Metric | Warm-up 5 | FedAvg+DP | Δ [95% CI] | d_z | p (t) | p (Holm) | p (Wilcoxon) |
+|---|---|---|---|---|---|---|---|---|
+| edgeiiot | f1 | 0.5616 | 0.5497 | +0.0120 [±0.0322] | +0.14 | 0.4529 | 0.4529 | 0.4945 |
+| toniot | f1 | 0.8356 | 0.7651 | +0.0705 [±0.0330] | +0.80 | 0.0001 | 0.0004 | 0.0015 |
+| botiot | f1 | 0.8589 | 0.6970 | +0.1619 [±0.0774] | +0.78 | 0.0002 | 0.0004 | 0.0000 |
+| edgeiiot | auc | 0.7406 | 0.7638 | -0.0232 [±0.0118] | -0.73 | 0.0004 | 0.0012 | 0.0008 |
+| toniot | auc | 0.8824 | 0.8744 | +0.0080 [±0.0080] | +0.37 | 0.0519 | 0.1039 | 0.0606 |
+| botiot | auc | 0.9669 | 0.9685 | -0.0016 [±0.0059] | -0.10 | 0.5861 | 0.5861 | 0.4045 |
+
+Significant F1 gains (Holm): ['toniot', 'botiot']; significant AUC losses (Holm): ['edgeiiot'].
+
+**Verdict: CONFIRMED** (2/3 datasets with a clean F1 gain; rule needs ≥ 2).
+
+### evaluate_public_pilot.py
+# Public-pretraining pilot (5 seeds)
+
+| Dataset | Method | F1 mean ± sd | AUC mean ± sd | ε worst RDP / PRV |
+|---|---|---|---|---|
+| edgeiiot | scratch_eps3 | 0.7675 ± 0.0135 | 0.8856 ± 0.0037 | 3.00 / 2.75 (σ≈2.93) |
+| edgeiiot | pub_cssl_eps3 | 0.7765 ± 0.0058 | 0.8907 ± 0.0070 | 3.00 / 2.75 (σ≈2.93) |
+| edgeiiot | pub_sup_eps3 | 0.7987 ± 0.0096 | 0.9129 ± 0.0007 | 3.00 / 2.75 (σ≈2.93) |
+| edgeiiot | scratch_eps8 | 0.7747 ± 0.0079 | 0.8962 ± 0.0012 | 8.00 / 7.30 (σ≈1.43) |
+| edgeiiot | pub_cssl_eps8 | 0.7807 ± 0.0099 | 0.8988 ± 0.0047 | 8.00 / 7.30 (σ≈1.43) |
+| edgeiiot | pub_sup_eps8 | 0.7973 ± 0.0103 | 0.9143 ± 0.0005 | 8.00 / 7.30 (σ≈1.43) |
+| edgeiiot | fedavg | 0.8056 ± 0.0082 | 0.9162 ± 0.0015 | — |
+| toniot | scratch_eps3 | 0.9380 ± 0.0112 | 0.9707 ± 0.0010 | 3.00 / 2.75 (σ≈2.63) |
+| toniot | pub_cssl_eps3 | 0.9463 ± 0.0026 | 0.9688 ± 0.0033 | 3.00 / 2.75 (σ≈2.63) |
+| toniot | pub_sup_eps3 | 0.9713 ± 0.0037 | 0.9916 ± 0.0007 | 3.00 / 2.75 (σ≈2.63) |
+| toniot | scratch_eps8 | 0.9525 ± 0.0048 | 0.9753 ± 0.0023 | 8.00 / 7.28 (σ≈1.31) |
+| toniot | pub_cssl_eps8 | 0.9568 ± 0.0052 | 0.9733 ± 0.0039 | 8.00 / 7.28 (σ≈1.31) |
+| toniot | pub_sup_eps8 | 0.9730 ± 0.0026 | 0.9917 ± 0.0005 | 8.00 / 7.28 (σ≈1.31) |
+| toniot | fedavg | 0.9674 ± 0.0105 | 0.9904 ± 0.0013 | — |
+
+## Paired differences vs scratch (descriptive except the primary row)
+
+| Dataset | ε | Comparison | ΔF1 (p) | ΔAUC (p) |
+|---|---|---|---|---|
+| edgeiiot | 3 | pub_cssl − scratch | +0.0090 (0.3169) | +0.0051 (0.1873) |
+| edgeiiot | 3 | pub_sup − scratch | +0.0312 (0.0139) | +0.0273 (0.0001) |
+| edgeiiot | 8 | pub_cssl − scratch | +0.0060 (0.0550) | +0.0026 (0.2931) |
+| edgeiiot | 8 | pub_sup − scratch | +0.0226 (0.0036) | +0.0180 (0.0000) |
+| toniot | 3 | pub_cssl − scratch | +0.0083 (0.1777) | -0.0019 (0.3102) |
+| toniot | 3 | pub_sup − scratch | +0.0333 (0.0053) | +0.0209 (0.0000) |
+| toniot | 8 | pub_cssl − scratch | +0.0043 (0.1465) | -0.0020 (0.4838) |
+| toniot | 8 | pub_sup − scratch | +0.0205 (0.0019) | +0.0165 (0.0001) |
+
+## Primary test: pub_cssl − scratch, AUC, ε = 8 (Holm over 2 datasets)
+
+| Dataset | ΔAUC | p | p (Holm) |
+|---|---|---|---|
+| edgeiiot | +0.0026 | 0.2931 | 0.5862 |
+| toniot | -0.0020 | 0.4838 | 0.5862 |
+
+**Verdict: FAIL** (rule: significant positive ΔAUC on both datasets).
+
+### evaluate_public_confirm.py
+# Confirmatory test: public supervised pretraining (seeds 200–209, n = 10)
+
+| Setting | ε | scratch AUC | pub_sup AUC | non-private AUC | scratch F1 | pub_sup F1 | ε RDP / PRV |
+|---|---|---|---|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | 0.8846 | 0.9081 | 0.9137 | 0.7656 | 0.7855 | 3.00 / 2.75 |
+| edgeiiot_rand0.05 | 8 | 0.8961 | 0.9096 | 0.9137 | 0.7696 | 0.7879 | 8.00 / 7.28 |
+| toniot_rand0.05 | 3 | 0.9684 | 0.9867 | 0.9899 | 0.9411 | 0.9668 | 3.00 / 2.75 |
+| toniot_rand0.05 | 8 | 0.9744 | 0.9875 | 0.9899 | 0.9548 | 0.9675 | 8.00 / 7.26 |
+| botiot_rand0.05 | 3 | 0.9901 | 0.9966 | 0.9980 | 0.9548 | 0.9811 | 3.00 / 2.75 |
+| botiot_rand0.05 | 8 | 0.9922 | 0.9969 | 0.9980 | 0.9640 | 0.9818 | 8.00 / 7.30 |
+| edgeiiot_rand0.2 | 3 | 0.8811 | 0.9080 | 0.9140 | 0.7423 | 0.7888 | 3.00 / 2.75 |
+| edgeiiot_rand0.2 | 8 | 0.8919 | 0.9110 | 0.9140 | 0.7535 | 0.7910 | 8.00 / 7.28 |
+| toniot_rand0.2 | 3 | 0.9718 | 0.9913 | 0.9904 | 0.9375 | 0.9719 | 3.00 / 2.75 |
+| toniot_rand0.2 | 8 | 0.9760 | 0.9913 | 0.9904 | 0.9523 | 0.9731 | 8.00 / 7.25 |
+| botiot_rand0.2 | 3 | 0.9900 | 0.9979 | 0.9980 | 0.9522 | 0.9868 | 3.00 / 2.75 |
+| botiot_rand0.2 | 8 | 0.9923 | 0.9979 | 0.9980 | 0.9609 | 0.9861 | 8.00 / 7.30 |
+| toniot_srcip0.2 | 3 | 0.9672 | 0.9791 | 0.9839 | 0.9162 | 0.9566 | 3.00 / 2.75 |
+| toniot_srcip0.2 | 8 | 0.9697 | 0.9805 | 0.9839 | 0.9284 | 0.9585 | 8.00 / 7.27 |
+
+## Primary family: pub_sup − scratch, ΔAUC (Holm over 14)
+
+| Setting | ε | ΔAUC [95% CI] | p | p (Holm) | Result |
+|---|---|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | +0.0235 [±0.0040] | 3.223e-07 | 2.578e-06 | gain |
+| edgeiiot_rand0.05 | 8 | +0.0134 [±0.0034] | 7.995e-06 | 3.997e-05 | gain |
+| toniot_rand0.05 | 3 | +0.0184 [±0.0049] | 1.372e-05 | 5.489e-05 | gain |
+| toniot_rand0.05 | 8 | +0.0131 [±0.0023] | 3.888e-07 | 2.722e-06 | gain |
+| botiot_rand0.05 | 3 | +0.0065 [±0.0009] | 7.428e-08 | 6.685e-07 | gain |
+| botiot_rand0.05 | 8 | +0.0047 [±0.0006] | 1.703e-08 | 1.703e-07 | gain |
+| edgeiiot_rand0.2 | 3 | +0.0268 [±0.0073] | 1.604e-05 | 5.489e-05 | gain |
+| edgeiiot_rand0.2 | 8 | +0.0191 [±0.0041] | 2.251e-06 | 1.35e-05 | gain |
+| toniot_rand0.2 | 3 | +0.0195 [±0.0015] | 2.305e-10 | 2.997e-09 | gain |
+| toniot_rand0.2 | 8 | +0.0153 [±0.0008] | 8.016e-12 | 1.122e-10 | gain |
+| botiot_rand0.2 | 3 | +0.0079 [±0.0008] | 2.934e-09 | 3.227e-08 | gain |
+| botiot_rand0.2 | 8 | +0.0056 [±0.0005] | 1.028e-09 | 1.233e-08 | gain |
+| toniot_srcip0.2 | 3 | +0.0118 [±0.0043] | 0.0001608 | 0.0003216 | gain |
+| toniot_srcip0.2 | 8 | +0.0108 [±0.0048] | 0.0006231 | 0.0006231 | gain |
+
+## Descriptive: pub_sup (DP) − non-private fedavg, ΔAUC
+
+| Setting | ε | ΔAUC [95% CI] | p |
+|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | -0.0056 [±0.0028] | 0.0015 |
+| edgeiiot_rand0.05 | 8 | -0.0042 [±0.0022] | 0.001892 |
+| toniot_rand0.05 | 3 | -0.0032 [±0.0022] | 0.008986 |
+| toniot_rand0.05 | 8 | -0.0024 [±0.0021] | 0.02699 |
+| botiot_rand0.05 | 3 | -0.0014 [±0.0007] | 0.001332 |
+| botiot_rand0.05 | 8 | -0.0011 [±0.0007] | 0.00373 |
+| edgeiiot_rand0.2 | 3 | -0.0060 [±0.0037] | 0.00509 |
+| edgeiiot_rand0.2 | 8 | -0.0030 [±0.0021] | 0.009719 |
+| toniot_rand0.2 | 3 | +0.0009 [±0.0012] | 0.1313 |
+| toniot_rand0.2 | 8 | +0.0010 [±0.0012] | 0.1161 |
+| botiot_rand0.2 | 3 | -0.0002 [±0.0004] | 0.4589 |
+| botiot_rand0.2 | 8 | -0.0001 [±0.0004] | 0.5618 |
+| toniot_srcip0.2 | 3 | -0.0049 [±0.0049] | 0.05125 |
+| toniot_srcip0.2 | 8 | -0.0035 [±0.0047] | 0.1307 |
+
+Main claim (random 5%, ε = 3, ≥ 2 of 3 datasets): 3/3 → **CONFIRMED**
+
+Realistic claim (also TON-IoT source-IP, ε = 3): **CONFIRMED**
+
+### evaluate_public_confirm.py v2
+# Confirmatory test: public supervised pretraining (seeds 200–209, n = 10)
+
+| Setting | ε | scratch AUC | pub_sup AUC | non-private AUC | scratch F1 | pub_sup F1 | ε RDP / PRV |
+|---|---|---|---|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | 0.8858 | 0.9083 | 0.9138 | 0.7647 | 0.7851 | 3.00 / 2.75 |
+| edgeiiot_rand0.05 | 8 | 0.8965 | 0.9099 | 0.9138 | 0.7698 | 0.7866 | 8.00 / 7.28 |
+| toniot_rand0.05 | 3 | 0.9719 | 0.9873 | 0.9909 | 0.9442 | 0.9666 | 3.00 / 2.75 |
+| toniot_rand0.05 | 8 | 0.9764 | 0.9876 | 0.9909 | 0.9540 | 0.9673 | 8.00 / 7.26 |
+| botiot_rand0.05 | 3 | 0.9901 | 0.9966 | 0.9980 | 0.9548 | 0.9811 | 3.00 / 2.75 |
+| botiot_rand0.05 | 8 | 0.9922 | 0.9969 | 0.9980 | 0.9640 | 0.9818 | 8.00 / 7.30 |
+| edgeiiot_rand0.2 | 3 | 0.8811 | 0.9076 | 0.9140 | 0.7423 | 0.7896 | 3.00 / 2.75 |
+| edgeiiot_rand0.2 | 8 | 0.8919 | 0.9110 | 0.9140 | 0.7535 | 0.7883 | 8.00 / 7.28 |
+| toniot_rand0.2 | 3 | 0.9722 | 0.9913 | 0.9905 | 0.9370 | 0.9724 | 3.00 / 2.75 |
+| toniot_rand0.2 | 8 | 0.9760 | 0.9914 | 0.9905 | 0.9514 | 0.9737 | 8.00 / 7.25 |
+| botiot_rand0.2 | 3 | 0.9900 | 0.9979 | 0.9980 | 0.9522 | 0.9868 | 3.00 / 2.75 |
+| botiot_rand0.2 | 8 | 0.9923 | 0.9979 | 0.9980 | 0.9609 | 0.9860 | 8.00 / 7.30 |
+| toniot_srcip0.2 | 3 | 0.9659 | 0.9771 | 0.9852 | 0.9147 | 0.9535 | 3.00 / 2.75 |
+| toniot_srcip0.2 | 8 | 0.9683 | 0.9801 | 0.9852 | 0.9302 | 0.9537 | 8.00 / 7.27 |
+
+## Primary family: pub_sup − scratch, ΔAUC (Holm over 14)
+
+| Setting | ε | ΔAUC [95% CI] | p | p (Holm) | Result |
+|---|---|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | +0.0226 [±0.0042] | 7.48e-07 | 5.236e-06 | gain |
+| edgeiiot_rand0.05 | 8 | +0.0134 [±0.0036] | 1.311e-05 | 5.245e-05 | gain |
+| toniot_rand0.05 | 3 | +0.0154 [±0.0033] | 2.082e-06 | 1.249e-05 | gain |
+| toniot_rand0.05 | 8 | +0.0112 [±0.0019] | 3.549e-07 | 2.839e-06 | gain |
+| botiot_rand0.05 | 3 | +0.0065 [±0.0009] | 7.461e-08 | 6.715e-07 | gain |
+| botiot_rand0.05 | 8 | +0.0047 [±0.0006] | 1.707e-08 | 1.707e-07 | gain |
+| edgeiiot_rand0.2 | 3 | +0.0265 [±0.0064] | 6.455e-06 | 3.228e-05 | gain |
+| edgeiiot_rand0.2 | 8 | +0.0191 [±0.0055] | 2.482e-05 | 7.445e-05 | gain |
+| toniot_rand0.2 | 3 | +0.0192 [±0.0015] | 3.803e-10 | 4.944e-09 | gain |
+| toniot_rand0.2 | 8 | +0.0154 [±0.0011] | 1.819e-10 | 2.546e-09 | gain |
+| botiot_rand0.2 | 3 | +0.0079 [±0.0008] | 2.992e-09 | 3.291e-08 | gain |
+| botiot_rand0.2 | 8 | +0.0056 [±0.0005] | 1.009e-09 | 1.211e-08 | gain |
+| toniot_srcip0.2 | 3 | +0.0111 [±0.0033] | 2.938e-05 | 7.445e-05 | gain |
+| toniot_srcip0.2 | 8 | +0.0118 [±0.0051] | 0.0005776 | 0.0005776 | gain |
+
+## Descriptive: pub_sup (DP) − non-private fedavg, ΔAUC
+
+| Setting | ε | ΔAUC [95% CI] | p |
+|---|---|---|---|
+| edgeiiot_rand0.05 | 3 | -0.0055 [±0.0035] | 0.005997 |
+| edgeiiot_rand0.05 | 8 | -0.0039 [±0.0027] | 0.009792 |
+| toniot_rand0.05 | 3 | -0.0036 [±0.0019] | 0.001953 |
+| toniot_rand0.05 | 8 | -0.0033 [±0.0018] | 0.00251 |
+| botiot_rand0.05 | 3 | -0.0014 [±0.0007] | 0.001192 |
+| botiot_rand0.05 | 8 | -0.0012 [±0.0007] | 0.00341 |
+| edgeiiot_rand0.2 | 3 | -0.0064 [±0.0039] | 0.00525 |
+| edgeiiot_rand0.2 | 8 | -0.0030 [±0.0033] | 0.07203 |
+| toniot_rand0.2 | 3 | +0.0008 [±0.0012] | 0.1376 |
+| toniot_rand0.2 | 8 | +0.0009 [±0.0013] | 0.1419 |
+| botiot_rand0.2 | 3 | -0.0002 [±0.0005] | 0.4373 |
+| botiot_rand0.2 | 8 | -0.0001 [±0.0005] | 0.5576 |
+| toniot_srcip0.2 | 3 | -0.0081 [±0.0060] | 0.01333 |
+| toniot_srcip0.2 | 8 | -0.0051 [±0.0047] | 0.0366 |
+
+Main claim (random 5%, ε = 3, ≥ 2 of 3 datasets): 3/3 → **CONFIRMED**
+
+Realistic claim (also TON-IoT source-IP, ε = 3): **CONFIRMED**
+
+### evaluate_public_srcip.py
+# Public data from other machines + private federated DP (seeds 300–309, n = 10)
+
+| Dataset | public only | scratch DP ε=3 | pub_sup DP ε=3 | scratch DP ε=8 | pub_sup DP ε=8 | non-private |
+|---|---|---|---|---|---|---|
+| edgeiiot | 0.6008 ± 0.0383 | 0.7372 ± 0.0236 | 0.7585 ± 0.0625 | 0.7494 ± 0.0157 | 0.7747 ± 0.0273 | 0.7925 ± 0.0111 |
+| toniot | 0.9398 ± 0.0561 | 0.9636 ± 0.0087 | 0.9794 ± 0.0046 | 0.9708 ± 0.0025 | 0.9825 ± 0.0032 | 0.9853 ± 0.0038 |
+| botiot | 0.9884 ± 0.0048 | 0.9896 ± 0.0023 | 0.9953 ± 0.0027 | 0.9922 ± 0.0016 | 0.9960 ± 0.0024 | 0.9982 ± 0.0004 |
+
+(AUC, mean ± sd. F1 is in the per-run JSON files.)
+
+## Primary family: pub_sup (DP) minus reference, ΔAUC (Holm over 12)
+
+| Dataset | ε | Reference | ΔAUC [95% CI] | p | p (Holm) | Result |
+|---|---|---|---|---|---|---|
+| edgeiiot | 3 | public_only | +0.1577 [±0.0545] | 0.0001063 | 0.0008962 | gain |
+| edgeiiot | 3 | scratch | +0.0213 [±0.0451] | 0.3137 | 0.3137 | n.s. |
+| edgeiiot | 8 | public_only | +0.1739 [±0.0357] | 1.601e-06 | 1.761e-05 | gain |
+| edgeiiot | 8 | scratch | +0.0253 [±0.0227] | 0.03244 | 0.1297 | n.s. |
+| toniot | 3 | public_only | +0.0397 [±0.0396] | 0.04987 | 0.1297 | n.s. |
+| toniot | 3 | scratch | +0.0158 [±0.0070] | 0.0006513 | 0.003256 | gain |
+| toniot | 8 | public_only | +0.0427 [±0.0399] | 0.03831 | 0.1297 | n.s. |
+| toniot | 8 | scratch | +0.0117 [±0.0020] | 4.21e-07 | 5.052e-06 | gain |
+| botiot | 3 | public_only | +0.0070 [±0.0024] | 9.957e-05 | 0.0008962 | gain |
+| botiot | 3 | scratch | +0.0057 [±0.0016] | 1.649e-05 | 0.0001649 | gain |
+| botiot | 8 | public_only | +0.0077 [±0.0026] | 0.0001037 | 0.0008962 | gain |
+| botiot | 8 | scratch | +0.0039 [±0.0014] | 0.0001882 | 0.001129 | gain |
+
+Datasets where pub_sup DP (ε = 3) beats BOTH public-only and scratch: ['botiot'] → **NOT CONFIRMED** (rule: ≥ 2 of 3).
+
+### evaluate_public_srcip.py v2
+# Public data from other machines + private federated DP (seeds 300–309, n = 10)
+
+| Dataset | public only | scratch DP ε=3 | pub_sup DP ε=3 | scratch DP ε=8 | pub_sup DP ε=8 | non-private |
+|---|---|---|---|---|---|---|
+| edgeiiot | 0.6418 ± 0.0441 | 0.7124 ± 0.0127 | 0.7489 ± 0.0368 | 0.7201 ± 0.0124 | 0.7663 ± 0.0312 | 0.7967 ± 0.0310 |
+| toniot | 0.9371 ± 0.0595 | 0.9658 ± 0.0067 | 0.9782 ± 0.0064 | 0.9710 ± 0.0037 | 0.9815 ± 0.0028 | 0.9805 ± 0.0158 |
+| botiot | 0.9881 ± 0.0047 | 0.9896 ± 0.0023 | 0.9952 ± 0.0028 | 0.9922 ± 0.0016 | 0.9960 ± 0.0024 | 0.9982 ± 0.0003 |
+
+(AUC, mean ± sd. F1 is in the per-run JSON files.)
+
+## Primary family: pub_sup (DP) minus reference, ΔAUC (Holm over 12)
+
+| Dataset | ε | Reference | ΔAUC [95% CI] | p | p (Holm) | Result |
+|---|---|---|---|---|---|---|
+| edgeiiot | 3 | public_only | +0.1071 [±0.0338] | 5.294e-05 | 0.0004764 | gain |
+| edgeiiot | 3 | scratch | +0.0365 [±0.0308] | 0.02509 | 0.07527 | n.s. |
+| edgeiiot | 8 | public_only | +0.1245 [±0.0300] | 6.053e-06 | 6.822e-05 | gain |
+| edgeiiot | 8 | scratch | +0.0461 [±0.0265] | 0.003399 | 0.0136 | gain |
+| toniot | 3 | public_only | +0.0411 [±0.0419] | 0.05361 | 0.08223 | n.s. |
+| toniot | 3 | scratch | +0.0124 [±0.0044] | 0.0001191 | 0.0007148 | gain |
+| toniot | 8 | public_only | +0.0444 [±0.0422] | 0.04111 | 0.08223 | n.s. |
+| toniot | 8 | scratch | +0.0105 [±0.0025] | 5.685e-06 | 6.822e-05 | gain |
+| botiot | 3 | public_only | +0.0071 [±0.0024] | 8.462e-05 | 0.0006368 | gain |
+| botiot | 3 | scratch | +0.0056 [±0.0016] | 2.765e-05 | 0.0002765 | gain |
+| botiot | 8 | public_only | +0.0079 [±0.0026] | 7.96e-05 | 0.0006368 | gain |
+| botiot | 8 | scratch | +0.0038 [±0.0015] | 0.0002204 | 0.001102 | gain |
+
+Datasets where pub_sup DP (ε = 3) beats BOTH public-only and scratch: ['botiot'] → **NOT CONFIRMED** (rule: ≥ 2 of 3).
+
+### public_only_baseline.py
+edgeiiot_rand0.05: public-only AUC 0.9081 ± 0.0035, F1 0.7902
+toniot_rand0.05: public-only AUC 0.9863 ± 0.0024, F1 0.9671
+botiot_rand0.05: public-only AUC 0.9962 ± 0.0011, F1 0.9819
+edgeiiot_rand0.2: public-only AUC 0.9172 ± 0.0009, F1 0.8031
+toniot_rand0.2: public-only AUC 0.9916 ± 0.0008, F1 0.9728
+botiot_rand0.2: public-only AUC 0.9979 ± 0.0006, F1 0.9857
+toniot_srcip0.2: public-only AUC 0.9346 ± 0.0423, F1 0.8373
+### analyze_corrected.py
+# Public pretraining: original vs corrected preprocessing
+
+Original: column selection and median imputation fitted on the full training split (private rows included). Corrected: all preprocessing fitted on the public pool only. Same seeds, public pools and client partitions. AUC, mean over 10 seeds.
+
+| Setting | ε | Features (orig → corr.) | Scratch | Public + DP | Public only | Non-private |
+|---|---|---|---|---|---|---|
+| Edge-IIoTset, random 5% | 3 | 29 → 28 | 0.8846 → 0.8858 | 0.9081 → 0.9083 | 0.9081 → 0.9087 | 0.9137 → 0.9138 |
+| Edge-IIoTset, random 5% | 8 | 29 → 28 | 0.8961 → 0.8965 | 0.9096 → 0.9099 | 0.9081 → 0.9087 | 0.9137 → 0.9138 |
+| TON-IoT, random 5% | 3 | 35 → 31 | 0.9684 → 0.9719 | 0.9867 → 0.9873 | 0.9863 → 0.9873 | 0.9899 → 0.9909 |
+| TON-IoT, random 5% | 8 | 35 → 31 | 0.9744 → 0.9764 | 0.9875 → 0.9876 | 0.9863 → 0.9873 | 0.9899 → 0.9909 |
+| Bot-IoT, random 5% | 3 | 19 → 19 | 0.9901 → 0.9901 | 0.9966 → 0.9966 | 0.9962 → 0.9962 | 0.9980 → 0.9980 |
+| Bot-IoT, random 5% | 8 | 19 → 19 | 0.9922 → 0.9922 | 0.9969 → 0.9969 | 0.9962 → 0.9962 | 0.9980 → 0.9980 |
+| Edge-IIoTset, random 20% | 3 | 29 → 29 | 0.8811 → 0.8811 | 0.9080 → 0.9076 | 0.9172 → 0.9172 | 0.9140 → 0.9140 |
+| Edge-IIoTset, random 20% | 8 | 29 → 29 | 0.8919 → 0.8919 | 0.9110 → 0.9110 | 0.9172 → 0.9172 | 0.9140 → 0.9140 |
+| TON-IoT, random 20% | 3 | 35 → 33 | 0.9718 → 0.9722 | 0.9913 → 0.9913 | 0.9916 → 0.9918 | 0.9904 → 0.9905 |
+| TON-IoT, random 20% | 8 | 35 → 33 | 0.9760 → 0.9760 | 0.9913 → 0.9914 | 0.9916 → 0.9918 | 0.9904 → 0.9905 |
+| Bot-IoT, random 20% | 3 | 19 → 19 | 0.9900 → 0.9900 | 0.9979 → 0.9979 | 0.9979 → 0.9979 | 0.9980 → 0.9980 |
+| Bot-IoT, random 20% | 8 | 19 → 19 | 0.9923 → 0.9923 | 0.9979 → 0.9979 | 0.9979 → 0.9979 | 0.9980 → 0.9980 |
+| TON-IoT, other machines | 3 | 35 → 27 | 0.9672 → 0.9659 | 0.9791 → 0.9771 | 0.9346 → 0.9373 | 0.9839 → 0.9852 |
+| TON-IoT, other machines | 8 | 35 → 27 | 0.9697 → 0.9683 | 0.9805 → 0.9801 | 0.9346 → 0.9373 | 0.9839 → 0.9852 |
+| Edge-IIoTset, other machines (300–309) | 3 | 29 → 16 | 0.7372 → 0.7124 | 0.7585 → 0.7489 | 0.6008 → 0.6418 | 0.7925 → 0.7967 |
+| Edge-IIoTset, other machines (300–309) | 8 | 29 → 16 | 0.7494 → 0.7201 | 0.7747 → 0.7663 | 0.6008 → 0.6418 | 0.7925 → 0.7967 |
+| TON-IoT, other machines (300–309) | 3 | 35 → 27 | 0.9636 → 0.9658 | 0.9794 → 0.9782 | 0.9398 → 0.9371 | 0.9853 → 0.9805 |
+| TON-IoT, other machines (300–309) | 8 | 35 → 27 | 0.9708 → 0.9710 | 0.9825 → 0.9815 | 0.9398 → 0.9371 | 0.9853 → 0.9805 |
+| Bot-IoT, other machines (300–309) | 3 | 19 → 19 | 0.9896 → 0.9896 | 0.9953 → 0.9952 | 0.9884 → 0.9881 | 0.9982 → 0.9982 |
+| Bot-IoT, other machines (300–309) | 8 | 19 → 19 | 0.9922 → 0.9922 | 0.9960 → 0.9960 | 0.9884 → 0.9881 | 0.9982 → 0.9982 |
+
+# Incremental value of private federated training (corrected runs)
+
+Δ_init = AUC(public + DP) − AUC(DP from scratch); Δ_private = AUC(public + DP) − AUC(public only). Mean ± sd [95% CI half-width] over 10 seeds. Holm p-values only where the comparison belongs to a pre-declared family (14-test confirmatory family for Δ_init; 12-test source-IP family for both Δ in the source-IP rows). Δ_private on random pools was not in any pre-declared family and is descriptive.
+
+| Setting | ε | Δ_init | Holm p | Δ_private | Holm p |
+|---|---|---|---|---|---|
+| Edge-IIoTset, random 5% | 3 | +0.0226 ± 0.0059 [±0.0042] | 5.24e-06 | -0.0003 ± 0.0026 [±0.0019] | descriptive |
+| Edge-IIoTset, random 5% | 8 | +0.0134 ± 0.0050 [±0.0036] | 5.25e-05 | +0.0013 ± 0.0031 [±0.0022] | descriptive |
+| TON-IoT, random 5% | 3 | +0.0154 ± 0.0046 [±0.0033] | 1.25e-05 | -0.0000 ± 0.0017 [±0.0012] | descriptive |
+| TON-IoT, random 5% | 8 | +0.0112 ± 0.0027 [±0.0019] | 2.84e-06 | +0.0003 ± 0.0016 [±0.0012] | descriptive |
+| Bot-IoT, random 5% | 3 | +0.0065 ± 0.0013 [±0.0009] | 6.71e-07 | +0.0004 ± 0.0008 [±0.0006] | descriptive |
+| Bot-IoT, random 5% | 8 | +0.0047 ± 0.0008 [±0.0006] | 1.71e-07 | +0.0007 ± 0.0010 [±0.0007] | descriptive |
+| Edge-IIoTset, random 20% | 3 | +0.0265 ± 0.0090 [±0.0064] | 3.23e-05 | -0.0096 ± 0.0047 [±0.0033] | descriptive |
+| Edge-IIoTset, random 20% | 8 | +0.0191 ± 0.0077 [±0.0055] | 7.44e-05 | -0.0062 ± 0.0037 [±0.0026] | descriptive |
+| TON-IoT, random 20% | 3 | +0.0192 ± 0.0021 [±0.0015] | 4.94e-09 | -0.0005 ± 0.0006 [±0.0004] | descriptive |
+| TON-IoT, random 20% | 8 | +0.0154 ± 0.0016 [±0.0011] | 2.55e-09 | -0.0004 ± 0.0007 [±0.0005] | descriptive |
+| Bot-IoT, random 20% | 3 | +0.0079 ± 0.0011 [±0.0008] | 3.29e-08 | -0.0001 ± 0.0001 [±0.0001] | descriptive |
+| Bot-IoT, random 20% | 8 | +0.0056 ± 0.0007 [±0.0005] | 1.21e-08 | -0.0000 ± 0.0001 [±0.0001] | descriptive |
+| TON-IoT, other machines | 3 | +0.0111 ± 0.0046 [±0.0033] | 7.44e-05 | +0.0398 ± 0.0399 [±0.0285] | descriptive |
+| TON-IoT, other machines | 8 | +0.0118 ± 0.0072 [±0.0051] | 0.000578 | +0.0428 ± 0.0396 [±0.0283] | descriptive |
+| Edge-IIoTset, other machines (300–309) | 3 | +0.0365 ± 0.0431 [±0.0308] | 0.0753 | +0.1071 ± 0.0473 [±0.0338] | 0.000476 |
+| Edge-IIoTset, other machines (300–309) | 8 | +0.0461 ± 0.0370 [±0.0265] | 0.0136 | +0.1245 ± 0.0419 [±0.0300] | 6.82e-05 |
+| TON-IoT, other machines (300–309) | 3 | +0.0124 ± 0.0061 [±0.0044] | 0.000715 | +0.0411 ± 0.0586 [±0.0419] | 0.0822 |
+| TON-IoT, other machines (300–309) | 8 | +0.0105 ± 0.0035 [±0.0025] | 6.82e-05 | +0.0444 ± 0.0590 [±0.0422] | 0.0822 |
+| Bot-IoT, other machines (300–309) | 3 | +0.0056 ± 0.0023 [±0.0016] | 0.000277 | +0.0071 ± 0.0033 [±0.0024] | 0.000637 |
+| Bot-IoT, other machines (300–309) | 8 | +0.0038 ± 0.0020 [±0.0015] | 0.0011 | +0.0079 ± 0.0037 [±0.0026] | 0.000637 |
+
+Source-IP pre-declared rule re-applied to the corrected runs: datasets where public + DP beats both baselines at ε = 3: ['botiot'] → **NOT CONFIRMED**.
+
+
+### analyze_exploratory.py
+# Second self-supervised objective and linear probe (exploratory)
+
+## E1: DP fine-tuning after self-supervised pretraining (20% labels, σ = 1, 10 seeds)
+
+Paired against FedAvg+DP on the same seeds and pools; unadjusted p-values, descriptive only.
+
+| Dataset | Variant | AUC (mean ± sd) | ΔAUC vs FedAvg+DP | p | F1 |
+|---|---|---|---|---|---|
+| Edge-IIoTset | FedAvg+DP (no pretraining) | 0.8669 ± 0.0110 | +0.0000 | — | 0.7569 |
+| Edge-IIoTset | Contrastive, every round | 0.8475 ± 0.0110 | -0.0193 | 0.00115 | 0.7292 |
+| Edge-IIoTset | Contrastive, warm-up 5 | 0.8653 ± 0.0082 | -0.0016 | 0.333 | 0.7628 |
+| Edge-IIoTset | Masked reconstruction, every round | 0.8405 ± 0.0200 | -0.0263 | 0.00252 | 0.7214 |
+| Edge-IIoTset | Masked reconstruction, warm-up 5 | 0.8636 ± 0.0104 | -0.0033 | 0.447 | 0.7368 |
+| TON-IoT | FedAvg+DP (no pretraining) | 0.9684 ± 0.0065 | +0.0000 | — | 0.9170 |
+| TON-IoT | Contrastive, every round | 0.9552 ± 0.0086 | -0.0132 | 0.000143 | 0.9224 |
+| TON-IoT | Contrastive, warm-up 5 | 0.9661 ± 0.0038 | -0.0023 | 0.212 | 0.9246 |
+| TON-IoT | Masked reconstruction, every round | 0.9251 ± 0.0239 | -0.0433 | 7.38e-05 | 0.8802 |
+| TON-IoT | Masked reconstruction, warm-up 5 | 0.9614 ± 0.0090 | -0.0070 | 0.0154 | 0.9198 |
+| Bot-IoT | FedAvg+DP (no pretraining) | 0.9878 ± 0.0019 | +0.0000 | — | 0.9501 |
+| Bot-IoT | Contrastive, every round | 0.9744 ± 0.0133 | -0.0134 | 0.00742 | 0.9261 |
+| Bot-IoT | Contrastive, warm-up 5 | 0.9872 ± 0.0020 | -0.0005 | 0.178 | 0.9495 |
+| Bot-IoT | Masked reconstruction, every round | 0.9867 ± 0.0031 | -0.0010 | 0.245 | 0.9478 |
+| Bot-IoT | Masked reconstruction, warm-up 5 | 0.9894 ± 0.0015 | +0.0017 | 0.0199 | 0.9516 |
+
+## E2: linear probe on frozen federated encoders (non-private, 5 seeds)
+
+| Dataset | Random encoder | Contrastive | Masked reconstruction | Supervised FedAvg |
+|---|---|---|---|---|
+| Edge-IIoTset | 0.8715 ± 0.0076 | 0.8971 ± 0.0053 | 0.8983 ± 0.0021 | 0.9050 ± 0.0048 |
+| TON-IoT | 0.9676 ± 0.0049 | 0.9762 ± 0.0024 | 0.9798 ± 0.0027 | 0.9851 ± 0.0015 |
+| Bot-IoT | 0.9909 ± 0.0019 | 0.9959 ± 0.0009 | 0.9960 ± 0.0005 | 0.9973 ± 0.0002 |
+
+# Sensitivity to client heterogeneity (exploratory)
+
+Edge-IIoTset, random 5% public pool, public-only preprocessing, ε = 3 (σ re-calibrated per run), seeds 200–209. α = 0.5 is the corrected re-run R1.
+
+| Dirichlet α | Mean σ | DP scratch | Public + DP | Public only | Δ_init | Δ_private |
+|---|---|---|---|---|---|---|
+| 0.1 | 3.00 | 0.8777 ± 0.0158 | 0.9073 ± 0.0030 | 0.9087 | +0.0297 | -0.0013 |
+| 0.5 | 2.63 | 0.8858 ± 0.0052 | 0.9083 ± 0.0027 | 0.9087 | +0.0226 | -0.0003 |
+| 1 | 1.88 | 0.8909 ± 0.0034 | 0.9091 ± 0.0015 | 0.9087 | +0.0182 | +0.0005 |
+
+# Computational and communication costs (E4)
+
+Measured on this workstation (Intel Core Ultra 9 185H, one CPU thread; GPU: NVIDIA GeForce RTX 4060 Laptop GPU, not used for these numbers). **No IoT hardware was used**; the single-thread CPU numbers only approximate a gateway core. Communication counts the full model state averaged by the server (projection head included), float32, 6 clients per round, upload + download.
+
+| Dataset | Parameters | Model size (MB) | Update (KB) | Per round (MB) | 30 rounds (MB) | Inference (ms/flow) | Local epoch, 3000 records (s): plain / DP | DP overhead |
+|---|---|---|---|---|---|---|---|---|
+| Edge-IIoTset | 34,978 | 0.133 | 136.6 | 1.60 | 48.0 | 0.023 | 0.037 / 0.244 | 6.6× |
+| TON-IoT | 35,746 | 0.136 | 139.6 | 1.64 | 49.1 | 0.023 | 0.039 / 0.250 | 6.3× |
+| Bot-IoT | 33,698 | 0.129 | 131.6 | 1.54 | 46.3 | 0.025 | 0.039 / 0.256 | 6.6× |
+
+Peak resident memory of the measurement process (PyTorch + Opacus included): 785 MB; this is a process-level upper bound, not the model's footprint.
+
+### scripts/reconcile_accounting.py
+client-runs: 15900; max |RDP stored - recomputed| = 0.00e+00; steps == rounds*int(1/q): True
+calibrated runs: max (eps_RDP - target) = -3.13e-13; PRV worst-client max |diff| = 0.00e+00 over 900 runs
+max P(empty batch) per step = 2.711e-20

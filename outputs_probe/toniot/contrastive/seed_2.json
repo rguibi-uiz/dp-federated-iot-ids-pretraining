@@ -1,0 +1,8 @@
+{
+ "dataset": "toniot",
+ "encoder": "contrastive",
+ "seed": 2,
+ "auc": 0.9791801861543227,
+ "f1": 0.9644957983193277,
+ "n_labeled": 7652
+}

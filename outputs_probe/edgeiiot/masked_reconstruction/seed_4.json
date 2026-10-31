@@ -1,0 +1,8 @@
+{
+ "dataset": "edgeiiot",
+ "encoder": "masked_reconstruction",
+ "seed": 4,
+ "auc": 0.8947759088310241,
+ "f1": 0.7750677506775068,
+ "n_labeled": 7663
+}

@@ -1,0 +1,8 @@
+{
+ "dataset": "botiot",
+ "encoder": "supervised",
+ "seed": 3,
+ "auc": 0.9970493789294435,
+ "f1": 0.9794217244073977,
+ "n_labeled": 3053
+}

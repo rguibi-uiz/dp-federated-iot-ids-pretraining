@@ -1,0 +1,8 @@
+{
+ "dataset": "botiot",
+ "encoder": "contrastive",
+ "seed": 4,
+ "auc": 0.9946399066003107,
+ "f1": 0.9685404847859721,
+ "n_labeled": 3054
+}

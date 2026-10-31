@@ -1,0 +1,8 @@
+{
+ "dataset": "botiot",
+ "encoder": "masked_reconstruction",
+ "seed": 4,
+ "auc": 0.9963015547926154,
+ "f1": 0.9727606076479832,
+ "n_labeled": 3054
+}

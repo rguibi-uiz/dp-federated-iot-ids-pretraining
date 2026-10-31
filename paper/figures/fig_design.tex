@@ -22,7 +22,7 @@
 
   % Setup A
   \node[lbl] (la) at ([xshift=0.45cm, yshift=-1.6cm]raw.south west) {A. Self-supervised pretraining on client data (Section~\ref{sec:contrastive})};
-  \node[nodp, text width=3.3cm, below=0.25cm of la.south west, anchor=north west] (ua) {Unlabeled pool (80\%)\\self-supervised pretraining\\\emph{no DP}; preprocessing\\fitted on training set};
+  \node[nodp, text width=3.3cm, below=0.25cm of la.south west, anchor=north west] (ua) {Unlabeled pool (80\%)\\self-supervised pretraining\\\emph{no DP};\\\textbf{preprocessing fitted here}};
   \node[dp, text width=3.3cm, right=0.35cm of ua] (la2) {Labeled pool (20\%),\\disjoint from the left\\DP-SGD fine-tuning};
   \node[box, text width=2.9cm, right=0.35cm of la2] (ga) {Labeled records only,\\conditional on the\\unlabeled pool:\\\emph{conditional DP}};
   \draw[arr] (ua) -- (la2);

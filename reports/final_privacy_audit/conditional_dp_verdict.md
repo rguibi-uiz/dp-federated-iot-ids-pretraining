@@ -49,7 +49,7 @@
 - (ii) The unlabeled pools receive **no** guarantee.
 - (iii) The legacy-preprocessing public runs and the pilot.
 - (iv) Implementation-level attacks on the sampler (Opacus secure_mode off), malicious server, collusion.
-- In addition, ε in this grid is weak (σ = 1: worst-case ε ≈ 22–26 at 20% labels and ≈ 26–32 at 5–10% labels, values from the stored runs). The self-supervised experiments compare utility under DP noise; they do not demonstrate a strong privacy level.
+- In addition, ε in this grid is weak (σ = 1: per-run worst-case ε ≈ 15–34 at 20% labels and ≈ 20–36 at 5–10% labels, from the stored runs). The self-supervised experiments compare utility under DP noise; they do not demonstrate a strong privacy level.
 
 ### Final verdict
 | Pipeline | Verdict |
