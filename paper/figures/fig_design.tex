@@ -24,7 +24,7 @@
   \node[lbl] (la) at ([xshift=0.45cm, yshift=-1.6cm]raw.south west) {A. Self-supervised pretraining on client data (Section~\ref{sec:contrastive})};
   \node[nodp, text width=3.3cm, below=0.25cm of la.south west, anchor=north west] (ua) {Unlabeled pool (80\%)\\self-supervised pretraining\\\emph{no DP};\\\textbf{preprocessing fitted here}};
   \node[dp, text width=3.3cm, right=0.35cm of ua] (la2) {Labeled pool (20\%),\\disjoint from the left\\DP-SGD fine-tuning};
-  \node[box, text width=2.9cm, right=0.35cm of la2] (ga) {Labeled records only,\\conditional on the\\unlabeled pool:\\\emph{conditional DP}};
+  \node[box, text width=2.9cm, right=0.35cm of la2] (ga) {Labeled records only,\\conditional on the\\unlabeled pools:\\\emph{conditional DP}};
   \draw[arr] (ua) -- (la2);
   \draw[arr] (la2) -- (ga);
 
@@ -32,7 +32,7 @@
   \node[lbl] (lb) at ([yshift=-0.55cm]ua.south west) {B. Public-data pretraining (Section~\ref{sec:public})};
   \node[nodp, text width=3.3cm, below=0.25cm of lb.south west, anchor=north west] (pb) {Public pool (5--20\%;\\random or other machines)\\\textbf{preprocessing fitted here}\\supervised pretraining};
   \node[dp, text width=3.3cm, right=0.35cm of pb] (cb) {Private clients\\(all labeled), initialized\\from the public model\\DP-SGD, $\varepsilon\in\{3,8\}$};
-  \node[box, text width=2.9cm, right=0.35cm of cb] (gb) {Every private record\\of the cleaned benchmark:\\\emph{DP for the full}\\\emph{server transcript}};
+  \node[box, text width=2.9cm, right=0.35cm of cb] (gb) {Private-client records\\of the cleaned benchmark\\(not the public pool):\\\emph{DP for the full}\\\emph{server transcript}};
   \draw[arr] (pb) -- (cb);
   \draw[arr] (cb) -- (gb);
 
