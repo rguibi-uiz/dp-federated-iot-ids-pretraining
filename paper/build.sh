@@ -18,4 +18,4 @@ build() {  # $1 = job name, $2 = TeX input
   grep -E '^! |Overfull|undefined' "$1.log" || echo "$1: build clean, $(pdfinfo "$1.pdf" | grep Pages)"
 }
 build main main.tex
-build main_reading '\AtBeginDocument{\AfterEndPreamble{\nolinenumbers}}\input{main.tex}'  # after the class's own \linenumbers hook
+build main_reading '\AtBeginDocument{\let\linenumbers\relax}\input{main.tex}'  # the class calls \linenumbers after the preamble

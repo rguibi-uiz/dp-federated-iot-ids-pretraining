@@ -1,0 +1,20 @@
+## pytest
+309 passed, 114 warnings in 144.70s (0:02:24)
+## numerical audit
+verified 29, other 0
+## accounting reconciliation
+client-runs: 15900; max |RDP stored - recomputed| = 0.00e+00; steps == rounds*int(1/q): True
+calibrated runs: max (eps_RDP - target) = -3.13e-13; PRV worst-client max |diff| = 0.00e+00 over 900 runs
+max P(empty batch) per step = 2.711e-20
+## reproduction
+REPRODUCED outputs/edgeiiot/lf0.2/fed_cssl_dp_s1/seed_0.json max|diff|=0.00e+00
+REPRODUCED outputs/toniot/lf0.05/fed_cssl_dp_w5_s1/seed_100.json max|diff|=0.00e+00
+REPRODUCED outputs_public_confirm/toniot_rand0.05/scratch_eps3/seed_200.json max|diff|=0.00e+00
+REPRODUCED outputs_public_srcip/edgeiiot/pub_sup_eps3/seed_300.json max|diff|=0.00e+00
+REPRODUCED outputs/botiot/lf0.05/fed_cssl_dp_w5_s1/seed_100.json max|diff|=0.00e+00
+REPRODUCED outputs_public_srcip/botiot/pub_sup_eps3/seed_300.json max|diff|=0.00e+00
+## build
+main: build clean, Pages:           23
+main_reading: build clean, Pages:           23
+paper/main_reading.log:0
+paper/main.log:0
