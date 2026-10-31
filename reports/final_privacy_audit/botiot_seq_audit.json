@@ -1,0 +1,126 @@
+{
+ "raw": [
+  {
+   "file": "data_1.csv",
+   "rows": 1000000,
+   "seq_min": 1,
+   "seq_max": 283299,
+   "unique_seq_frac": 0.28317,
+   "spearman_seq_stime": 0.32320019565111907,
+   "spearman_seq_pkSeqID": 0.32321377033518367,
+   "attack_frac": 0.998007,
+   "seq_by_class_median": {
+    "0": 5623.0,
+    "1": 81682.0
+   }
+  },
+  {
+   "file": "data_2.csv",
+   "rows": 1000000,
+   "seq_min": 1,
+   "seq_max": 326724,
+   "unique_seq_frac": 0.322349,
+   "spearman_seq_stime": 0.16372772147863018,
+   "spearman_seq_pkSeqID": -0.34443255547505264,
+   "attack_frac": 0.995059,
+   "seq_by_class_median": {
+    "0": 18312.0,
+    "1": 47542.0
+   }
+  },
+  {
+   "file": "data_3.csv",
+   "rows": 1000000,
+   "seq_min": 1,
+   "seq_max": 262212,
+   "unique_seq_frac": 0.262212,
+   "spearman_seq_stime": -0.11123181802784343,
+   "spearman_seq_pkSeqID": -0.11121396788818823,
+   "attack_frac": 0.999893,
+   "seq_by_class_median": {
+    "0": 216262.0,
+    "1": 136191.0
+   }
+  },
+  {
+   "file": "data_73.csv",
+   "rows": 1000000,
+   "seq_min": 1,
+   "seq_max": 262165,
+   "unique_seq_frac": 0.262165,
+   "spearman_seq_stime": -0.06341471084951236,
+   "spearman_seq_pkSeqID": -0.0634147108374847,
+   "attack_frac": 0.999966,
+   "seq_by_class_median": {
+    "0": 670.5,
+    "1": 125004.0
+   }
+  },
+  {
+   "file": "data_74.csv",
+   "rows": 370443,
+   "seq_min": 1,
+   "seq_max": 262166,
+   "unique_seq_frac": 0.7077094181830943,
+   "spearman_seq_stime": 0.1715108502501955,
+   "spearman_seq_pkSeqID": 0.17151085028207375,
+   "attack_frac": 0.9999487100579576,
+   "seq_by_class_median": {
+    "0": 339.0,
+    "1": 169558.0
+   }
+  }
+ ],
+ "clean": {
+  "single_feature_auc": 0.8888593620847705,
+  "quantiles_by_class": {
+   "0": [
+    1.0,
+    715.0,
+    7824.0,
+    33009.5,
+    524315.0
+   ],
+   "1": [
+    37.0,
+    65519.25,
+    136768.0,
+    204391.0,
+    522066.0
+   ]
+  },
+  "within_host_auc": {
+   "192.168.100.147": {
+    "rows": 2977,
+    "attack": 2379,
+    "auc_seq": 0.8662035143064806
+   },
+   "192.168.100.148": {
+    "rows": 2961,
+    "attack": 2370,
+    "auc_seq": 0.8704594943848301
+   },
+   "192.168.100.149": {
+    "rows": 2961,
+    "attack": 2358,
+    "auc_seq": 0.882688269143398
+   },
+   "192.168.100.150": {
+    "rows": 3031,
+    "attack": 2426,
+    "auc_seq": 0.8845823141858515
+   },
+   "192.168.100.3": {
+    "rows": 1810,
+    "attack": 6,
+    "auc_seq": 0.5013858093126387
+   },
+   "192.168.100.5": {
+    "rows": 375,
+    "attack": 1,
+    "auc_seq": 0.890374331550802
+   }
+  },
+  "benign_only_hosts": 22
+ }
+}
