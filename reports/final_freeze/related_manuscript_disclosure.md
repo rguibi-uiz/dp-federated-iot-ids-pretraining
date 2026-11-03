@@ -22,3 +22,14 @@ The conclusions differ from those of the earlier manuscript. On the corrected da
 - If Paper A is submitted to Future Internet or elsewhere, both submissions must disclose each other, and Paper A must not present Paper B's findings as its own. Paper A's own files already require this.
 - Do not attach reviewer correspondence from the earlier submission to the public repository.
 - Paper B refers to Paper A only as "an earlier, unpublished version of this study" (§4 contribution 1, Table 1 caption, §5.3). If Paper A is published, replace these mentions with a citation.
+
+---
+
+## Update 2026-11-03: author decision
+The authors decided **not to submit Paper A**. It is therefore not under consideration at any journal, and no related-manuscript disclosure is required for Paper B.
+
+If the submission form asks whether the manuscript or an earlier version was previously submitted elsewhere, answer **yes**, with:
+
+> An earlier version of this study, with a different method focus and without the corrected evaluation protocol, was submitted to IEEE Access and was not accepted. The present manuscript is a substantially new study: it re-evaluates that method under a leakage-controlled, pre-declared protocol, adds public-data pretraining experiments, and reaches different conclusions. All results come from new runs.
+
+If Paper A is ever submitted in the future, both manuscripts must disclose each other.
