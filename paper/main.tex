@@ -89,6 +89,37 @@ Duplicates across splits, label leakage and spurious features inflate reported a
 
 A server coordinates $K$ IoT clients and is honest-but-curious: it follows the protocol but may analyze everything it receives. Clients do not collude with the server. We distinguish five kinds of data: (A) raw records in the dataset releases; (B) the cleaned benchmark (encoded, deduplicated, balanced, split); (C) a public pool drawn from the training part of B; (D) private client datasets $D_1,\dots,D_K$, the rest of the training part, partitioned over clients; and (E) the held-out test set.
 
+Table~\ref{tab:notation} summarizes the notation.
+
+\begin{table}[H]
+\caption{Notation.\label{tab:notation}}
+\small
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Value} \\
+\midrule
+$K$, $k$ & number of clients; client index & $K=10$ \\
+$D_k$ & private (protected) dataset of client $k$; its labeled pool in the self-supervised setting & \\
+$D_k\simeq D_k'$ & adjacent datasets: one is obtained from the other by adding or removing one record & \\
+$U_k$ & unlabeled pool of client $k$ (self-supervised setting), used without DP & 80--95\% of $k$'s data \\
+$C$ & public pool (public-data setting) & 5\% or 20\% \\
+$m_k$ & declared (public) size of client $k$'s labeled set & \\
+$B$ & batch size & 64 \\
+$q_k$ & Poisson sampling rate, $1/\lceil m_k/B\rceil$ & \\
+$s_k$ & number of noisy steps of client $k$ & \\
+$C_{\mathrm{clip}}$ & per-sample clipping norm & 1 \\
+$\sigma$ & noise multiplier & 1 or calibrated \\
+$\varepsilon_k$, $\delta$ & privacy budget of client $k$; failure probability & $\delta=10^{-5}$ \\
+$\alpha$ & Dirichlet concentration of the label skew & 0.5 \\
+$\mu$ & FedProx proximal weight & 0.01, 0.1, 1 \\
+$R_w$ & rounds of self-supervised warm-up & 5 or 10 \\
+$d$ & number of input features & 16--35 \\
+$\Delta_{\mathrm{init}}$ & AUC(Public + DP) $-$ AUC(Scratch) & \\
+$\Delta_{\mathrm{private}}$ & AUC(Public + DP) $-$ AUC(Public only) & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \textbf{Public and protected quantities.} Public: the benchmark-construction protocol and everything it outputs except the protected dataset, i.e.\ the public pool $C$, the other clients' datasets $D_j$ ($j\neq k$) and the test set; preprocessing parameters fitted on $C$ (in the self-supervised setting, which has no public pool, all clients' unlabeled pools and the preprocessing parameters fitted on their union; see (ii) below); client identifiers; a \emph{declared size} $m_k$ for every client (the labeled-set size assigned by the protocol); all hyperparameters; the client-selection schedule, drawn before training independently of the data; and the public initialization, a function of $C$ and a seed. Protected: the records of one private dataset $D_k$. Every mechanism parameter is a function of public quantities only: the sampling rate $q_k=1/\lceil m_k/B\rceil$ with batch size $B=64$, the number of local steps per epoch $\lfloor 1/q_k\rfloor$ (the number of batches the Poisson sampler draws), the division of the noisy gradient sum by $\lfloor m_k q_k'\rfloor$ with $q_k'=1/\lfloor 1/q_k\rfloor$, the noise multiplier $\sigma$ (calibrated from $\{m_j\}$ and the schedule), and the aggregation weights $m_k/\sum_{j}m_j$. The mechanism is therefore defined for a dataset of any size, and its parameters do not change when a record is added or removed.
 
 \textbf{Adjacency.} $D_k \simeq D_k'$ if one is obtained from the other by adding or removing one record.
@@ -450,15 +481,21 @@ The following abbreviations are used in this manuscript:\\
 \noindent
 \begin{tabular}{@{}ll}
 AUC & Area under the receiver operating characteristic curve\\
+CPU & Central processing unit\\
 DP & Differential privacy\\
 DP-SGD & Differentially private stochastic gradient descent\\
+Fed-CSSL & Federated contrastive self-supervised learning\\
 FL & Federated learning\\
 FPR & False-positive rate\\
 IDS & Intrusion detection system\\
 IoT & Internet of Things\\
+IP & Internet Protocol\\
+NT-Xent & Normalized temperature-scaled cross-entropy loss\\
 PR-AUC & Area under the precision--recall curve\\
 PRV & Privacy loss random variable\\
 RDP & R\'enyi differential privacy\\
+ROC & Receiver operating characteristic\\
+RQ & Research question\\
 TPR & True-positive rate
 \end{tabular}
 }
