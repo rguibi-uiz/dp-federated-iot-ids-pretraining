@@ -16,6 +16,8 @@
 
 \usepackage{multirow}
 \usetikzlibrary{positioning,arrows.meta}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}\makeatother % float-only pages start at the top
+\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8} % let a tall figure share its page with text
 \newcolumntype{Y}{>{\centering\arraybackslash}X}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 % Generated tables are read with the TeX primitive: LaTeX's \input is not safe inside tabular.
