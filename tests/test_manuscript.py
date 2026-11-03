@@ -16,7 +16,7 @@ def test_no_undefined_references_or_citations():
     assert not re.search(r"^! ", log, re.M)
 
 
-def test_only_known_placeholder():
+def test_no_placeholders():
     tex = open("paper/main.tex").read()
-    assert re.findall(r"\[[^\]]*to be added[^\]]*\]", tex) == ["[repository URL to be added before submission]"]
+    assert re.findall(r"\[[^\]]*(?:to be added|URL|TODO|TBD)[^\]]*\]", tex, re.I) == []
     assert "exact privacy accounting" not in tex.lower()   # accountants give upper bounds, not exact losses
