@@ -18,7 +18,7 @@ The authors supplied Semantic Scholar/arXiv BibTeX for 14 of the 16 references w
 | amid2022public | verified | none |
 | lubana2022orchestra | verified | none |
 | arp2022dos | verified | none |
-| mironov2017renyi | **still to check** (IEEE CSF 2017; check for an IEEE DOI) | — |
-| holm1979simple | **still to check** (Scand. J. Statist. 6(2):65–70; usually no Crossref DOI) | — |
+| mironov2017renyi | verified (author-supplied BibTeX; DOI confirmed via Crossref: title, author, proceedings and pages 263–275 match) | full proceedings title, pages 263–275, doi 10.1109/CSF.2017.11 |
+| holm1979simple | verified (author-supplied BibTeX: vol. 6, pp. 65–70, 1979; no Crossref DOI) | none |
 
 The rebuilt PDF has no BibTeX warnings.
