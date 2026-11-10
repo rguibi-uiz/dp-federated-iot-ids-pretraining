@@ -15,6 +15,9 @@
 \datepublished{ }
 
 \usepackage{multirow}
+\usepackage[ruled,vlined,algo2e,linesnumbered]{algorithm2e}
+\SetAlgoCaptionSeparator{.}
+\SetCommentSty{textit}\SetKwComment{tcp}{$\triangleright$~}{}
 \usetikzlibrary{positioning,arrows.meta}
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}\makeatother % float-only pages start at the top
 \renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.8} % let a tall figure share its page with text
@@ -101,6 +104,9 @@ Table~\ref{tab:notation} lists the symbols used throughout the article.
 \textbf{Symbol} & \textbf{Meaning} & \textbf{Value} \\
 \midrule
 $K$, $k$ & number of clients; client index & $K=10$ \\
+$R$, $r$ & number of rounds; round index & $R=30$ \\
+$S_r$ & clients selected in round $r$ (fixed before training) & 6 per round \\
+$w$ & model weights ($w_r$: global model after round $r$) & \\
 $D_k$ & private (protected) dataset of client $k$; its labeled pool in the self-supervised setting & \\
 $D_k\simeq D_k'$ & adjacent datasets: one is obtained from the other by adding or removing one record & \\
 $U_k$ & unlabeled pool of client $k$ (self-supervised setting), used without DP & 80--95\% of $k$'s data \\
@@ -150,7 +156,7 @@ Because none of these parameters depends on the actual records, the mechanism is
 Under the setting above, the server transcript is $(\varepsilon_k,\delta)$-differentially private with respect to $D_k\simeq D_k'$, where $\varepsilon_k$ is the R\'enyi-to-DP conversion of $s_k$ composed Poisson-subsampled Gaussian mechanisms with sampling rate $q_k$, noise multiplier $\sigma$ and $\ell_2$-sensitivity $C_{\mathrm{clip}}$, $s_k$ is the number of noisy steps of client $k$ (its number of selections times the local epochs times $n_k$), and $\delta=10^{-5}$. Because each record belongs to exactly one client, the record-level guarantee for the federation is $\max_k\varepsilon_k$.
 \end{Proposition}
 
-\textit{Proof sketch.} Each local step of client $k$ computes $\sum_{i\in\mathcal{B}}\bar g_i+\mathcal{N}(0,\sigma^2C_{\mathrm{clip}}^2I)$, where $\bar g_i$ is the per-sample gradient clipped to norm $C_{\mathrm{clip}}$, on a Poisson sample $\mathcal{B}$ of $D_k$ with rate $q_k$, including when $\mathcal{B}$ is empty (the noise is still added). Under add-or-remove adjacency, the clipped sum has sensitivity $C_{\mathrm{clip}}$, so each step is the Poisson-subsampled Gaussian mechanism, whose R\'enyi DP is bounded in~\cite{mironov2019renyi}. The input weights of each step are a function of the transcript so far; R\'enyi DP composes under such adaptive choices~\cite{mironov2017renyi}, so the $s_k$ steps compose. Another client $j$ computes its updates from three inputs: its own data $D_j$, which doesn't change when $D_k$ is replaced by an adjacent $D_k'$; its own randomness, independent of client $k$'s; and the broadcast model, part of the transcript. Its updates therefore depend on $D_k$ only through the transcript, so they are adaptively chosen post-processing and add no privacy loss for $D_k$. Scaling by a public constant, Adam's moments, weight decay, the proximal pull, FedAvg with public weights and the broadcast are post-processing. Finally, for each R\'enyi order $\alpha>1$, composition bounds the R\'enyi divergence of the $s_k$ steps by $s_k\,\rho_\alpha(q_k,\sigma)$, where $\rho_\alpha(q_k,\sigma)$ is the R\'enyi-DP bound of one Poisson-subsampled Gaussian step, computed numerically~\cite{mironov2019renyi}. This bound is converted into $(\varepsilon_k,\delta)$-DP with Theorem~21 of~\cite{balle2020hypothesis}:
+\textit{Proof sketch.} Algorithm~\ref{alg:fl} lists every step of a run. Each local step of client $k$ computes $\sum_{i\in\mathcal{B}}\bar g_i+\mathcal{N}(0,\sigma^2C_{\mathrm{clip}}^2I)$, where $\bar g_i$ is the per-sample gradient clipped to norm $C_{\mathrm{clip}}$, on a Poisson sample $\mathcal{B}$ of $D_k$ with rate $q_k$, including when $\mathcal{B}$ is empty (the noise is still added). Under add-or-remove adjacency, the clipped sum has sensitivity $C_{\mathrm{clip}}$, so each step is the Poisson-subsampled Gaussian mechanism, whose R\'enyi DP is bounded in~\cite{mironov2019renyi}. The input weights of each step are a function of the transcript so far; R\'enyi DP composes under such adaptive choices~\cite{mironov2017renyi}, so the $s_k$ steps compose. Another client $j$ computes its updates from three inputs: its own data $D_j$, which doesn't change when $D_k$ is replaced by an adjacent $D_k'$; its own randomness, independent of client $k$'s; and the broadcast model, part of the transcript. Its updates therefore depend on $D_k$ only through the transcript, so they are adaptively chosen post-processing and add no privacy loss for $D_k$. Scaling by a public constant, Adam's moments, weight decay, the proximal pull, FedAvg with public weights and the broadcast are post-processing. Finally, for each R\'enyi order $\alpha>1$, composition bounds the R\'enyi divergence of the $s_k$ steps by $s_k\,\rho_\alpha(q_k,\sigma)$, where $\rho_\alpha(q_k,\sigma)$ is the R\'enyi-DP bound of one Poisson-subsampled Gaussian step, computed numerically~\cite{mironov2019renyi}. This bound is converted into $(\varepsilon_k,\delta)$-DP with Theorem~21 of~\cite{balle2020hypothesis}:
 \begin{equation}\label{eq:rdp2dp}
 \varepsilon_k=\min_{\alpha}\left[s_k\,\rho_\alpha(q_k,\sigma)+\ln\frac{\alpha-1}{\alpha}-\frac{\ln\delta+\ln\alpha}{\alpha-1}\right],
 \end{equation}
@@ -220,7 +226,32 @@ Figure~\ref{fig:design} summarizes the experimental design. After identifiers ar
 \end{figure}
 
 \subsection{Model and Federated Training}
-All methods share a compact model, in line with lightweight detectors designed for resource-constrained IoT gateways~\cite{arjdal2025edge}: a multilayer perceptron encoder ($d\rightarrow128\rightarrow128\rightarrow64$, ReLU), a linear classifier ($64\rightarrow2$) and an auxiliary head used only by self-supervised objectives (a $64\rightarrow64\rightarrow32$ projection for contrastive learning; a linear $64\rightarrow d$ decoder for masked reconstruction). Training data are partitioned over $K=10$ clients with a Dirichlet label skew ($\alpha=0.5$)~\cite{hsu2019measuring}, redrawn for every seed. Training runs for 30 rounds; in each round 6 clients are sampled, each runs one local epoch (batch 64, Adam, learning rate $10^{-3}$), and the server averages the returned model states, auxiliary heads included, in proportion to the clients' declared sizes. The model of the final round is released and evaluated; there is no data-dependent choice of round, threshold or hyperparameter on test data.
+All methods share a compact model, in line with lightweight detectors designed for resource-constrained IoT gateways~\cite{arjdal2025edge}: a multilayer perceptron encoder ($d\rightarrow128\rightarrow128\rightarrow64$, ReLU), a linear classifier ($64\rightarrow2$) and an auxiliary head used only by self-supervised objectives (a $64\rightarrow64\rightarrow32$ projection for contrastive learning; a linear $64\rightarrow d$ decoder for masked reconstruction). Training data are partitioned over $K=10$ clients with a Dirichlet label skew ($\alpha=0.5$)~\cite{hsu2019measuring}, redrawn for every seed. Training runs for 30 rounds; in each round 6 clients are sampled, each runs one local epoch (batch 64, Adam, learning rate $10^{-3}$), and the server averages the returned model states, auxiliary heads included, in proportion to the clients' declared sizes. The model of the final round is released and evaluated; there is no data-dependent choice of round, threshold or hyperparameter on test data. Algorithm~\ref{alg:fl} summarizes one training run and shows which data each step uses.
+
+\begin{algorithm2e}[H]
+\caption{One run of federated training with DP-SGD (setups A and B).\label{alg:fl}}
+\small
+\KwIn{clients $k=1,\dots,K$ with labeled data $D_k$ (and an unlabeled pool $U_k$ in setup A); declared sizes $m_k$; initial model $w_0$ (random, or the public model in setup B); clipping norm $C_{\mathrm{clip}}$; batch size $B$; $R=30$ rounds}
+\KwOut{final model $w_R$ and the privacy budgets $\varepsilon_k$}
+Draw the client-selection schedule $S_1,\dots,S_R$ (6 clients per round), independently of the data\;
+Fix $\sigma$: $\sigma=1$ in setup A; in setup B, calibrate it by bisection from $\{m_k\}$ and the schedule so that $\max_k\varepsilon_k$ does not exceed the target\;
+\For{each client $k$}{$n_k\leftarrow\lceil m_k/B\rceil$; $q_k\leftarrow 1/n_k$; create persistent RDP and PRV accountants\;}
+\For{round $r=1,\dots,R$}{
+  \ForEach{selected client $k\in S_r$}{
+    $w\leftarrow w_{r-1}$ \tcp*{broadcast model}
+    \If{setup A, self-supervised method, and ($r\le R_w$ or no warm-up)}{update $w$ with one epoch of self-supervised training on $U_k$ (no DP)\;}
+    \For{$t=1,\dots,n_k$}{
+      draw a Poisson batch $\mathcal{B}\subseteq D_k$: each record is included with probability $q_k$\;
+      $g\leftarrow\sum_{i\in\mathcal{B}}\mathrm{clip}\bigl(\nabla\ell_i(w),C_{\mathrm{clip}}\bigr)+\mathcal{N}(0,\sigma^2C_{\mathrm{clip}}^2I)$ \tcp*{even if $\mathcal{B}=\emptyset$}
+      update $w$ with Adam on $g/\lfloor m_k/n_k\rfloor$ (FedProx adds $\mu(w-w_{r-1})$)\;
+      record the step in client $k$'s accountants\;
+    }
+    return $w_k^{(r)}\leftarrow w$ to the server\;
+  }
+  $w_r\leftarrow\sum_{k\in S_r}\bigl(m_k/\textstyle\sum_{j\in S_r}m_j\bigr)\,w_k^{(r)}$ \tcp*{FedAvg with public weights}
+}
+Release $w_R$ (no best-round selection) and report $\max_k\varepsilon_k$ from both accountants\;
+\end{algorithm2e}
 
 \subsection{Differential Privacy}
 Supervised local updates use DP-SGD with $n_k=\lceil m_k/64\rceil$ steps per epoch, where $m_k$ is the client's declared (public) size, Poisson sampling at rate $q_k=1/n_k$, per-sample clipping at $C_{\mathrm{clip}}=1$ and Gaussian noise with multiplier $\sigma$. Each client keeps one persistent accountant for the whole run and records every noisy step, so $\varepsilon$ is cumulative over rounds. We report the worst-case client under an R\'enyi DP (RDP) accountant~\cite{mironov2017renyi,mironov2019renyi} and a privacy-loss-random-variable (PRV) accountant~\cite{gopi2021numerical}. Both give numerical upper bounds, not the exact privacy loss; the PRV bound is always slightly tighter. Where a target $\varepsilon$ is given, the client-selection schedule (independent of the data) is drawn first and $\sigma$ is set by bisection so that the worst-case client's RDP bound does not exceed the target (in all calibrated runs it lies within $10^{-12}$ below it). Every stored per-client budget was recomputed independently from $(\sigma,q_k,s_k)$ with identical results. The implementation (Opacus) recomputes the number of steps from the sampling rate $q_k$ in floating-point arithmetic; in 98 of 15,900 client-runs, a rounding error gives one step fewer than $n_k$; the accountants count the steps actually executed, and since $\sigma$ was calibrated for $n_k$ steps, those clients' budgets lie slightly below the target. Table~\ref{tab:accounting} lists the per-client accounting for one representative run; the number of executed steps per client is logged and checked against the accountant by automated tests.
