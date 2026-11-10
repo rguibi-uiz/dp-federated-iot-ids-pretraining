@@ -215,7 +215,7 @@ def machine_disjoint():
     for sp in man:
         k, n = sp["k"], sp["counts"]["test"]
         a = lambda m: s["metrics"][f"split{k}/{m}"]["auc"]["mean"]
-        rows.append(f"{k + 1} & {sp['test_major']} & {n['benign']:,}/{n['attack']:,} & {a('public_only'):.3f} & "
+        rows.append(f"{k + 1} & {sp['test_major']} & {n['benign']:,}; {n['attack']:,} & {a('public_only'):.3f} & "
                     f"{a('scratch_eps3'):.3f} & {a('pub_sup_eps3'):.3f} & {a('fedavg'):.3f} & "
                     f"{c['eps3/delta_init']['split_means'][k]:+.3f} & {c['eps3/delta_private']['split_means'][k]:+.3f} \\\\")
     a = lambda m: s["metrics"][f"all/{m}"]["auc"]["mean"]
