@@ -57,9 +57,7 @@ We therefore ask three questions under a leakage-controlled protocol:
 \item[] \textbf{RQ3}: How do duplicate removal, source-machine separation, the privacy boundary and operational metrics change these conclusions?
 \end{itemize}
 
-To answer them, we evaluate both families of remedies on three IoT benchmarks under one federated protocol (10 clients, 30 rounds, DP-SGD). We first remove the evaluation pitfalls listed above and fix every confirmatory test before running it. We then compare each pretraining strategy with DP training from scratch and, for public data, with the public model alone, and examine how each correction changes the conclusions.
-
-Our contributions are as follows.
+To answer these questions, we evaluate both families of remedies on three IoT benchmarks under a single federated protocol, and this evaluation makes five contributions:
 \begin{enumerate}
 \item \textbf{A leakage audit.} In the TON-IoT network data as processed in an earlier, unpublished version of this study (random split, with 80\% of records for training and 20\% for testing), 55.9\% of test records are exact copies of training records; deduplication removes 117,311 of 211,043 rows. Bot-IoT and Edge-IIoTset are much less affected (0\% and 2.3\%). In Bot-IoT, a whitespace-padded column name had left the attack subcategory, a copy of the label, among the features of our first analysis; we report this error and its correction (Section~\ref{sec:targetleak}). We also demonstrate that fitting column selection and imputation on all training data leaks private statistics into the ``public'' model, and we correct it (Section~\ref{sec:leakage}).
 \item \textbf{A stated privacy boundary.} We prove a record-level privacy bound for each client and state exactly when it holds and what it excludes (Proposition~\ref{prop:dp}), check the implementation against it with automated tests, and report every budget with two independent numerical accountants (Section~\ref{sec:threat}).
