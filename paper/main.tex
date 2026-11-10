@@ -123,7 +123,23 @@ $\Delta_{\mathrm{private}}$ & AUC(Public + DP) $-$ AUC(Public only) & \\
 \end{tabularx}
 \end{table}
 
-\textbf{Public and protected quantities.} The following quantities are public: the benchmark-construction protocol and everything it outputs except the protected dataset, i.e.,\ the public pool $C$, the other clients' datasets $D_j$ ($j\neq k$) and the test set; the preprocessing parameters estimated on $C$ (in the self-supervised setting, which has no public pool, all clients' unlabeled pools and the preprocessing parameters computed on their union; see (ii) below); client identifiers; a \emph{declared size} $m_k$ for every client (the labeled-set size assigned by the protocol); all hyperparameters; the client-selection schedule, drawn before training independently of the data; and the public initialization, a function of $C$ and a seed. The only protected quantity is the set of records of one private dataset $D_k$. Every mechanism parameter depends on public quantities only: the sampling rate $q_k=1/\lceil m_k/B\rceil$ with batch size $B=64$, the number of local steps per epoch $\lfloor 1/q_k\rfloor$ (the integer part of $1/q_k$, which equals $\lceil m_k/B\rceil$, i.e., the number of batches the Poisson sampler draws), the normalization of the noisy gradient sum by the expected batch size $\lfloor m_k q_k'\rfloor$, where $q_k'=1/\lfloor 1/q_k\rfloor$, the noise multiplier $\sigma$ (calibrated from $\{m_j\}$ and the schedule), and the aggregation weights $m_k/\sum_{j}m_j$. The mechanism is therefore defined for a dataset of any size, and its parameters do not change when a record is added or removed.
+\textbf{Public and protected quantities.} The protected data are the records of one private dataset $D_k$. All other inputs of training are public:
+\begin{itemize}
+\item the benchmark-construction protocol and its outputs other than $D_k$: the public pool $C$, the other clients' datasets $D_j$ ($j\neq k$), the test set and, in the self-supervised setting, all clients' unlabeled pools;
+\item the preprocessing parameters, estimated on $C$ in the public-data setting and on the union of all unlabeled pools in the self-supervised setting (see (ii) below);
+\item the declared size $m_k$ of every client's labeled set, assigned by the protocol;
+\item the client identifiers, all hyperparameters, and the client-selection schedule, drawn before training independently of the data;
+\item the initial model, a function of $C$ and a seed in the public-data setting and of a seed alone otherwise.
+\end{itemize}
+Every parameter of the training mechanism is computed from these public quantities only:
+\begin{itemize}
+\item the sampling rate $q_k=1/\lceil m_k/B\rceil$, with batch size $B=64$;
+\item the number of local steps per epoch, $\lfloor 1/q_k\rfloor=\lceil m_k/B\rceil$, i.e., the number of batches the Poisson sampler draws;
+\item the expected batch size $\lfloor m_k q_k'\rfloor$, with $q_k'=1/\lfloor 1/q_k\rfloor$, by which the noisy gradient sum is normalized;
+\item the noise multiplier $\sigma$, calibrated from the declared sizes $\{m_j\}$ and the schedule;
+\item the aggregation weights $m_k/\sum_{j}m_j$.
+\end{itemize}
+Because none of these parameters depends on the actual records, the mechanism is defined for a dataset of any size, and its parameters stay the same when a record is added or removed.
 
 \textbf{Adjacency.} $D_k \simeq D_k'$ if one is obtained from the other by adding or removing one record.
 
