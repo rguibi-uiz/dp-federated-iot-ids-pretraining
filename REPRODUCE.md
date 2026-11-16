@@ -1,6 +1,6 @@
 # Reproducing the manuscript
 
-Paper: *What Actually Helps Differentially Private Federated Intrusion Detection for the Internet of Things?*
+Paper: *Pretraining for Differentially Private Federated Intrusion Detection in IoT: A Leakage-Controlled Evaluation*
 Every table and figure is generated from per-run result files by scripts in this repository.
 
 ## 1. Environment
