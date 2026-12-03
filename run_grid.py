@@ -19,11 +19,13 @@ METHODS = ["centralized", "fedavg", "fedavg_dp", "fedprox", "fedprox_dp", "fed_c
 MUS = [0.01, 0.1, 1.0]
 
 
-def tag(method, mu, sigma, warmup=None):
+def tag(method, mu, sigma, warmup=None, target_eps=None):
     t = method if not method.startswith("fedprox") else f"{method}_mu{mu:g}"
     if warmup is not None:
         t = f"{t}_w{warmup}"
-    return f"{t}_s{sigma:g}" if method.endswith("_dp") else t
+    if not method.endswith("_dp"):
+        return t
+    return f"{t}_eps{target_eps:g}" if target_eps is not None else f"{t}_s{sigma:g}"
 
 
 def jobs(args):
@@ -31,14 +33,15 @@ def jobs(args):
         for seed in args.seeds:
             for method in args.methods:
                 mus = MUS if method.startswith("fedprox") else [0.0]
-                warmups = args.warmups if method.startswith(("fed_cssl", "fed_mfr")) else [None]
+                warmups = args.warmups if method.startswith(("fed_cssl", "fed_mfr", "fed_scarf")) else [None]
                 for mu in mus:
                     for w in warmups:
-                        out = os.path.join("outputs", ds, f"lf{args.label_frac:g}",
-                                           tag(method, mu, args.sigma, w), f"seed_{seed}.json")
+                        out = os.path.join(args.out_root, ds, f"lf{args.label_frac:g}",
+                                           tag(method, mu, args.sigma, w, args.target_eps), f"seed_{seed}.json")
                         if not os.path.exists(out):
                             yield dict(dataset=ds, seed=seed, method=method, mu=mu, warmup=w,
-                                       sigma=args.sigma, label_frac=args.label_frac, out=out)
+                                       sigma=args.sigma, label_frac=args.label_frac, out=out,
+                                       target_eps=args.target_eps, save_scores=args.save_scores)
 
 
 def run(job):
@@ -52,9 +55,14 @@ def run(job):
         res = run_centralized(train, test, job["seed"])
     else:
         res = run_federated(job["method"], clients, test, job["seed"],
-                            sigma=job["sigma"], mu=job["mu"], warmup=job["warmup"])
+                            sigma=job["sigma"], mu=job["mu"], warmup=job["warmup"],
+                            target_eps=job.get("target_eps"), return_scores=job.get("save_scores", False))
     res.update(dataset=job["dataset"], label_frac=job["label_frac"], runtime_s=time.time() - t0)
     os.makedirs(os.path.dirname(job["out"]), exist_ok=True)
+    scores, pred = res.pop("_scores", None), res.pop("_pred", None)
+    if scores is not None:   # per-record test scores and the exact decisions (revision R1, Parts B and E)
+        import numpy as np
+        np.savez_compressed(job["out"].replace(".json", ".npz"), scores=scores, pred=pred)
     with open(job["out"], "w") as f:
         json.dump(res, f, indent=1)
     eps = f" eps={res['epsilon_worst']:.2f}" if "epsilon_worst" in res else ""
@@ -77,6 +85,10 @@ if __name__ == "__main__":
     p.add_argument("--sigma", type=float, default=1.0)
     p.add_argument("--warmups", type=lambda s: [None if w == "none" else int(w) for w in s.split(",")],
                    default=[None], help="contrastive warm-up rounds for fed_cssl methods, e.g. none,5,10")
+    p.add_argument("--target-eps", type=float, default=None,
+                   help="calibrate sigma per run so the worst-case client reaches this epsilon (overrides --sigma)")
+    p.add_argument("--save-scores", action="store_true", help="also write per-record test scores (.npz)")
+    p.add_argument("--out-root", default="outputs")
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()

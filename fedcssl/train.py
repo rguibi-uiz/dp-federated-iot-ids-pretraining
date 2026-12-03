@@ -128,6 +128,27 @@ def cssl_pretrain(model, X_u):
             opt.step()
 
 
+def scarf_pretrain(model, X_u, corruption=0.6, tau=1.0):
+    """SCARF (Bahri et al., ICLR 2022): InfoNCE between a record and a corrupted copy in which a random
+    `corruption` share of the features is replaced by the same feature of a random record of the client's own
+    unlabeled pool (its empirical marginal). Defaults are SCARF's (corruption 0.6, temperature 1.0)."""
+    if len(X_u) < 2:
+        return
+    model.train()
+    pool = torch.from_numpy(X_u).float()
+    cols = torch.arange(pool.shape[1])
+    opt = torch.optim.Adam(list(model.encoder.parameters()) + list(model.projection.parameters()),
+                           lr=HP["lr"], weight_decay=HP["weight_decay"])
+    for _ in range(HP["local_epochs"]):
+        for (xb,) in make_loader(X_u, drop_last=len(X_u) > HP["batch_size"]):
+            donors = pool[torch.randint(len(pool), xb.shape), cols]
+            x2 = torch.where(torch.rand_like(xb) < corruption, donors, xb)
+            loss = nt_xent(model.projection(model.encoder(xb)), model.projection(model.encoder(x2)), tau)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+
+
 def public_size(client):
     """Declared client size m_k: public metadata fixed by the benchmark protocol (equal to the client's
     labeled-set size in the benchmark). Every DP parameter and the aggregation weight depend on m_k only,
@@ -231,6 +252,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
     set_seed(seed)
     X_test, y_test = test
     use_dp, use_cssl, use_mfr = method.endswith("_dp"), method.startswith("fed_cssl"), method.startswith("fed_mfr")
+    use_scarf = method.startswith("fed_scarf")
     if not method.startswith("fedprox"):
         mu = 0.0
     K = len(clients)
@@ -252,8 +274,8 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         states, sizes = [], []
         for k in selected:
             local = copy.deepcopy(model)
-            if (use_cssl or use_mfr) and (warmup is None or rnd <= warmup):
-                (mfr_pretrain if use_mfr else cssl_pretrain)(local, clients[k]["X_u"])
+            if (use_cssl or use_mfr or use_scarf) and (warmup is None or rnd <= warmup):
+                (mfr_pretrain if use_mfr else scarf_pretrain if use_scarf else cssl_pretrain)(local, clients[k]["X_u"])
             steps = supervised(local, clients[k]["X_l"], clients[k]["y_l"], mu=mu,
                                global_params=global_params,
                                dp={"sigma": sigma} if use_dp else None,
@@ -266,7 +288,7 @@ def run_federated(method, clients, test, seed, sigma=1.0, mu=0.0, warmup=None,
         m = evaluate(model, X_test, y_test)
         history.append({"round": rnd, "f1": m["f1"], "auc": m["auc"], "fpr": m["fpr"]})
     out = {"method": method, "seed": seed, "sigma": sigma if use_dp else None, "mu": mu,
-           "warmup": warmup if (use_cssl or use_mfr) else None, "target_eps": target_eps,
+           "warmup": warmup if (use_cssl or use_mfr or use_scarf) else None, "target_eps": target_eps,
            "released_round": HP["rounds"], **evaluate(model, X_test, y_test, return_scores),
            "history": history, "clients": log}
     if use_dp:
