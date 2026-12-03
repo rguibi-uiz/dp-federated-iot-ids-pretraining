@@ -298,18 +298,19 @@ We report the area under the ROC curve (AUC) as the primary metric, and F1, the 
 All comparisons are paired by seed (the seed fixes the partition, the split into labeled and unlabeled pools or into public and private data, and the training randomness). We report paired $t$-tests, 95\% confidence intervals of the mean difference and sample standard deviations; non-significant tests are reported as ``no significant difference detected'', never as equivalence. The first grid (Section~\ref{sec:contrastive_main}) was run before any plan was written. Every later confirmatory test was specified in a written plan committed to version control before its runs, with fixed seeds (fresh seeds for confirmatory tests), a primary metric, a Holm-corrected family and a decision rule (Table~\ref{tab:protocol}). After a privacy audit, the two public-data tests were re-executed with corrected preprocessing under their original seeds and rules; a separate plan, also committed beforehand, lists those re-executions and the exploratory additions marked $^{*}$ in the tables; these have no decision rule, and their $p$-values are unadjusted.
 
 \begin{table}[H]
-\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule. For the two public-data tests, the verdict holds for both the original run and the corrected re-execution. All verdicts use the corrected Bot-IoT data (Appendix~\ref{sec:targetleak}); the only verdict that changed is marked $^{\ddagger}$ (\emph{not confirmed} before the correction).\label{tab:protocol}}
+\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule. For the two public-data tests, the verdict holds for both the original run and the corrected re-execution. All verdicts use the corrected Bot-IoT data (Appendix~\ref{sec:targetleak}); the only verdict that changed is marked $^{\ddagger}$ (\emph{not confirmed} before the correction). \rev{Plan commit: abbreviated hash and date (UTC) of the commit that added the plan to the study's version-controlled repository; the corrected re-executions were specified in a further plan committed on 2026-10-27 18:27 (6e17502).}\label{tab:protocol}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \small
-\begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{4.0cm}lLll}
+\begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{3.6cm}lL>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.0cm}}
 \toprule
-\textbf{Test} & \textbf{Seeds} & \textbf{Decision rule} & \textbf{Family} & \textbf{Verdict} \\
+\textbf{Test} & \textbf{Seeds} & \textbf{Decision rule} & \textbf{Family} & \rev{\textbf{Plan commit}} & \textbf{Verdict} \\
 \midrule
-Contrastive: 5\% and 10\% labels, warm-up 5 and 10 & 0--9 & A variant beats FedAvg+DP (F1 or AUC) on $\geq$2 of 3 datasets with no loss on the other metric & 48 tests, Holm & Not passed \\
-Contrastive warm-up 5, 5\% labels & 100--129 & Significant F1 gain on $\geq$2 of 3 datasets, no significant AUC loss & 3 + 3 tests, Holm & Confirmed$^{\ddagger}$ \\
-Public contrastive vs.\ scratch (pilot) & 0--4 & Significant AUC gain at $\varepsilon=8$ on both datasets & 2 tests, Holm & Failed \\
-Public supervised vs.\ scratch & 200--209 & Significant AUC gain, 5\% pool, $\varepsilon=3$, on $\geq$2 of 3 datasets & 14 tests, Holm & Confirmed (both runs) \\
-Public from other machines vs.\ public-only \emph{and} scratch & 300--309 & Significant AUC gain over both at $\varepsilon=3$ on $\geq$2 of 3 datasets & 12 tests, Holm & Not confirmed (both runs) \\
+Contrastive: 5\% and 10\% labels, warm-up 5 and 10 & 0--9 & A variant beats FedAvg+DP (F1 or AUC) on $\geq$2 of 3 datasets with no loss on the other metric & 48 tests, Holm & \rev{2de152e, 2026-10-27 09:49} & Not passed \\
+Contrastive warm-up 5, 5\% labels & 100--129 & Significant F1 gain on $\geq$2 of 3 datasets, no significant AUC loss & 3 + 3 tests, Holm & \rev{3b7b193, 2026-10-27 10:24} & Confirmed$^{\ddagger}$ \\
+Public contrastive vs.\ scratch (pilot) & 0--4 & Significant AUC gain at $\varepsilon=8$ on both datasets & 2 tests, Holm & \rev{126b657, 2026-10-27 11:01} & Failed \\
+Public supervised vs.\ scratch & 200--209 & Significant AUC gain, 5\% pool, $\varepsilon=3$, on $\geq$2 of 3 datasets & 14 tests, Holm & \rev{36e1b3a, 2026-10-27 11:19} & Confirmed (both runs) \\
+Public from other machines vs.\ public-only \emph{and} scratch & 300--309 & Significant AUC gain over both at $\varepsilon=3$ on $\geq$2 of 3 datasets & 12 tests, Holm & \rev{8995629, 2026-10-27 14:56} & Not confirmed (both runs) \\
+\rev{Unseen source hosts: Public + DP vs.\ public-only \emph{and} scratch} & \rev{500--504} & \rev{Each difference positive in every outer split, with mean $\geq+0.01$} & \rev{Split-level rule, no tests} & \rev{96a14dc, 2026-10-29 13:09} & \rev{No consistent difference} \\
 \bottomrule
 \end{tabularx}
 \end{adjustwidth}
