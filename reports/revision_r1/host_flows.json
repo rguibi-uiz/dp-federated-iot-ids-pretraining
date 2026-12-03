@@ -1,0 +1,100 @@
+{
+ "edgeiiot": {
+  "training_hosts": 2783,
+  "flows_per_host_all": {
+   "median": 1.0,
+   "p90": 1.0,
+   "max": 17340
+  },
+  "setupA": {
+   "max_flows_per_host_median_over_clients": 265.0,
+   "max_flows_per_host_max": 1365,
+   "median_flows_per_host": 1.0,
+   "hosts_per_client_median": 30.0
+  },
+  "setupB": {
+   "max_flows_per_host_median_over_clients": 1340.5,
+   "max_flows_per_host_max": 9143,
+   "median_flows_per_host": 1.0,
+   "hosts_per_client_median": 176.5
+  }
+ },
+ "toniot": {
+  "training_hosts": 47,
+  "flows_per_host_all": {
+   "median": 169.0,
+   "p90": 2300.9999999999995,
+   "max": 8812
+  },
+  "setupA": {
+   "max_flows_per_host_median_over_clients": 113.5,
+   "max_flows_per_host_max": 997,
+   "median_flows_per_host": 6.0,
+   "hosts_per_client_median": 29.5
+  },
+  "setupB": {
+   "max_flows_per_host_median_over_clients": 717.5,
+   "max_flows_per_host_max": 3645,
+   "median_flows_per_host": 16.25,
+   "hosts_per_client_median": 37.0
+  }
+ },
+ "botiot": {
+  "training_hosts": 28,
+  "flows_per_host_all": {
+   "median": 23.5,
+   "p90": 2366.5,
+   "max": 2393
+  },
+  "setupA": {
+   "max_flows_per_host_median_over_clients": 43.0,
+   "max_flows_per_host_max": 280,
+   "median_flows_per_host": 8.5,
+   "hosts_per_client_median": 14.0
+  },
+  "setupB": {
+   "max_flows_per_host_median_over_clients": 275.5,
+   "max_flows_per_host_max": 1421,
+   "median_flows_per_host": 13.0,
+   "hosts_per_client_median": 17.0
+  }
+ },
+ "group_privacy": {
+  "eps3": {
+   "k=2": {
+    "eps": 6.0,
+    "delta": 0.0004017107384637534
+   },
+   "k=5": {
+    "eps": 15.0,
+    "delta": 8.137739570950195
+   },
+   "k=10": {
+    "eps": 30.0,
+    "delta": 53204824.06017987
+   },
+   "k=100": {
+    "eps": 300.0,
+    "delta": 9.670771573941995e+125
+   }
+  },
+  "eps8": {
+   "k=2": {
+    "eps": 16.0,
+    "delta": 0.05961915974083457
+   },
+   "k=5": {
+    "eps": 40.0,
+    "delta": 3948148009.1340346
+   },
+   "k=10": {
+    "eps": 80.0,
+    "delta": 1.8586717452841282e+27
+   },
+   "k=100": {
+    "eps": 800.0,
+    "delta": 1.0142320547350046e+301
+   }
+  }
+ }
+}
