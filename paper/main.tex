@@ -502,6 +502,28 @@ Table~\ref{tab:operational} reports security-relevant metrics for the corrected 
 \end{adjustwidth}
 \end{table}
 
+\begin{revblock}
+\textbf{Calibrated thresholds and alarm load.} Table~\ref{tab:operationalcal} repeats the comparison with thresholds calibrated outside the evaluation data (Section~\ref{sec:method}), as is done in deployed detectors whose threshold is chosen by search rather than fixed at 0.5~\cite{tantaroudas2026sentinelsphere}. Maximizing F1 on the calibration half (rule F) raises recall but also the FPR, so it does not raise precision at a low attack rate. An alert budget of 1\% FPR on the calibration half (rule P) is what changes the picture: on Edge-IIoTset with a random public pool it lowers the FPR of public + DP from 0.120 to 0.007 and raises its precision at a 1\% attack rate from 0.085 to 0.50, at the cost of recall (0.74 to 0.63). Across all settings, the private models then reach a precision at a 1\% attack rate of 0.27--0.50 on Edge-IIoTset, 0.19--0.29 on TON-IoT and 0.39--0.64 on Bot-IoT; at a 0.1\% attack rate, at most 0.15 of their alerts would be true. Calibration therefore changes the operating point substantially, but most alerts remain false at realistic attack rates.
+
+In absolute terms, a site that observes $10^6$ benign flows per day would receive about 120{,}000 false alarms per day from the Edge-IIoTset public + DP model at the fixed threshold and about 6500 with rule P. Such volumes are well known to cause alert fatigue~\cite{tantaroudas2026sentinelsphere}. The detector itself is not the bottleneck for real-time response (inference takes about 0.02~ms per flow, Table~\ref{tab:costs}); the bottleneck is the number of alerts an analyst can triage. A deployment would therefore need a false-alarm budget calibrated on site-specific traffic, aggregation of alerts per host or time window, and a second-stage check before an alert reaches an analyst; none of the models evaluated here is usable as a stand-alone alerting system at these attack rates.
+\end{revblock}
+
+\begin{table}[H]
+\caption{\rev{Operational metrics with calibrated thresholds, $\varepsilon=3$ (same runs as Table~\ref{tab:operational}), on the evaluation half of each test set. For each rule: FPR, recall and precision at a simulated 1\% attack rate (computed from the recall and FPR on the evaluation half); means over 10 seeds. 0.5: fixed threshold; F: threshold maximizing F1 on the calibration half; P: highest recall with FPR $\leq1\%$ on the calibration half.}\label{tab:operationalcal}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\footnotesize
+\begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{2.3cm}lcYYYYYYYYY}
+\toprule
+& & & \multicolumn{3}{c}{\textbf{Threshold 0.5}} & \multicolumn{3}{c}{\textbf{Rule F}} & \multicolumn{3}{c}{\textbf{Rule P}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+\textbf{Setting} & \textbf{Model} & \textbf{AUC} & \textbf{FPR} & \textbf{Recall} & \textbf{Prec.} & \textbf{FPR} & \textbf{Recall} & \textbf{Prec.} & \textbf{FPR} & \textbf{Recall} & \textbf{Prec.} \\
+\midrule
+\tabinput{tables/tab_operational_cal.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
 Table~\ref{tab:costs} gives the computational and communication costs, measured on a workstation CPU (Intel Core Ultra 9 185H, one thread); no IoT hardware was used, so these numbers only approximate a gateway. The model has about 35,000 parameters (0.13 MB); a full 30-round training exchanges under 50 MB, and inference takes about 0.02 ms per flow. DP-SGD makes local training about 6.5 times slower than non-private training, the main computational cost of privacy in this setting.
 
 \begin{table}[H]

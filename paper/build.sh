@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 PY=${PY:-python}
 $PY paper/make_figures.py
 PYTHONPATH=. $PY paper/make_tables.py
+PYTHONPATH=. $PY paper/make_tables_r1.py > /dev/null   # revision round-1 tables (reports/revision_r1/)
 cd paper
 export TEXINPUTS=./preview_tex//:
 build() {  # $1 = job name, $2 = TeX input

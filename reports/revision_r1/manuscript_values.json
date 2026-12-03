@@ -1,0 +1,13 @@
+{
+ "calPmaxPrecEdgeTon": 0.4971069101841386,
+ "calPmaxPrecBot": 0.6395045304942693,
+ "calPmaxPrecPointOne": 0.15118038765223588,
+ "calFixedMaxPrecEdgeTon": 0.16149867070613613,
+ "calEdgePubFprFixed": 0.11958246346555323,
+ "calEdgePubFprP": 0.006513569937369521,
+ "calEdgePubAlarmsFixed": 119582.46346555323,
+ "calEdgePubAlarmsP": 6513.569937369521,
+ "calEdgePubPrecP": 0.4971069101841386,
+ "calEdgePubPrecPointOneP": 0.08994156707566528,
+ "calEdgePubRecallP": 0.6305764411027569
+}
