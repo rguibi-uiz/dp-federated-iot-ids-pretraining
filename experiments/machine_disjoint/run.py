@@ -100,7 +100,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--smoke", action="store_true", help="one 2-round DP run written to results/machine_disjoint/smoke/")
+    p.add_argument("--seeds", default=None, help="e.g. 505-509 (revision R1, Part F2: added replicates)")
     a = p.parse_args()
+    if a.seeds:
+        lo, hi = map(int, a.seeds.split("-"))
+        SEEDS = range(lo, hi + 1)
     if a.smoke:
         print(run(dict(dataset="toniot", k=0, seed=0, method="pub_sup", target=3.0,
                        out="results/machine_disjoint/smoke/toniot_split0_pub_sup_eps3_seed0.json"), rounds=2))
