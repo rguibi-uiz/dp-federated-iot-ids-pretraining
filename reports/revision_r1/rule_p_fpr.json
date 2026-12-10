@@ -1,0 +1,27 @@
+{
+ "benchmark": {
+  "runs": 240,
+  "max_fpr_cal": 0.009954751131221719,
+  "exceed": 93,
+  "exceed_without_exact_ties": 89,
+  "median_fpr_eval": 0.007426591912746244,
+  "max_fpr_eval": 0.027137042062415198,
+  "max_by_dataset": {
+   "botiot": 0.019916142557651992,
+   "edgeiiot": 0.012526096033402923,
+   "toniot": 0.027137042062415198
+  }
+ },
+ "unseen": {
+  "runs": 140,
+  "max_fpr_cal": 0.009976057462090982,
+  "exceed": 47,
+  "exceed_without_exact_ties": 44,
+  "median_fpr_eval": 0.008880994671403197,
+  "max_fpr_eval": 0.016914402870322913,
+  "max_by_dataset": {
+   "botiot": 0.016914402870322913,
+   "toniot": 0.015955325089748704
+  }
+ }
+}

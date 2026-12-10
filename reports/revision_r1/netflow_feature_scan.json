@@ -1,0 +1,53 @@
+{
+ "nf_toniot_v3": {
+  "top_single_feature_auc": [
+   {
+    "feature": "SERVER_TCP_FLAGS",
+    "auc": 0.826364879375
+   },
+   {
+    "feature": "TCP_WIN_MAX_OUT",
+    "auc": 0.7809194459375
+   },
+   {
+    "feature": "CLIENT_TCP_FLAGS",
+    "auc": 0.7570230634374999
+   },
+   {
+    "feature": "OUT_BYTES",
+    "auc": 0.7512263278125
+   },
+   {
+    "feature": "TCP_WIN_MAX_IN",
+    "auc": 0.7509123940625
+   }
+  ],
+  "records": 80000
+ },
+ "nf_botiot_v3": {
+  "top_single_feature_auc": [
+   {
+    "feature": "DST_TO_SRC_SECOND_BYTES",
+    "auc": 0.976914585583734
+   },
+   {
+    "feature": "SRC_TO_DST_AVG_THROUGHPUT",
+    "auc": 0.9757723519008524
+   },
+   {
+    "feature": "SRC_TO_DST_IAT_AVG",
+    "auc": 0.959992916042713
+   },
+   {
+    "feature": "SRC_TO_DST_IAT_MIN",
+    "auc": 0.9473874704169939
+   },
+   {
+    "feature": "SRC_TO_DST_IAT_MAX",
+    "auc": 0.9453638127066207
+   }
+  ],
+  "records": 20928
+ },
+ "exact_vector_overlap": 1
+}

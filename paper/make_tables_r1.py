@@ -81,7 +81,8 @@ def ssl_tables():
         for i, r in enumerate(d[f"warmup_{key}"]["rows"]):
             f, c, a, b = r["f1"], r["f1_T_ruleF"], r["auc"], r["boot_auc"]
             rows.append(f"{lab if i == 0 else ''} & {NAMES[r['dataset']]} & {r['eps']:.1f} & {f['diff']:+.3f} ({pf(f['p_holm'])}) & "
-                        f"{c['diff']:+.3f} ({pf(c['p_holm'])}) & {a['diff']:+.4f} ({pf(a['p_holm'])}) & [{b['lo']:+.4f}, {b['hi']:+.4f}] \\\\")
+                        f"{r['f1_T_fixed']['diff']:+.3f} & {c['diff']:+.3f} ({pf(c['p_holm'])}) & {a['diff']:+.4f} ({pf(a['p_holm'])}) & "
+                        f"[{b['lo']:+.4f}, {b['hi']:+.4f}] \\\\")
         if key != "eps3":
             rows.append("\\midrule")
     write("tab_warmup_cal", "\n".join(rows) + "\n")
@@ -170,6 +171,24 @@ def robustness_table():
     write("tab_robustness", "\n".join(rows) + "\n")
 
 
+def unseen_calibrated_table():
+    src = f"{R}/unseen_calibrated.json"
+    if not os.path.exists(src):
+        return pending("tab_unseencal", 10)
+    rows, last = [], None
+    for r in json.load(open(src)):
+        key = (r["dataset"], r["split"])
+        if last and key != last:
+            rows.append("\\midrule")
+        first = key != last
+        last = key
+        lab = (f"{NAMES[r['dataset']]}, split {r['split'] + 1} ({r['held_out_attacker']}); "
+               f"{r['n_eval_benign']:,} / {r['n_eval_attack']:,}") if first else ""
+        rows.append(f"{lab} & {r['method']} & {r['auc_eval']:.3f} & {r['fpr_cal']:.4f} & {r['fpr_eval']:.4f} & "
+                    f"{r['recall_eval']:.3f} & {r['prec_1pct']:.3f} & {r['runs_without_alerts']}/{r['seeds']} \\\\")
+    write("tab_unseencal", "\n".join(rows) + "\n")
+
+
 def values():
     """Numbers quoted in the revised text."""
     v = {}
@@ -201,4 +220,5 @@ if __name__ == "__main__":
     sensitivity_table()
     external_table()
     robustness_table()
+    unseen_calibrated_table()
     print(json.dumps(values(), indent=1))

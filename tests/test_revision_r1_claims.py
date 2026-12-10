@@ -133,3 +133,35 @@ def test_review_fix_claims():
     rob = load("robustness.json")
     assert all(r["wilcoxon_agree"] == r["significant"] == r["bootstrap_agree"] for r in rob)
     assert sum(r["bootstrap_only"] for r in rob) == 15
+
+
+def test_targeted_correction_claims():
+    """Numbers added in the targeted correction round of 2026-12-10."""
+    u = load("unseen_calibrated.json")
+    ton = [r for r in u if r["dataset"] == "toniot" and r["method"] in ("DP scratch", "Public + DP")]
+    assert (round(min(r["recall_eval"] for r in ton), 3), round(max(r["recall_eval"] for r in ton), 3)) == (0.0, 0.014)
+    assert (round(min(r["prec_1pct"] for r in ton), 3), round(max(r["prec_1pct"] for r in ton), 3)) == (0.0, 0.022)
+    assert max(r["runs_without_alerts"] for r in ton) == 4
+    bot = [r for r in u if r["dataset"] == "botiot" and r["method"] in ("DP scratch", "Public + DP")
+           and not (r["held_out_attacker"] == "192.168.100.148" and r["method"] == "Public + DP")]
+    assert (round(min(r["recall_eval"] for r in bot), 2), round(max(r["recall_eval"] for r in bot), 2)) == (0.37, 0.98)
+    z = [r for r in u if r["held_out_attacker"] == "192.168.100.148" and r["method"] in ("Public + DP", "Public only")]
+    assert all(r["runs_without_alerts"] == 5 for r in z)
+    f = load("rule_p_fpr.json")["benchmark"]
+    assert f["max_fpr_cal"] <= 0.01 and f["runs"] == 240 and f["exceed"] == 93 and f["exceed"] - f["exceed_without_exact_ties"] == 4
+    assert round(f["median_fpr_eval"] * 100, 2) == 0.74 and round(f["max_by_dataset"]["toniot"] * 100, 1) == 2.7
+    n = load("netflow_feature_scan.json")
+    top = n["nf_botiot_v3"]["top_single_feature_auc"][0]
+    assert top["feature"] == "DST_TO_SRC_SECOND_BYTES" and round(top["auc"], 3) == 0.977 and n["exact_vector_overlap"] == 1
+    s = load("ssl_decision.json")["warmup_sigma1"]["rows"]
+    assert [round(r["f1_T_fixed"]["diff"], 3) for r in s] == [0.012, 0.072, 0.161]
+
+
+def test_letter_check_claims():
+    u = load("rule_p_fpr.json")["unseen"]
+    assert u["runs"] == 140 and u["exceed"] == 47 and round(u["max_fpr_eval"] * 100, 1) == 1.7
+    assert len(load("robustness.json")) == 10
+    s = load("ssl_decision.json")
+    edge = {k: [r for r in s[k]["rows"] if r["dataset"] == "edgeiiot"][0]["f1_T_ruleF"] for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3")}
+    assert edge["warmup_sigma1"]["p_holm"] < 0.05 and edge["warmup_eps8"]["p_holm"] < 0.05 and edge["warmup_eps3"]["p_holm"] >= 0.05
+    assert all(r["f1_T_ruleF"]["p_holm"] >= 0.05 for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3") for r in s[k]["rows"] if r["dataset"] == "botiot")
