@@ -113,6 +113,26 @@ def tuning_table():
     write("tab_tuning", "\n".join(rows) + "\n")
 
 
+def sensitivity_table():
+    src = f"{R}/sensitivity.json"
+    if not os.path.exists(src):
+        return pending("tab_sensitivity", 8)
+    lab = {"base": "10 clients, 6 per round (reference)", "K20": "20 clients", "K50": "50 clients",
+           "part0.3": "3 of 10 clients per round", "part1.0": "10 of 10 clients per round",
+           "feat0.1": "Feature skew, $\\alpha=0.1$", "feat0.5": "Feature skew, $\\alpha=0.5$"}
+    rows, last = [], None
+    for r in json.load(open(src)):
+        if "value" in r:
+            continue
+        if last and r["dataset"] != last:
+            rows.append("\\midrule")
+        name = NAMES[r["dataset"]] if r["dataset"] != last else ""
+        last = r["dataset"]
+        rows.append(f"{name} & {lab[r['config']]} & {r['sigma']:.2f} & {r['scratch']:.4f} & {r['pub']:.4f} & {r['public_only']:.4f} & "
+                    f"{r['d_init']['diff']:+.4f} & {r['d_private']['diff']:+.4f} \\\\")
+    write("tab_sensitivity", "\n".join(rows) + "\n")
+
+
 def values():
     """Numbers quoted in the revised text."""
     v = {}
@@ -141,4 +161,5 @@ if __name__ == "__main__":
     operational_calibrated()
     ssl_tables()
     tuning_table()
+    sensitivity_table()
     print(json.dumps(values(), indent=1))

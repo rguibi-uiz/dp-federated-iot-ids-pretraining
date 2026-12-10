@@ -506,7 +506,7 @@ In practice, public traces come from other networks. We therefore built the publ
 \caption{Public pool from other source machines, $\varepsilon=3$, corrected preprocessing: test AUC (mean and 95\% confidence interval over 10 seeds). Note the different vertical scales.\label{fig:srcip}}
 \end{figure}
 
-\subsection{Sensitivity to Client Heterogeneity}
+\subsection{\rev{Sensitivity to the Federated Setting}}
 On Edge-IIoTset with a random 5\% public pool at $\varepsilon=3$ (exploratory; Table~\ref{tab:alpha}), the conclusions hold for Dirichlet $\alpha\in\{0.1,0.5,1.0\}$: public pretraining improves on DP from scratch ($+0.018$ to $+0.030$) and differs from the public model alone by $-0.001$ to $+0.001$ (descriptive; no equivalence test). Stronger heterogeneity hurts DP from scratch most and makes it less stable. The noise multiplier needed for $\varepsilon=3$ changes with the client sizes (from 1.88 to 3.00), so it is re-calibrated for every partition.
 
 \begin{table}[H]
@@ -520,6 +520,24 @@ $\alpha$ & \textbf{Mean} $\sigma$ & \textbf{Scratch} & \textbf{Public + DP} & \t
 \tabinput{tables/tab_alpha.tex}
 \bottomrule
 \end{tabular}
+\end{table}
+
+\begin{revblock}
+\textbf{Number of clients, participation and feature skew.} Table~\ref{tab:sensitivity} varies the federated setting on Edge-IIoTset and TON-IoT (random 5\% public pool, $\varepsilon=3$, seeds 200--209; exploratory): 20 and 50 clients; 3 and 10 of 10 clients per round; and feature-distribution skew, in which each of eight $k$-means clusters, fitted on the public pool, is split over the clients with Dirichlet proportions ($\alpha=0.1$ and 0.5). The reference configuration reproduces the stored runs exactly. The conclusions of this section hold in every configuration: public + DP improves on DP from scratch ($+0.015$ to $+0.162$ AUC) and stays within 0.0014 AUC of the public model alone (no difference significant at the 0.05 level, unadjusted). More clients hurt DP from scratch most, because each client holds fewer records and the noise needed for $\varepsilon=3$ grows ($\sigma\approx6$ with 50 clients): DP from scratch then falls to 0.748 AUC on Edge-IIoTset, while public + DP keeps 0.910. Participation and feature skew change little.
+\end{revblock}
+
+\begin{table}[H]
+\caption{\rev{Sensitivity to the federated setting (random 5\% public pool, $\varepsilon=3$, seeds 200--209; exploratory). Test AUC, mean over seeds; $\sigma$: mean calibrated noise multiplier; $\Delta_{\mathrm{init}}$: Public + DP minus Scratch; $\Delta_{\mathrm{private}}$: Public + DP minus Public only. Feature skew: $k$-means clusters (fitted on the public pool) split over 10 clients with Dirichlet($\alpha$) proportions. With 50 clients the minimum client size is 50 records.}\label{tab:sensitivity}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\small
+\begin{tabularx}{\fulllength}{l>{\raggedright\arraybackslash}p{4.2cm}cYYYYY}
+\toprule
+\textbf{Dataset} & \textbf{Configuration} & $\boldsymbol{\sigma}$ & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Public only} & $\Delta_{\mathrm{init}}$ & $\Delta_{\mathrm{private}}$ \\
+\midrule
+\tabinput{tables/tab_sensitivity.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
 \end{table}
 
 \subsection{Generalization to Previously Unseen Source Hosts}\label{sec:unseen}
@@ -618,7 +636,7 @@ Duplicate records made TON-IoT look perfectly separable, and a target-derived co
 (i) Deduplicate before splitting and report train--test overlap. (ii) Keep unprivatized pretraining data disjoint from DP fine-tuning data, or state that the guarantee is only conditional. (iii) Fit preprocessing on public data or with a data-independent schema when claiming DP for all private records. (iv) Release a fixed-round model rather than the best round. (v) Report worst-case per-client $\varepsilon$ from more than one accountant, as upper bounds. (vi) Compare public pretraining against the public model alone. (vii) Evaluate across source machines and at low attack rates, not only with AUC on balanced random splits. (viii) Fix the decision rule before running the comparison. \rev{(ix) Calibrate the decision threshold on held-out data, or report threshold-free metrics, before reporting an F1 gain. (x) Tune the hyperparameters of every compared method on public data, so that a baseline is not weakened by an untuned setting.} \rev{(xi)} After normalizing column names, check that no target-derived column, and no single feature that determines the label, reaches the model.
 
 \subsection{Limitations}
-The guarantee covers the cleaned benchmark, not raw records (Section~\ref{sec:threat}); the choice of public source machines used class counts of all training data. Except in Section~\ref{sec:unseen}, the test sets are random splits, even when the public pool is split by machine: 80--84\% of test records come from the private clients' machines. The evaluation on unseen source hosts covers TON-IoT and Bot-IoT and holds out one attacker per split, so it cannot separate host shift from attack-family shift. Source addresses are not physical devices. The tasks are binary; multiclass and unseen-attack detection may favor self-supervised representations. The balanced test sets were reweighted to a 1\% attack rate by subsampling rather than drawn from deployment traffic, \rev{and thresholds were calibrated on half of each benchmark's test set, which shares its distribution with the evaluation half; a deployment would calibrate on its own traffic. The guarantee is record-level and does not protect a host or device that contributes many flows (Section~\ref{sec:threat}).} Membership-inference and other empirical privacy attacks were not run; with the guarantee of Proposition~\ref{prop:dp} they are not needed to support it, but stronger attacks~\cite{carlini2022membership} would quantify the empirical risk at $\varepsilon=3$. Ten clients with Dirichlet label skew is a simulation; real deployments differ in client count and in feature skew, and their traffic changes over time, a problem that adaptive detectors address~\cite{arjdal2025adaptive}. Costs were measured on a workstation, not on IoT hardware. Finally, we compare pretraining strategies under weight-level DP-SGD only; other mechanisms, such as activation-level DP in federated split learning~\cite{arjdal2026activation}, are outside the scope of this comparison.
+The guarantee covers the cleaned benchmark, not raw records (Section~\ref{sec:threat}); the choice of public source machines used class counts of all training data. Except in Section~\ref{sec:unseen}, the test sets are random splits, even when the public pool is split by machine: 80--84\% of test records come from the private clients' machines. The evaluation on unseen source hosts covers TON-IoT and Bot-IoT and holds out one attacker per split, so it cannot separate host shift from attack-family shift. Source addresses are not physical devices. The tasks are binary; multiclass and unseen-attack detection may favor self-supervised representations. The balanced test sets were reweighted to a 1\% attack rate by subsampling rather than drawn from deployment traffic, \rev{and thresholds were calibrated on half of each benchmark's test set, which shares its distribution with the evaluation half; a deployment would calibrate on its own traffic. The guarantee is record-level and does not protect a host or device that contributes many flows (Section~\ref{sec:threat}).} Membership-inference and other empirical privacy attacks were not run; with the guarantee of Proposition~\ref{prop:dp} they are not needed to support it, but stronger attacks~\cite{carlini2022membership} would quantify the empirical risk at $\varepsilon=3$. Ten clients with Dirichlet label skew is a simulation; \rev{the conclusions held with up to 50 clients, lower and full participation and feature-distribution skew (Table~\ref{tab:sensitivity}), but} real deployments differ further, and their traffic changes over time, a problem that adaptive detectors address~\cite{arjdal2025adaptive}. Costs were measured on a workstation, not on IoT hardware. Finally, we compare pretraining strategies under weight-level DP-SGD only; other mechanisms, such as activation-level DP in federated split learning~\cite{arjdal2026activation}, are outside the scope of this comparison.
 
 \section{Conclusions}
 

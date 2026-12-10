@@ -87,3 +87,13 @@ def test_tuning_and_ssl_claims():
     cal = [r["f1_T_ruleF"]["diff"] for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3") for r in s[k]["rows"]]
     assert round(min(cal), 3) == -0.028 and round(max(cal), 3) == 0.005
     assert all(s[k]["verdict"] == "CONFIRMED" for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3"))
+
+
+def test_sensitivity_claims():
+    rows = [r for r in load("sensitivity.json") if "value" not in r]
+    assert all(r["value"] == 0.0 for r in load("sensitivity.json") if "value" in r)
+    assert round(min(r["d_init"]["diff"] for r in rows), 3) == 0.015 and round(max(r["d_init"]["diff"] for r in rows), 3) == 0.162
+    assert max(abs(r["d_private"]["diff"]) for r in rows) < 0.0015 and all(r["d_private"]["p"] >= 0.05 for r in rows)
+    k50 = {r["dataset"]: r for r in rows if r["config"] == "K50"}
+    assert round(k50["edgeiiot"]["scratch"], 3) == 0.748 and round(k50["edgeiiot"]["pub"], 3) == 0.910
+    assert all(5.5 < r["sigma"] < 6.5 for r in k50.values())
