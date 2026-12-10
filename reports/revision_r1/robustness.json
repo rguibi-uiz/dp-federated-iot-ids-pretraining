@@ -1,0 +1,92 @@
+[
+ {
+  "family": "Public vs.\\ scratch (Table~\\ref{tab:public})",
+  "tests": 14,
+  "significant": 14,
+  "wilcoxon_agree": 14,
+  "bootstrap_agree": 14,
+  "bootstrap_only": 0,
+  "note": ""
+ },
+ {
+  "family": "Other machines vs.\\ public only and scratch (Table~\\ref{tab:srcip})",
+  "tests": 12,
+  "significant": 9,
+  "wilcoxon_agree": 9,
+  "bootstrap_agree": 9,
+  "bootstrap_only": 3,
+  "note": ""
+ },
+ {
+  "family": "Warm-up vs.\\ FedAvg+DP, $\\sigma=1$ (Table~\\ref{tab:warmupcal})",
+  "tests": 9,
+  "significant": 5,
+  "wilcoxon_agree": 5,
+  "bootstrap_agree": 5,
+  "bootstrap_only": 1,
+  "note": ""
+ },
+ {
+  "family": "Warm-up vs.\\ FedAvg+DP, $\\varepsilon=8$ (Table~\\ref{tab:warmupcal})",
+  "tests": 9,
+  "significant": 5,
+  "wilcoxon_agree": 5,
+  "bootstrap_agree": 5,
+  "bootstrap_only": 0,
+  "note": ""
+ },
+ {
+  "family": "Warm-up vs.\\ FedAvg+DP, $\\varepsilon=3$ (Table~\\ref{tab:warmupcal})",
+  "tests": 9,
+  "significant": 4,
+  "wilcoxon_agree": 4,
+  "bootstrap_agree": 4,
+  "bootstrap_only": 1,
+  "note": ""
+ },
+ {
+  "family": "Self-supervised vs.\\ FedAvg+DP, $\\varepsilon=8$ (Table~\\ref{tab:ssleps})",
+  "tests": 18,
+  "significant": 10,
+  "wilcoxon_agree": 10,
+  "bootstrap_agree": 10,
+  "bootstrap_only": 3,
+  "note": ""
+ },
+ {
+  "family": "Self-supervised vs.\\ FedAvg+DP, $\\varepsilon=3$ (Table~\\ref{tab:ssleps})",
+  "tests": 18,
+  "significant": 8,
+  "wilcoxon_agree": 8,
+  "bootstrap_agree": 8,
+  "bootstrap_only": 3,
+  "note": ""
+ },
+ {
+  "family": "Tuned: public vs.\\ scratch (Table~\\ref{tab:tuning})",
+  "tests": 14,
+  "significant": 14,
+  "wilcoxon_agree": 14,
+  "bootstrap_agree": 14,
+  "bootstrap_only": 0,
+  "note": ""
+ },
+ {
+  "family": "Tuned: public vs.\\ public only (Table~\\ref{tab:tuning})",
+  "tests": 14,
+  "significant": 1,
+  "wilcoxon_agree": 1,
+  "bootstrap_agree": 1,
+  "bootstrap_only": 3,
+  "note": ""
+ },
+ {
+  "family": "External public data (Table~\\ref{tab:external})",
+  "tests": 16,
+  "significant": 10,
+  "wilcoxon_agree": 10,
+  "bootstrap_agree": 10,
+  "bootstrap_only": 1,
+  "note": ""
+ }
+]

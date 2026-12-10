@@ -13,6 +13,10 @@ R = "reports/revision_r1"
 
 
 def write(name, body):
+    """Typeset negative numbers with a true minus sign and print negative zeros as zero."""
+    import re
+    body = re.sub(r"[-+](0\.0+)(?!\d*[1-9])", r"\1", body)
+    body = re.sub(r"(?<![\w\\$\]-])-(?=\d)", "$-$", body)
     os.makedirs(OUT, exist_ok=True)
     open(f"{OUT}/{name}.tex", "w").write(body)
 
@@ -157,6 +161,15 @@ def external_table():
     write("tab_external", "\n".join(rows) + "\n")
 
 
+def robustness_table():
+    src = f"{R}/robustness.json"
+    if not os.path.exists(src):
+        return pending("tab_robustness", 6)
+    rows = [f"{r['family']} & {r['tests']} & {r['significant']} & {r['wilcoxon_agree']} & {r['bootstrap_agree']} & {r['bootstrap_only']} \\\\"
+            for r in json.load(open(src))]
+    write("tab_robustness", "\n".join(rows) + "\n")
+
+
 def values():
     """Numbers quoted in the revised text."""
     v = {}
@@ -187,4 +200,5 @@ if __name__ == "__main__":
     tuning_table()
     sensitivity_table()
     external_table()
+    robustness_table()
     print(json.dumps(values(), indent=1))

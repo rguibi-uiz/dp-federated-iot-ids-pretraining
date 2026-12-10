@@ -123,3 +123,13 @@ def test_abstract_ranges():
     op = [r for r in load("operational_calibrated.json") if r["source"] != "machine_disjoint" and r["method"] in ("DP scratch", "Public + DP")]
     p = [r["P"]["prec_at_1pct"] for r in op]
     assert (round(min(p), 2), round(max(p), 2)) == (0.19, 0.64)
+
+
+def test_review_fix_claims():
+    t = [r for r in load("operational_calibrated.json") if r["source"] != "machine_disjoint"]
+    assert round(max(r[k]["prec_at_01pct"] for r in t for k in ("0.5", "F", "P")), 2) == 0.23
+    sc = {(r["setting"], r["method"]): r for r in t}
+    assert round(sc[("botiot", "DP scratch")]["P"]["prec_at_1pct"], 2) == 0.39 and round(sc[("botiot", "Public + DP")]["P"]["prec_at_1pct"], 2) == 0.52
+    rob = load("robustness.json")
+    assert all(r["wilcoxon_agree"] == r["significant"] == r["bootstrap_agree"] for r in rob)
+    assert sum(r["bootstrap_only"] for r in rob) == 15
