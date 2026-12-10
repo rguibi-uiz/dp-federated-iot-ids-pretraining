@@ -506,6 +506,29 @@ In practice, public traces come from other networks. We therefore built the publ
 \caption{Public pool from other source machines, $\varepsilon=3$, corrected preprocessing: test AUC (mean and 95\% confidence interval over 10 seeds). Note the different vertical scales.\label{fig:srcip}}
 \end{figure}
 
+\begin{revblock}
+\subsection{Public Data from Another Dataset}\label{sec:external}
+The public pools above come from the same benchmark as the private data, even when they are drawn from other machines: they share the testbed and the capture. To test public data from a genuinely different source, we use the NetFlow versions of ToN-IoT and BoT-IoT released by the University of Queensland~\cite{sarhan2022standard,luay2025temporal}, which describe the traffic of two different testbeds with the same NetFlow features (46 after removing addresses, ports, timestamps and the DNS transaction identifier). One dataset provides the private clients and the test set; a public pool of 5\% or 20\% of the private training size is drawn from the other. Cleaning follows Section~\ref{sec:leakage}, and preprocessing is fitted on the public pool. NF-BoT-IoT has few distinct benign flows, so its balanced private set has 20{,}928 records instead of 50{,}000. As a reference, the public pool is also drawn from the private dataset itself. The external comparisons form one pre-declared Holm family of 16 (Table~\ref{tab:external}).
+
+The results reverse the pattern of in-distribution public data. A model trained on the other dataset transfers poorly (AUC 0.58--0.76), and federated private training adds 0.23--0.31 AUC to it, significantly in all eight comparisons. As an initialization, however, external public data barely help: public pretraining improves on DP from scratch in only two of eight comparisons, by $+0.012$ (NF-ToN-IoT, 5\% pool, $\varepsilon=3$) and $+0.002$ (NF-BoT-IoT, 20\% pool, $\varepsilon=8$). With a public pool from the private dataset itself, the earlier picture returns: public pretraining improves on DP from scratch by 0.006--0.062 AUC, and the public model alone is as good as public + DP (differences from $-0.006$ to $+0.002$). Private training therefore adds little only when the public data come from the same capture as the private data; with public data from another network, the private clients carry the information and public pretraining contributes little.
+\end{revblock}
+
+\begin{table}[H]
+\caption{\rev{Public data from another dataset (NetFlow versions of ToN-IoT and BoT-IoT; seeds 700--709). Test AUC at $\varepsilon=3$ (mean over seeds) and paired differences at $\varepsilon=3$ and $\varepsilon=8$: $\Delta_{\mathrm{init}}$ = Public + DP $-$ Scratch, $\Delta_{\mathrm{private}}$ = Public + DP $-$ Public only. External rows: Holm-adjusted $p$ over the pre-declared family of 16; same-dataset rows: descriptive reference.}\label{tab:external}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\scriptsize
+\begin{tabularx}{\fulllength}{l>{\raggedright\arraybackslash}p{2.4cm}cccccYYYY}
+\toprule
+& & & \multicolumn{4}{c}{\textbf{AUC,} $\boldsymbol{\varepsilon=3}$} & \multicolumn{2}{c}{$\boldsymbol{\varepsilon=3}$} & \multicolumn{2}{c}{$\boldsymbol{\varepsilon=8}$} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+\textbf{Private} & \textbf{Public pool} & \textbf{Size} & \textbf{Public only} & \textbf{Scratch} & \textbf{Public + DP} & \textbf{Non-priv.} & $\Delta_{\mathrm{init}}$ & $\Delta_{\mathrm{private}}$ & $\Delta_{\mathrm{init}}$ & $\Delta_{\mathrm{private}}$ \\
+\midrule
+\tabinput{tables/tab_external.tex}
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
 \subsection{\rev{Sensitivity to the Federated Setting}}
 On Edge-IIoTset with a random 5\% public pool at $\varepsilon=3$ (exploratory; Table~\ref{tab:alpha}), the conclusions hold for Dirichlet $\alpha\in\{0.1,0.5,1.0\}$: public pretraining improves on DP from scratch ($+0.018$ to $+0.030$) and differs from the public model alone by $-0.001$ to $+0.001$ (descriptive; no equivalence test). Stronger heterogeneity hurts DP from scratch most and makes it less stable. The noise multiplier needed for $\varepsilon=3$ changes with the client sizes (from 1.88 to 3.00), so it is re-calibrated for every partition.
 

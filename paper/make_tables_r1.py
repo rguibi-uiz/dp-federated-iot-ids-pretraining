@@ -133,6 +133,30 @@ def sensitivity_table():
     write("tab_sensitivity", "\n".join(rows) + "\n")
 
 
+def external_table():
+    src = f"{R}/external.json"
+    if not os.path.exists(src):
+        return pending("tab_external", 10)
+    nm = {"nf_toniot_v3": "NF-ToN-IoT", "nf_botiot_v3": "NF-BoT-IoT"}
+    rows = []
+    order = ["d1_ton_from_bot_0.05", "d1_ton_from_bot_0.2", "ref_ton_self_0.05", "ref_ton_self_0.2",
+             "d2_bot_from_ton_0.05", "d2_bot_from_ton_0.2", "ref_bot_self_0.05", "ref_bot_self_0.2"]
+    R_ = {r["setting"]: r for r in json.load(open(src))}
+    for i, st in enumerate(order):
+        r = R_[st]
+        if i == 4:
+            rows.append("\\midrule")
+        src_name = nm[r["public"]] + " (external)" if r["external"] else "same dataset"
+        def cell(k):
+            t = r[k]
+            return f"{t['diff']:+.4f} ({pf(t['p_holm'])})" if r["external"] else f"{t['diff']:+.4f}"
+        a = r["auc"]
+        rows.append(f"{nm[r['private']] if i % 4 == 0 else ''} & {src_name}, {int(r['frac'] * 100)}\\% & {r['n_public']:,} & {a['public_only']:.4f} & "
+                    f"{a['scratch_eps3']:.4f} & {a['pub_sup_eps3']:.4f} & {a['fedavg']:.4f} & {cell('d_init_eps3')} & {cell('d_private_eps3')} & "
+                    f"{cell('d_init_eps8')} & {cell('d_private_eps8')} \\\\")
+    write("tab_external", "\n".join(rows) + "\n")
+
+
 def values():
     """Numbers quoted in the revised text."""
     v = {}
@@ -162,4 +186,5 @@ if __name__ == "__main__":
     ssl_tables()
     tuning_table()
     sensitivity_table()
+    external_table()
     print(json.dumps(values(), indent=1))

@@ -97,3 +97,20 @@ def test_sensitivity_claims():
     k50 = {r["dataset"]: r for r in rows if r["config"] == "K50"}
     assert round(k50["edgeiiot"]["scratch"], 3) == 0.748 and round(k50["edgeiiot"]["pub"], 3) == 0.910
     assert all(5.5 < r["sigma"] < 6.5 for r in k50.values())
+
+
+def test_external_claims():
+    rows = load("external.json")
+    ext = [r for r in rows if r["external"]]
+    ref = [r for r in rows if not r["external"]]
+    assert round(min(r["auc"]["public_only"] for r in ext), 2) == 0.58 and round(max(r["auc"]["public_only"] for r in ext), 2) == 0.76
+    dp = [r[k] for r in ext for k in ("d_private_eps3", "d_private_eps8")]
+    assert all(t["p_holm"] < 0.05 and t["diff"] > 0 for t in dp)
+    assert round(min(t["diff"] for t in dp), 2) == 0.23 and round(max(t["diff"] for t in dp), 2) == 0.31
+    di = [(r["setting"], k, r[k]) for r in ext for k in ("d_init_eps3", "d_init_eps8")]
+    sig = sorted((s, k, round(t["diff"], 3)) for s, k, t in di if t["p_holm"] < 0.05)
+    assert sig == [("d1_ton_from_bot_0.05", "d_init_eps3", 0.012), ("d2_bot_from_ton_0.2", "d_init_eps8", 0.002)]
+    ri = [r[k]["diff"] for r in ref for k in ("d_init_eps3", "d_init_eps8")]
+    rp = [r[k]["diff"] for r in ref for k in ("d_private_eps3", "d_private_eps8")]
+    assert (round(min(ri), 3), round(max(ri), 3)) == (0.006, 0.062)
+    assert (round(min(rp), 3), round(max(rp), 3)) == (-0.006, 0.002)
