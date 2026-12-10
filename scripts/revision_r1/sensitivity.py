@@ -28,7 +28,7 @@ ARMS = ("scratch", "pub_sup")
 CONFIGS = {
     "base": (10, 200, 0.6, "label", 0.5),
     "K20": (20, 200, 0.6, "label", 0.5),
-    "K50": (50, 100, 0.6, "label", 0.5),
+    "K50": (50, 50, 0.6, "label", 0.5),   # deviation: min 100 infeasible for 8 of 20 (dataset, seed) pairs; 50 for all seeds
     "part0.3": (10, 200, 0.3, "label", 0.5),
     "part1.0": (10, 200, 1.0, "label", 0.5),
     "feat0.1": (10, 200, 0.6, "feature", 0.1),
@@ -105,6 +105,13 @@ def run(job):
     return f"{job['out']}: auc={res['auc']:.4f} sigma={res['sigma']:.2f} ({res['runtime_s']:.0f}s)"
 
 
+def safe_run(job):
+    try:
+        return run(job)
+    except Exception as e:   # a failed job is logged and reported, never silently dropped
+        return f"FAILED {job['out']}: {type(e).__name__}: {e}"
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--workers", type=int, default=14)
@@ -112,5 +119,5 @@ if __name__ == "__main__":
     todo = list(jobs())
     print(f"{len(todo)} jobs", flush=True)
     with Pool(a.workers) as pool:
-        for line in pool.imap_unordered(run, todo):
+        for line in pool.imap_unordered(safe_run, todo):
             print(line, flush=True)
