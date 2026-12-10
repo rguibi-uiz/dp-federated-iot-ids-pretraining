@@ -9,7 +9,8 @@
 \usepackage{xr}
 \externaldocument{main}
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
-\newenvironment{comment}{\par\medskip\begingroup\color{black!70}\itshape\noindent\textbf{Comment.}~}{\endgroup\par}
+\newcounter{rev}\newcounter{cmt}[rev]
+\newenvironment{comment}{\par\medskip\stepcounter{cmt}\begingroup\color{black!70}\itshape\noindent\textbf{Comment \arabic{rev}.\arabic{cmt}.}~}{\endgroup\par}
 \newenvironment{reply}{\par\noindent\textbf{Response.}~}{\par}
 \newcommand{\changes}[1]{\par\noindent\textbf{Changes in the manuscript.}~#1\par}
 \pagestyle{plain}
@@ -25,29 +26,29 @@ Dear Editor, dear Reviewers,
 
 We thank both reviewers for their careful and constructive reports. Their comments led to new experiments that changed several of our conclusions, and we believe the manuscript is substantially stronger as a result. Below we answer every comment point by point. In the revised manuscript, all new or changed text is shown in \textcolor{blue}{blue}; section, table and figure numbers in this letter refer to the revised manuscript.
 
-\textbf{How the new experiments were run.} Before running any new experiment, we wrote a plan of all revision experiments, with their seeds, metrics, multiplicity families and decision rules, and committed it to the study's version-controlled repository (commit \texttt{0991dd7}, 3 December 2026, 13:31 UTC). The new results are reported whatever their outcome. Where the plan could not be followed exactly, we say so below (``Deviations'').
+\textbf{How the new experiments were run.} Before running any new experiment, we wrote a plan of all revision experiments, with their seeds, metrics, multiplicity families and decision rules, and committed it to the study's version-controlled repository (commit \texttt{0991dd7}, 3 December 2026, 13:31 UTC). The new results are reported regardless of their outcome. Where the plan could not be followed exactly, we say so below (``Deviations'').
 
 \textbf{Summary of the main changes.}
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item Self-supervised pretraining repeated at $\varepsilon=8$ and $\varepsilon=3$ and extended with SCARF (Section~\ref{sec:ssl_eps}, Table~\ref{tab:ssleps}). The answer to RQ1 is no longer uniformly negative: contrastive pretraining improves AUC on TON-IoT at these levels, but not on the other two datasets.
-\item Decision thresholds calibrated on held-out data (Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal}). The confirmed F1 gain of the contrastive warm-up disappears once the threshold is calibrated, and alert precision at a 1\% attack rate rises substantially under a 1\% false-alarm budget, although most alerts remain false.
+\item Decision thresholds calibrated on held-out data (Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal}). The confirmed F1 gain of the contrastive warm-up disappears once the threshold is calibrated, and alert precision at a 1\% attack rate rises substantially under a 1\% false-alarm budget, although on Edge-IIoTset and TON-IoT most alerts remain false.
 \item DP-SGD hyperparameters tuned on public data only for every compared method (Table~\ref{tab:tuning}). Public pretraining still beats DP from scratch in all 14 comparisons, with a smaller margin.
 \item A cross-dataset test with genuinely external public data (NetFlow versions of ToN-IoT and BoT-IoT; Section~\ref{sec:external}).
 \item Sensitivity to the number of clients, participation rate and feature-distribution skew (Table~\ref{tab:sensitivity}); more replicates for unseen hosts; the meaning of the guarantee for a host and an exploratory client-level DP run.
-\item Wilcoxon tests, a hierarchical bootstrap over seeds and test records, and the commit hash and date of every plan (Table~\ref{tab:protocol}).
+\item Wilcoxon tests and a hierarchical bootstrap over seeds and test records for every pre-declared family (Appendix~\ref{app:robustness}), and the commit hash and date of every plan, including the revision plan (Table~\ref{tab:protocol}).
 \item The introduction, related work and abstract rewritten; the history of our corrections moved to Appendix~\ref{app:corrections}.
 \end{itemize}
 
 %=====================================================================
-\section*{Reviewer 1}
+\section*{Reviewer 1}\stepcounter{rev}
 
 \begin{comment}
 The study states that all methods share one DP-SGD setting and no tuning is reported. Please tune them on the public pool, which costs no privacy, for both DP from scratch and Public + DP, and report $\Delta_{\mathrm{init}}$ against the tuned baseline.
 \end{comment}
 \begin{reply}
-We agree that an untuned baseline could inflate the benefit of public pretraining. For each of the 14 settings of the public-pretraining family and for each method separately, we tuned the learning rate ($3\times10^{-4}$, $10^{-3}$, $3\times10^{-3}$) and the clipping norm (0.25, 1, 4) on public data only: federated DP-SGD on proxy clients built from 80\% of the public pool, evaluated on the remaining 20\%, over three tuning seeds never used elsewhere. No private or test record was used, so the tuning costs no privacy budget. We then re-ran the pre-declared family on the private clients with the selected settings.
+We agree that an untuned baseline could inflate the benefit of public pretraining. For each of the 14 settings of the public-pretraining family and for each method separately, we tuned the learning rate ($3\times10^{-4}$, $10^{-3}$, $3\times10^{-3}$) and the clipping norm (0.25, 1, 4) on public data only: federated DP-SGD on proxy clients built from 80\% of the public pool, evaluated on the remaining 20\%, over three tuning seeds never used elsewhere. No private or test record was used, so the tuning costs no privacy budget. We then re-ran the pre-declared family on the private clients with the selected settings. Only the learning rate and the clipping norm were tuned; the number of rounds, the local epochs and the batch size are fixed by the protocol and the privacy accounting.
 
-Tuning helps DP from scratch more than public + DP (it always selects the largest learning rate for DP from scratch), so the advantage of public pretraining shrinks, for example from $+0.023$ to $+0.011$ AUC on Edge-IIoTset with a 5\% public pool at $\varepsilon=3$. It remains significant in all 14 comparisons after Holm correction, and the pre-declared main claim is confirmed again. The comparison with the public model alone is unchanged: no significant gain on random public pools.
+Tuning helps DP from scratch more than public + DP (it always selects the largest learning rate for DP from scratch), so the advantage of public pretraining shrinks, for example from $+0.023$ to $+0.011$ AUC on Edge-IIoTset with a 5\% public pool at $\varepsilon=3$. It remains significant in all 14 comparisons after Holm correction, and the pre-declared main claim is confirmed again. The comparison with the public model alone is unchanged: no significant gain on random public pools, and one small significant loss (Edge-IIoTset, 20\% pool, $\varepsilon=8$, $-0.006$).
 \end{reply}
 \changes{Section~\ref{sec:method} (``Privacy levels and hyperparameters''); new Table~\ref{tab:tuning} and its discussion in Section~\ref{sec:public}.}
 
@@ -55,7 +56,7 @@ Tuning helps DP from scratch more than public + DP (it always selects the larges
 With $\sigma=1$ these runs are at $\varepsilon\approx20$--36 [\ldots] Please repeat the main comparison and the warm-up test of Table~7 with $\sigma$ calibrated to $\varepsilon=8$, or limit the RQ1 claims in the abstract and conclusions to $\varepsilon$ above 20.
 \end{comment}
 \begin{reply}
-We repeated both, at $\varepsilon=8$ (primary) and $\varepsilon=3$ (secondary), with $\sigma$ calibrated per run, and added a third self-supervised objective (SCARF, see Reviewer~2, comment~5). The reviewer's expectation is partly borne out. On TON-IoT, contrastive pretraining now improves AUC significantly (at $\varepsilon=8$: $+0.030$ every round and $+0.027$ with warm-up; at $\varepsilon=3$: $+0.035$ with warm-up, Holm over 18 comparisons), and on Bot-IoT SCARF with warm-up gains $+0.005$ at $\varepsilon=8$. On Edge-IIoTset no variant gains and most lose. The pre-declared rule (a significant gain on at least two of three datasets) is therefore not met at either level, but the claim that self-supervised pretraining ``never'' improved AUC no longer holds, and we have removed it. We now write that its effect depends on the dataset more than on the privacy level. The warm-up test of Table~\ref{tab:confirm} gives the same verdict as before at both privacy levels: an F1 gain at the default threshold on TON-IoT and Bot-IoT and an AUC loss on Edge-IIoTset.
+We repeated both, at $\varepsilon=8$ (primary) and $\varepsilon=3$ (secondary), with $\sigma$ calibrated per run, and added a third self-supervised objective (SCARF, see Comment~2.5). The reviewer's expectation is partly borne out. On TON-IoT, contrastive pretraining now improves AUC significantly (at $\varepsilon=8$: $+0.030$ every round and $+0.027$ with warm-up; at $\varepsilon=3$: $+0.035$ with warm-up, Holm over 18 comparisons), and on Bot-IoT SCARF with warm-up gains $+0.005$ at $\varepsilon=8$. On Edge-IIoTset no variant gains and most lose. The pre-declared rule (a significant gain on at least two of three datasets) is therefore not met at either level, but the statement that self-supervised pretraining ``never'' improved AUC no longer holds, and we have removed it. We now write that its effect depends on the dataset more than on the privacy level. The warm-up test (Table~\ref{tab:warmupcal}) gives the same verdict as before at both privacy levels: an F1 gain at the default threshold on TON-IoT and Bot-IoT and an AUC loss on Edge-IIoTset.
 \end{reply}
 \changes{New Section~\ref{sec:ssl_eps} and Table~\ref{tab:ssleps}; Table~\ref{tab:warmupcal}; Discussion (RQ1), abstract and conclusions revised accordingly.}
 
@@ -65,9 +66,9 @@ The confirmed F1 gain of the warm-up and the alert precision below 0.2 in the ab
 \begin{reply}
 This comment changed two of our conclusions. Each test set is now split once, stratified by class, into a calibration half and an evaluation half (split fixed and committed before any threshold was computed). Per run, the threshold is chosen on the calibration half by one of two pre-declared rules, maximum F1 (rule F) or the highest recall at a false-positive rate of at most 1\% (rule P, an alert budget), and every calibrated metric is reported on the evaluation half.
 
-\emph{Table~7 (warm-up).} With a calibrated threshold, the F1 gain of the warm-up disappears at every privacy level: the differences lie between $-0.028$ and $+0.005$, and on TON-IoT they are significantly negative. The confirmed effect was therefore entirely an operating-point effect, as our original text suspected; we now state this as a result.
+\emph{Original Table~7, warm-up (now Tables~\ref{tab:confirm} and~\ref{tab:warmupcal}).} With a calibrated threshold, the F1 gain of the warm-up disappears at every privacy level: the differences lie between $-0.028$ and $+0.005$, and on TON-IoT they are significantly negative. The confirmed effect was therefore an operating-point effect, and we now state this as a result.
 
-\emph{Table~13 (operational metrics).} A 1\% false-alarm budget (rule P) changes the operating point substantially: on Edge-IIoTset with a random public pool, the false-positive rate of public + DP falls from 0.120 to 0.007 and its precision at a 1\% attack rate rises from 0.085 to 0.50, at the cost of recall (0.74 to 0.63). Across settings, the private models reach a precision of 0.27--0.50 on Edge-IIoTset, 0.19--0.29 on TON-IoT and 0.39--0.64 on Bot-IoT. The statement ``below 0.2'' in the abstract held only for the fixed threshold and has been replaced. We cite Tantaroudas et al.\ where we discuss threshold selection and alert fatigue.
+\emph{Original Table~13, operational metrics (now Tables~\ref{tab:operational} and~\ref{tab:operationalcal}).} A 1\% false-alarm budget (rule P) changes the operating point substantially: on Edge-IIoTset with a random public pool, the false-positive rate of public + DP falls from 0.120 to 0.007 and its precision at a 1\% attack rate rises from 0.085 to 0.50, at the cost of recall (0.74 to 0.63). Across settings, the private models reach a precision of 0.27--0.50 on Edge-IIoTset, 0.19--0.29 on TON-IoT and 0.39--0.64 on Bot-IoT. The statement ``below 0.2'' in the abstract held only for the fixed threshold and has been replaced. We cite Tantaroudas et al.\ where we discuss threshold selection and alert fatigue.
 \end{reply}
 \changes{Section~\ref{sec:method} (Metrics); new Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal} with their discussion in Sections~\ref{sec:contrastive_confirm} and~\ref{sec:operational}; abstract and conclusions.}
 
@@ -77,7 +78,7 @@ The public pool is a random or per-host slice of the same benchmark [\ldots] Ple
 \begin{reply}
 We agree, and we ran the cross-dataset experiment rather than restricting the claims. We used the NetFlow versions of ToN-IoT and BoT-IoT from the University of Queensland, which describe two different testbeds with the same flow features. One dataset provides the private clients and the test set; a public pool of 5\% or 20\% of the private training size is drawn from the other, in both directions. As a reference, the public pool is also drawn from the private dataset itself. The plan named the NetFlow-v2 versions; we used the v3 release of the same datasets (see Deviations). The external comparisons form one pre-declared Holm family of 16.
 
-The result confirms the reviewer's reasoning and changes how we state RQ2. With external public data, the public model alone transfers poorly (AUC 0.58--0.76), and federated private training adds 0.23--0.31 AUC to it, significantly in all eight comparisons. As an initialization, however, external public data barely help: public pretraining beats DP from scratch in only two of eight comparisons ($+0.012$ and $+0.002$). With the public pool drawn from the same dataset, the earlier pattern returns (public pretraining beats DP from scratch by 0.006--0.062 AUC, and the public model alone matches public + DP). Our conclusion that private training adds little over the public model therefore holds only for public data from the same capture, and we now say so in the abstract, the discussion of RQ2 and the conclusions. With public data from another network, the private clients carry the information, and public pretraining contributes little.
+The result confirms the reviewer's reasoning and changes how we state RQ2. With external public data, the public model alone transfers poorly (AUC 0.58--0.76), and federated private training adds 0.23--0.31 AUC to it, significantly in all eight comparisons. As an initialization, however, external public data barely help: public pretraining beats DP from scratch in only two of eight comparisons ($+0.012$ and $+0.002$). With the public pool drawn from the same dataset, the earlier pattern returns (public pretraining beats DP from scratch by 0.006--0.062 AUC, and the public model alone matches public + DP). Our conclusion that private training adds little over the public model therefore holds only for a random public pool from the same capture, and we now say so in the abstract, the discussion of RQ2 and the conclusions. With public data from another network, the private clients carry the information, and public pretraining contributes little.
 \end{reply}
 \changes{New Section~\ref{sec:external} and Table~\ref{tab:external}; Discussion (RQ2), abstract and conclusions.}
 
@@ -93,20 +94,20 @@ We added this discussion to the threat model. We counted the training flows per 
 Each dataset is split once [\ldots] Please add a Wilcoxon signed-rank test and a bootstrap over test records for the confirmatory comparisons, and give the commit hash and date of each plan in Table~5.
 \end{comment}
 \begin{reply}
-We now report, for the confirmatory comparisons, Wilcoxon signed-rank tests and a hierarchical bootstrap (2000 replicates) that resamples seeds and, independently, test records stratified by class, so the intervals include test-set sampling variance. In every new comparison, the bootstrap interval agrees in sign with every significant paired test. In one case it is less conservative: on TON-IoT at $\sigma=1$, the bootstrap interval of the warm-up's $\Delta$AUC excludes zero while the Holm-corrected test does not ($p=0.104$); we report this and do not count it as a gain. Table~\ref{tab:protocol} now gives the commit hash and date (UTC) of each plan, and lists the pre-declared unseen-host evaluation, which was previously described only in the text. The dated commit history of the repository, which records when each plan was committed, is available to the editor and reviewers on request.
+For every pre-declared family whose runs stored per-record scores, we now report Wilcoxon signed-rank tests and a hierarchical bootstrap (2000 replicates) that resamples seeds and, independently, test records stratified by class, so the intervals include test-set sampling variance (new Appendix~\ref{app:robustness}, Table~\ref{tab:robustness}; bootstrap intervals are also shown in Table~\ref{tab:warmupcal}, and all per-comparison values are in File~S1). In all ten families, every significant paired $t$-test is also significant by the Wilcoxon test and has a bootstrap interval that excludes zero with the same sign. The bootstrap, which is not corrected for multiplicity, also excludes zero in 15 comparisons that are not significant after Holm correction (for example the warm-up's $\Delta$AUC on TON-IoT at $\sigma=1$); we report these and do not count them as effects. Table~\ref{tab:protocol} now gives the commit hash and date (UTC) of each plan, lists the pre-declared unseen-host evaluation, which was previously described only in the text, and adds the families of the revision plan. The dated commit history of the repository, which records when each plan was committed, is available to the editor and reviewers on request.
 \end{reply}
-\changes{Section~\ref{sec:method} (Statistics); Tables~\ref{tab:protocol}, \ref{tab:warmupcal}, \ref{tab:tuning}.}
+\changes{Section~\ref{sec:method} (Statistics); Table~\ref{tab:protocol}; Appendix~\ref{app:robustness} and Table~\ref{tab:robustness}.}
 
 \begin{comment}
 Please keep the abstract to the findings, keep the final procedure in Section 4 and move the history of the corrections (Sections 4.2--4.3, Appendices B--C) into one appendix, and replace the wording of ``don't'' and ``doesn't'' [\ldots]
 \end{comment}
 \begin{reply}
-Done. Section~\ref{sec:leakage} now describes only the final procedure, with one paragraph pointing to the new Appendix~\ref{app:corrections}, which collects the history of all three corrections and the two comparison tables (former Sections~4.2--4.3 and Appendices~B--C). The abstract now reports findings only, and contractions have been removed.
+We have made these changes. Section~\ref{sec:leakage} now describes only the final procedure, with one paragraph pointing to the new Appendix~\ref{app:corrections}, which collects the history of all three corrections and the two comparison tables (former Sections~4.2--4.3 and Appendices~B--C). The remaining references to the history in the results sections were reduced to pointers to this appendix. The abstract now reports findings only, and contractions have been removed.
 \end{reply}
 \changes{Section~\ref{sec:leakage}; Appendix~\ref{app:corrections}; abstract.}
 
 %=====================================================================
-\section*{Reviewer 2}
+\section*{Reviewer 2}\stepcounter{rev}
 
 \begin{comment}
 The abstract should include more specific quantitative findings or results obtained from the study.
@@ -114,6 +115,7 @@ The abstract should include more specific quantitative findings or results obtai
 \begin{reply}
 The abstract has been rewritten around the quantitative findings: the size of the AUC effects of each remedy, the effect of threshold calibration and the alert precision at a low attack rate.
 \end{reply}
+\changes{Abstract.}
 
 \begin{comment}
 The introduction should be restructured to follow the standard academic hierarchy (motivation, limitations, and contributions) [\ldots] supported by more extensive citations [\ldots] as well as statistical or quantitative data from sources such as international reports.
@@ -169,7 +171,7 @@ We doubled the seeds of the unseen-host evaluation (seeds 505--509 added to ever
 The use of a fixed decision threshold of 0.5 [\ldots] It is recommended to perform threshold calibration on an independent validation set and re-evaluate the Precision, Recall, F1, and false alarm rates.
 \end{comment}
 \begin{reply}
-Done; please see our response to Reviewer~1, comment~3. Precision, recall, F1 and false-alarm rates are reported for the fixed threshold and for two calibration rules in Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal}.
+We have done this; please see our response to Comment~1.3. Table~\ref{tab:warmupcal} reports F1 with a calibrated threshold, and Table~\ref{tab:operationalcal} reports the false-alarm rate, recall and precision at a 1\% attack rate for the fixed threshold and two calibration rules; precision, recall, F1 and false-alarm rates for every rule and setting are in File~S1.
 \end{reply}
 
 %=====================================================================
