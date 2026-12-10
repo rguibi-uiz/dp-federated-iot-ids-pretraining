@@ -16,3 +16,4 @@ paper/figures/*.png
 paper/main_reading.pdf
 outputs*/**/*_scores.npy
 results/
+data_netflow/
