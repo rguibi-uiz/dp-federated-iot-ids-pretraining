@@ -23,7 +23,9 @@ def test_abstract_operational_numbers():
     assert round(allmax["botiot"], 2) == 0.45                      # "reach at most 0.45" in Section 8
     t11 = scope["Table 11 settings (random 5%, other machines; eps 3)"]
     assert (round(t11["edgeiiot"], 2), round(t11["toniot"], 2)) == (0.08, 0.18)
-    assert "below 0.2 on Edge-IIoTset and TON-IoT and below 0.5 on Bot-IoT in all public-data settings" in TEX
+    # Revision R1 (R1.3): the abstract now reports calibrated thresholds (tests/test_revision_r1_claims.py); the
+    # fixed-threshold bound stays in Section 8 and must still hold for every public-data setting.
+    assert "private models stay below 0.2 on Edge-IIoTset and TON-IoT" in TEX
     assert "reach at most 0.45 on Bot-IoT" in TEX and "(at most 0.08 and 0.18)" in TEX
     assert "every private model" not in TEX
     e, n, b = max(prec("edgeiiot")), max(prec("toniot")), max(prec("botiot"))   # Table 11 (Monte Carlo) values

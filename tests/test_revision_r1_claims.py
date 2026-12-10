@@ -114,3 +114,12 @@ def test_external_claims():
     rp = [r[k]["diff"] for r in ref for k in ("d_private_eps3", "d_private_eps8")]
     assert (round(min(ri), 3), round(max(ri), 3)) == (0.006, 0.062)
     assert (round(min(rp), 3), round(max(rp), 3)) == (-0.006, 0.002)
+
+
+def test_abstract_ranges():
+    t = load("tuning_decision.json")
+    d = [r["d_init"]["diff"] for r in t["rows"]]
+    assert (round(min(d), 3), round(max(d), 3)) == (0.003, 0.024)
+    op = [r for r in load("operational_calibrated.json") if r["source"] != "machine_disjoint" and r["method"] in ("DP scratch", "Public + DP")]
+    p = [r["P"]["prec_at_1pct"] for r in op]
+    assert (round(min(p), 2), round(max(p), 2)) == (0.19, 0.64)
