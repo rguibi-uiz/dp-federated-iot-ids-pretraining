@@ -75,8 +75,11 @@ This comment changed two of our conclusions. Each test set is now split once, st
 The public pool is a random or per-host slice of the same benchmark [\ldots] Please add at least one cross-dataset run with a genuinely external public source, for example the NetFlow-v2 versions of ToN-IoT and BoT-IoT [\ldots] or restrict the RQ2 conclusions to public data from the same capture.
 \end{comment}
 \begin{reply}
-%%R14%%
+We agree, and we ran the cross-dataset experiment rather than restricting the claims. We used the NetFlow versions of ToN-IoT and BoT-IoT from the University of Queensland, which describe two different testbeds with the same flow features. One dataset provides the private clients and the test set; a public pool of 5\% or 20\% of the private training size is drawn from the other, in both directions. As a reference, the public pool is also drawn from the private dataset itself. The plan named the NetFlow-v2 versions; we used the v3 release of the same datasets (see Deviations). The external comparisons form one pre-declared Holm family of 16.
+
+The result confirms the reviewer's reasoning and changes how we state RQ2. With external public data, the public model alone transfers poorly (AUC 0.58--0.76), and federated private training adds 0.23--0.31 AUC to it, significantly in all eight comparisons. As an initialization, however, external public data barely help: public pretraining beats DP from scratch in only two of eight comparisons ($+0.012$ and $+0.002$). With the public pool drawn from the same dataset, the earlier pattern returns (public pretraining beats DP from scratch by 0.006--0.062 AUC, and the public model alone matches public + DP). Our conclusion that private training adds little over the public model therefore holds only for public data from the same capture, and we now say so in the abstract, the discussion of RQ2 and the conclusions. With public data from another network, the private clients carry the information, and public pretraining contributes little.
 \end{reply}
+\changes{New Section~\ref{sec:external} and Table~\ref{tab:external}; Discussion (RQ2), abstract and conclusions.}
 
 \begin{comment}
 The guarantee covers one flow [\ldots] Please discuss what the guarantee means for a host or device and, if feasible, add host-level or client-level accounting for one setting.
