@@ -44,6 +44,75 @@ def operational_calibrated():
     write("tab_operational_cal", "\n".join(rows) + "\n")
 
 
+def pf(p):
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def ssl_tables():
+    src = f"{R}/ssl_decision.json"
+    if not os.path.exists(src):
+        pending("tab_ssl_eps", 7); pending("tab_warmup_cal", 7); pending("tab_main_grid_scarf", 4)
+        return
+    import numpy as np
+    d = json.load(open(src))
+    # (1) main comparison at calibrated epsilon: mean AUC; marks from the pre-declared Holm families
+    order = ["Contrastive, every round", "Contrastive, warm-up 5", "Masked reconstr., every round",
+             "Masked reconstr., warm-up 5", "SCARF, every round", "SCARF, warm-up 5"]
+    cell = {}
+    for eps in (8, 3):
+        for r in d[f"main_eps{eps}"]["family"]:
+            t = r["test"]
+            mark = "$^{\\uparrow}$" if t["diff"] > 0 and t["p_holm"] < 0.05 else "$^{\\downarrow}$" if t["diff"] < 0 and t["p_holm"] < 0.05 else ""
+            cell[(eps, r["dataset"], r["variant"])] = f"{t['a']:.4f}{mark}"
+            cell[(eps, r["dataset"], "FedAvg+DP")] = f"{t['b']:.4f}"
+    rows = []
+    for name in ["FedAvg+DP"] + order:
+        rows.append(name + " & " + " & ".join(cell[(eps, ds, name)] for eps in (8, 3) for ds in ("edgeiiot", "toniot", "botiot")) + " \\\\")
+        if name == "FedAvg+DP":
+            rows.append("\\midrule")
+    write("tab_ssl_eps", "\n".join(rows) + "\n")
+    # (2) warm-up test: fixed-threshold F1, calibrated F1 (rule F, evaluation half), AUC
+    rows = []
+    for key, lab in (("sigma1", "$\\sigma=1$"), ("eps8", "$\\varepsilon=8$"), ("eps3", "$\\varepsilon=3$")):
+        for i, r in enumerate(d[f"warmup_{key}"]["rows"]):
+            f, c, a, b = r["f1"], r["f1_T_ruleF"], r["auc"], r["boot_auc"]
+            rows.append(f"{lab if i == 0 else ''} & {NAMES[r['dataset']]} & {r['eps']:.1f} & {f['diff']:+.3f} ({pf(f['p_holm'])}) & "
+                        f"{c['diff']:+.3f} ({pf(c['p_holm'])}) & {a['diff']:+.4f} ({pf(a['p_holm'])}) & [{b['lo']:+.4f}, {b['hi']:+.4f}] \\\\")
+        if key != "eps3":
+            rows.append("\\midrule")
+    write("tab_warmup_cal", "\n".join(rows) + "\n")
+    # (3) SCARF rows for Table 6 (sigma = 1, exploratory)
+    rows = []
+    for tag, name in (("fed_scarf_dp_s1", "SCARF + DP, every round$^{*}$"), ("fed_scarf_dp_w5_s1", "SCARF + DP, warm-up 5$^{*}$")):
+        cells = []
+        for ds in ("edgeiiot", "toniot", "botiot"):
+            v = [json.load(open(f"results/revision_r1/ssl/{ds}/lf0.2/{tag}/seed_{k}.json"))["auc"] for k in range(10)]
+            cells.append(f"{np.mean(v):.4f} $\\pm$ {np.std(v, ddof=1):.4f}")
+        rows.append(f"{name} & " + " & ".join(cells) + " \\\\")
+    write("tab_main_grid_scarf", "\n".join(rows) + "\n")
+
+
+def tuning_table():
+    src = f"{R}/tuning_decision.json"
+    if not os.path.exists(src):
+        return pending("tab_tuning", 9)
+    d = json.load(open(src))
+    lab = {"rand0.05": "random 5\\%", "rand0.2": "random 20\\%", "srcip0.2": "other machines"}
+    rows, last = [], None
+    for r in d["rows"]:
+        ds, pool = r["setting"].split("_")
+        first = last != r["setting"]
+        if last and first:
+            rows.append("\\midrule" if ds != last.split("_")[0] or True else "")
+        last = r["setting"]
+        name = f"{NAMES[ds]}, {lab[pool]}" if first else ""
+        lr = lambda x: f"{x[0]:g}/{x[1]:g}"
+        rows.append(f"{name} & {r['eps']} & {lr(r['sel_scratch'])} & {lr(r['sel_pub'])} & {r['scratch_default']:.4f} / {r['scratch_tuned']:.4f} & "
+                    f"{r['pub_default']:.4f} / {r['pub_tuned']:.4f} & {r['public_only']:.4f} & "
+                    f"{r['d_init']['diff']:+.4f} ({pf(r['d_init']['p_holm'])}) & {r['d_private']['diff']:+.4f} ({pf(r['d_private']['p_holm'])}) \\\\")
+    write("tab_tuning", "\n".join(rows) + "\n")
+
+
 def values():
     """Numbers quoted in the revised text."""
     v = {}
@@ -70,4 +139,6 @@ def values():
 
 if __name__ == "__main__":
     operational_calibrated()
+    ssl_tables()
+    tuning_table()
     print(json.dumps(values(), indent=1))
