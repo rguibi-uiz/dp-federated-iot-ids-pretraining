@@ -150,7 +150,7 @@ def external_table():
         r = R_[st]
         if i == 4:
             rows.append("\\midrule")
-        src_name = nm[r["public"]] + " (external)" if r["external"] else "same dataset"
+        src_name = "other dataset" if r["external"] else "same dataset"
         def cell(k):
             t = r[k]
             return f"{t['diff']:+.4f} ({pf(t['p_holm'])})" if r["external"] else f"{t['diff']:+.4f}"

@@ -70,7 +70,8 @@ def test_confirmatory_table_and_explanation():
     for ds, fd, fp, ad, ap in (("toniot", "+0.070", "$<$0.001", "+0.008", "0.104"),
                                ("botiot", "+0.162", "$<$0.001", "-0.002", "0.586"),
                                ("edgeiiot", "+0.012", "0.453", "-0.023", "0.001")):
-        assert f"{fd} ({fp}) & {ad} ({ap})" in tab
+        tex = lambda x: x.replace("-", "$-$", 1) if x.startswith("-") else x   # revision R1: true minus signs in tables
+        assert f"{fd} ({fp}) & {tex(ad)} ({ap})" in tab
         assert f"{conf[(ds, 'f1')]['diff']:+.3f}" == fd and f"{conf[(ds, 'auc')]['diff']:+.3f}" == ad
     assert all("pr_auc" in r for ds in ("edgeiiot", "toniot", "botiot") for m in ("fed_cssl_dp_w5_s1", "fedavg_dp_s1")
                for r in runs("outputs", ds, 0.05, m, range(100, 130)))

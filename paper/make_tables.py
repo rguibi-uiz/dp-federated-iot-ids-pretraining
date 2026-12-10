@@ -38,6 +38,10 @@ def pfmt(p):
 
 
 def write(name, body):
+    """Revision R1: true minus signs and no signed zeros in every generated table (formatting only)."""
+    import re
+    body = re.sub(r"(?<![\w.])[-+](0\.0+)(?![\d]*[1-9])", r"\1", body)
+    body = re.sub(r"(?<![\w\\$\]-])-(?=\d)", "$-$", body)
     os.makedirs(OUT, exist_ok=True)
     open(f"{OUT}/{name}.tex", "w").write(body)
 
