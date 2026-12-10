@@ -36,7 +36,11 @@ OUT = "results/revision_r1/netflow"
 
 
 def load(name):
-    return np.load(f"{D}/{name}/X.npy"), np.load(f"{D}/{name}/y.npy")
+    """Non-finite values (617 infinite and 95 missing entries in NF-BoT-IoT-v3, none in NF-ToN-IoT-v3) are treated
+    as missing and imputed with the median fitted on the public pool, like every missing value in the study."""
+    X = np.load(f"{D}/{name}/X.npy")
+    X[~np.isfinite(X)] = np.nan
+    return X, np.load(f"{D}/{name}/y.npy")
 
 
 def private_split(name):
