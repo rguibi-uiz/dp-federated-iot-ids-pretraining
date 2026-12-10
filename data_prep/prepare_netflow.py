@@ -26,7 +26,7 @@ import pandas as pd
 DROP = ["IPV4_SRC_ADDR", "IPV4_DST_ADDR", "L4_SRC_PORT", "L4_DST_PORT", "FLOW_START_MILLISECONDS",
         "FLOW_END_MILLISECONDS", "DNS_QUERY_ID", "Attack"]
 POOL = 40_000          # per class: private set (25k per class) and public draws both come from this pool
-ATTACK_KEEP = 1 / 64   # share of attack feature-hash space retained before deduplication
+ATTACK_KEEP = 64      # default: 1 in 64 of the attack feature-hash space is retained before deduplication
 
 
 def main():
@@ -34,6 +34,8 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--csv", required=True)
     ap.add_argument("--chunk", type=int, default=2_000_000)
+    ap.add_argument("--attack-keep", type=int, default=ATTACK_KEEP,
+                    help="retain attack vectors whose feature hash %% K == 0 (1 = all; NF-ToN-IoT-v3 needs 1)")
     a = ap.parse_args()
     header = [c.strip() for c in pd.read_csv(a.csv, nrows=0).columns]
     feats = [c for c in header if c not in DROP + ["Label"]]
@@ -47,7 +49,7 @@ def main():
         h = pd.util.hash_pandas_object(pd.DataFrame(X), index=False).to_numpy()
         for c in (0, 1):
             n_rows[c] += int((y == c).sum())
-        keep_attack = (h % 64) == 0
+        keep_attack = (h % a.attack_keep) == 0
         sel = (y == 0) | keep_attack              # all benign; attacks whose feature hash is retained
         for row, hh, lab in zip(X[sel], h[sel], y[sel]):
             labels_by_hash.setdefault(int(hh), set()).add(int(lab))
@@ -55,7 +57,7 @@ def main():
         print(f"{sum(n_rows.values()):,} rows read; distinct benign {len(benign):,}, retained distinct attack {len(attack):,}", flush=True)
     ambiguous = {hh for hh, labs in labels_by_hash.items() if len(labs) > 1}
     # an ambiguous vector is removed only if both labels were observed within the retained hash space
-    amb_ret = {hh for hh in ambiguous if (hh % 64) == 0}
+    amb_ret = {hh for hh in ambiguous if (hh % a.attack_keep) == 0}
     ben = np.array([r for hh, r in benign.items() if hh not in amb_ret])
     att = np.array([r for hh, r in attack.items() if hh not in amb_ret])
     rng = np.random.default_rng(2026)
@@ -72,7 +74,7 @@ def main():
     json.dump(feats, open(os.path.join(out, "features.json"), "w"), indent=1)
     rep = dict(source=os.path.basename(a.csv), rows_benign=n_rows[0], rows_attack=n_rows[1],
                distinct_benign=len(benign), distinct_attack_retained=len(attack),
-               attack_hash_share=ATTACK_KEEP, ambiguous_removed_retained_space=len(amb_ret),
+               attack_hash_share=1 / a.attack_keep, ambiguous_removed_retained_space=len(amb_ret),
                per_class=n, features=len(feats), dropped=DROP)
     json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=1)
     print(json.dumps(rep, indent=1))
