@@ -131,7 +131,7 @@ correctly; text extraction loses the ε glyph); the commit history is available 
 | Supplementary documentation and provenance | PASS |
 | File S1 rebuilds the manuscript identically | PASS |
 | Revision commands re-executed end to end | NOT VERIFIED (training not authorized; commands are the ones used) |
-| Changes committed | NOT DONE (awaiting authorization) |
+| Changes committed | PASS (authorized 2026-12-10; research repo 4951400, release 9fd1be1) |
 
 ## L. Final recommendation
 **READY AFTER ADMINISTRATIVE CORRECTIONS.** The scientific content is consistent with the stored evidence. The remaining
@@ -154,3 +154,11 @@ both folders, and the upload.
        no-alert split and the unseen-host exceedances (47 of 140 runs, maximum 1.7%) added; the latter also in Appendix D;
        (e) summary: the 1% budget is "set on the calibration half", with the evaluation exceedance stated.
    Tests: 460 pass (new test `test_letter_check_claims`). Builds clean: manuscript 37 pages, letter 7 pages.
+
+## N. Commit record (2026-12-10, after the author's authorization)
+- Research repository: 4951400264648eb7c9b986ab7b3b006fdacb4aa5 (branch jcp-revision-r1); this record added in a
+  follow-up commit.
+- Release repository: 9fd1be1d55fe520e322ab2b279e69904d0965cfd (new commit; history not rewritten).
+- No tags created or modified; nothing pushed, published or submitted.
+- Before committing, REPRODUCE.md gained a note labeling the superseded result folders (outputs_public_confirm/,
+  outputs_public_srcip/, outputs_public/) as kept for comparison only; File S1 was rebuilt with it.
