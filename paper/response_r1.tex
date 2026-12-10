@@ -132,8 +132,11 @@ We added Table~\ref{tab:relatedwork}, which compares differentially private fede
 [\ldots] Conducting additional experiments---varying the number of clients, the degree of feature heterogeneity, and the client participation rate---would further enhance the originality of the work.
 \end{comment}
 \begin{reply}
-%%R24%%
+We added these experiments on Edge-IIoTset and TON-IoT (random 5\% public pool, $\varepsilon=3$, 10 seeds): 20 and 50 clients; 3 and 10 of 10 clients per round (participation 30\% and 100\%); and feature-distribution skew, in which each of eight $k$-means clusters, fitted on the public pool so that the partition costs no privacy, is split over the clients with Dirichlet proportions ($\alpha=0.1$ and $0.5$). They add to the existing variation of the label skew ($\alpha\in\{0.1,0.5,1\}$, Table~\ref{tab:alpha}).
+
+The conclusions hold in every configuration. Public + DP improves on DP from scratch by $+0.015$ to $+0.162$ AUC and stays within 0.0014 AUC of the public model alone. The number of clients matters most: with 50 clients each holds fewer records, the noise needed for $\varepsilon=3$ more than doubles ($\sigma\approx6$), and DP from scratch falls to 0.748 AUC on Edge-IIoTset while public + DP keeps 0.910. Participation and feature skew change little. Connectivity conditions such as dropped clients are partly covered by the participation experiments; latency and bandwidth limits are outside the scope of this simulation, as we state in the Limitations.
 \end{reply}
+\changes{Section~\ref{sec:public} (``Number of clients, participation and feature skew''), new Table~\ref{tab:sensitivity}; Limitations.}
 
 \begin{comment}
 [\ldots] Including methods focused on tabular data---such as SCARF---or incorporating various pre-training strategies into the comparison could broaden the scientific scope.
