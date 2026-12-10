@@ -48,3 +48,42 @@ def test_host_flow_claims():
     assert max(h[d]["setupB"]["max_flows_per_host_max"] for d in ("edgeiiot", "toniot", "botiot")) == 9143
     assert [h[d]["setupA"]["max_flows_per_host_median_over_clients"] for d in ("edgeiiot", "toniot", "botiot")] == [265.0, 113.5, 43.0]
     assert h["group_privacy"]["eps3"]["k=5"]["delta"] > 1
+
+
+def test_unseen_and_client_level_claims():
+    u = load("unseen_seeds.json")
+    c10 = u["10_seeds"]["toniot"]["comparisons"]
+    assert [round(x, 3) for x in c10["eps3/delta_init"]["split_means"]] == [0.077, 0.003, 0.030]
+    assert c10["eps3/delta_init"]["decision"] == "POSITIVE" and c10["eps8/delta_init"]["decision"] != "POSITIVE"
+    assert round(c10["eps8/delta_init"]["split_means"][1], 3) == -0.007
+    assert [round(min(c10["eps3/delta_private"]["split_means"]), 3), round(max(c10["eps3/delta_private"]["split_means"]), 3)] == [-0.159, 0.429]
+    assert all(v["decision"] != "POSITIVE" for v in u["10_seeds"]["botiot"]["comparisons"].values())
+    assert u["5_seeds"]["toniot"]["comparisons"]["eps3/delta_init"]["decision"] == "NOT ESTABLISHED"
+    cl = load("client_level.json")
+    assert round(cl["client-level DP, public + DP"]["mean"], 3) == 0.553 and round(cl["client-level DP, public + DP"]["sd"], 3) == 0.043
+    assert round(cl["public only"]["mean"], 3) == 0.909 and round(cl["record-level DP eps8, public + DP"]["mean"], 3) == 0.910
+
+
+def test_tuning_and_ssl_claims():
+    t = load("tuning_decision.json")
+    assert t["main_claim"] == "CONFIRMED" and t["d_init_significant_gains"] == 14
+    rows = {(r["setting"], r["eps"]): r for r in t["rows"]}
+    e = rows[("edgeiiot_rand0.05", 3)]
+    assert round(e["pub_default"] - e["scratch_default"], 3) == 0.023 and round(e["d_init"]["diff"], 3) == 0.011
+    imp = [r["scratch_tuned"] - r["scratch_default"] for r in t["rows"]]
+    assert round(min(imp), 3) == 0.001 and round(max(imp), 3) == 0.011
+    ch = [r["pub_tuned"] - r["pub_default"] for r in t["rows"]]
+    assert round(min(ch), 3) == -0.002 and round(max(ch), 3) == 0.009
+    assert round(rows[("edgeiiot_rand0.2", 8)]["d_private"]["diff"], 3) == -0.006 and rows[("edgeiiot_rand0.2", 8)]["d_private"]["p_holm"] < 0.05
+    s = load("ssl_decision.json")
+    assert s["main_eps8"]["verdict"] == "NOT SUPPORTED" and s["main_eps3"]["verdict"] == "NOT SUPPORTED"
+    f8 = {(r["dataset"], r["variant"]): r["test"] for r in s["main_eps8"]["family"]}
+    f3 = {(r["dataset"], r["variant"]): r["test"] for r in s["main_eps3"]["family"]}
+    assert round(f8[("toniot", "Contrastive, every round")]["diff"], 3) == 0.030
+    assert round(f8[("toniot", "Contrastive, warm-up 5")]["diff"], 3) == 0.027
+    assert round(f3[("toniot", "Contrastive, warm-up 5")]["diff"], 3) == 0.035
+    assert round(f8[("botiot", "SCARF, warm-up 5")]["diff"], 3) == 0.005
+    assert round(min(v["diff"] for (d, _), v in f3.items() if d == "edgeiiot"), 3) == -0.066
+    cal = [r["f1_T_ruleF"]["diff"] for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3") for r in s[k]["rows"]]
+    assert round(min(cal), 3) == -0.028 and round(max(cal), 3) == 0.005
+    assert all(s[k]["verdict"] == "CONFIRMED" for k in ("warmup_sigma1", "warmup_eps8", "warmup_eps3"))
