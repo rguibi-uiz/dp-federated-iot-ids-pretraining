@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xr}
+\externaldocument{main}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newenvironment{comment}{\par\medskip\begingroup\color{black!70}\itshape\noindent\textbf{Comment.}~}{\endgroup\par}
+\newenvironment{reply}{\par\noindent\textbf{Response.}~}{\par}
+\newcommand{\changes}[1]{\par\noindent\textbf{Changes in the manuscript.}~#1\par}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Response to the Reviewers}\\[4pt]
+Manuscript jcp-4738663, ``Pretraining for Differentially Private Federated Intrusion Detection in IoT: A Leakage-Controlled Evaluation''
+\end{center}
+
+Dear Editor, dear Reviewers,
+
+We thank both reviewers for their careful and constructive reports. Their comments led to new experiments that changed several of our conclusions, and we believe the manuscript is substantially stronger as a result. Below we answer every comment point by point. In the revised manuscript, all new or changed text is shown in \textcolor{blue}{blue}; section, table and figure numbers in this letter refer to the revised manuscript.
+
+\textbf{How the new experiments were run.} Before running any new experiment, we wrote a plan of all revision experiments, with their seeds, metrics, multiplicity families and decision rules, and committed it to the study's version-controlled repository (commit \texttt{0991dd7}, 3 December 2026, 13:31 UTC). The new results are reported whatever their outcome. Where the plan could not be followed exactly, we say so below (``Deviations'').
+
+\textbf{Summary of the main changes.}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item Self-supervised pretraining repeated at $\varepsilon=8$ and $\varepsilon=3$ and extended with SCARF (Section~\ref{sec:ssl_eps}, Table~\ref{tab:ssleps}). The answer to RQ1 is no longer uniformly negative: contrastive pretraining improves AUC on TON-IoT at these levels, but not on the other two datasets.
+\item Decision thresholds calibrated on held-out data (Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal}). The confirmed F1 gain of the contrastive warm-up disappears once the threshold is calibrated, and alert precision at a 1\% attack rate rises substantially under a 1\% false-alarm budget, although most alerts remain false.
+\item DP-SGD hyperparameters tuned on public data only for every compared method (Table~\ref{tab:tuning}). Public pretraining still beats DP from scratch in all 14 comparisons, with a smaller margin.
+\item A cross-dataset test with genuinely external public data (NetFlow versions of ToN-IoT and BoT-IoT; Section~\ref{sec:external}).
+\item Sensitivity to the number of clients, participation rate and feature-distribution skew (Table~\ref{tab:sensitivity}); more replicates for unseen hosts; the meaning of the guarantee for a host and an exploratory client-level DP run.
+\item Wilcoxon tests, a hierarchical bootstrap over seeds and test records, and the commit hash and date of every plan (Table~\ref{tab:protocol}).
+\item The introduction, related work and abstract rewritten; the history of our corrections moved to Appendix~\ref{app:corrections}.
+\end{itemize}
+
+%=====================================================================
+\section*{Reviewer 1}
+
+\begin{comment}
+The study states that all methods share one DP-SGD setting and no tuning is reported. Please tune them on the public pool, which costs no privacy, for both DP from scratch and Public + DP, and report $\Delta_{\mathrm{init}}$ against the tuned baseline.
+\end{comment}
+\begin{reply}
+We agree that an untuned baseline could inflate the benefit of public pretraining. For each of the 14 settings of the public-pretraining family and for each method separately, we tuned the learning rate ($3\times10^{-4}$, $10^{-3}$, $3\times10^{-3}$) and the clipping norm (0.25, 1, 4) on public data only: federated DP-SGD on proxy clients built from 80\% of the public pool, evaluated on the remaining 20\%, over three tuning seeds never used elsewhere. No private or test record was used, so the tuning costs no privacy budget. We then re-ran the pre-declared family on the private clients with the selected settings.
+
+Tuning helps DP from scratch more than public + DP (it always selects the largest learning rate for DP from scratch), so the advantage of public pretraining shrinks, for example from $+0.023$ to $+0.011$ AUC on Edge-IIoTset with a 5\% public pool at $\varepsilon=3$. It remains significant in all 14 comparisons after Holm correction, and the pre-declared main claim is confirmed again. The comparison with the public model alone is unchanged: no significant gain on random public pools.
+\end{reply}
+\changes{Section~\ref{sec:method} (``Privacy levels and hyperparameters''); new Table~\ref{tab:tuning} and its discussion in Section~\ref{sec:public}.}
+
+\begin{comment}
+With $\sigma=1$ these runs are at $\varepsilon\approx20$--36 [\ldots] Please repeat the main comparison and the warm-up test of Table~7 with $\sigma$ calibrated to $\varepsilon=8$, or limit the RQ1 claims in the abstract and conclusions to $\varepsilon$ above 20.
+\end{comment}
+\begin{reply}
+We repeated both, at $\varepsilon=8$ (primary) and $\varepsilon=3$ (secondary), with $\sigma$ calibrated per run, and added a third self-supervised objective (SCARF, see Reviewer~2, comment~5). The reviewer's expectation is partly borne out. On TON-IoT, contrastive pretraining now improves AUC significantly (at $\varepsilon=8$: $+0.030$ every round and $+0.027$ with warm-up; at $\varepsilon=3$: $+0.035$ with warm-up, Holm over 18 comparisons), and on Bot-IoT SCARF with warm-up gains $+0.005$ at $\varepsilon=8$. On Edge-IIoTset no variant gains and most lose. The pre-declared rule (a significant gain on at least two of three datasets) is therefore not met at either level, but the claim that self-supervised pretraining ``never'' improved AUC no longer holds, and we have removed it. We now write that its effect depends on the dataset more than on the privacy level. The warm-up test of Table~\ref{tab:confirm} gives the same verdict as before at both privacy levels: an F1 gain at the default threshold on TON-IoT and Bot-IoT and an AUC loss on Edge-IIoTset.
+\end{reply}
+\changes{New Section~\ref{sec:ssl_eps} and Table~\ref{tab:ssleps}; Table~\ref{tab:warmupcal}; Discussion (RQ1), abstract and conclusions revised accordingly.}
+
+\begin{comment}
+The confirmed F1 gain of the warm-up and the alert precision below 0.2 in the abstract both rest on the uncalibrated 0.5 threshold. Please calibrate the threshold on data outside the test set and repeat Tables 7 and 13 with it. The authors should include Tantaroudas et al.~(2026) [\ldots]
+\end{comment}
+\begin{reply}
+This comment changed two of our conclusions. Each test set is now split once, stratified by class, into a calibration half and an evaluation half (split fixed and committed before any threshold was computed). Per run, the threshold is chosen on the calibration half by one of two pre-declared rules, maximum F1 (rule F) or the highest recall at a false-positive rate of at most 1\% (rule P, an alert budget), and every calibrated metric is reported on the evaluation half.
+
+\emph{Table~7 (warm-up).} With a calibrated threshold, the F1 gain of the warm-up disappears at every privacy level: the differences lie between $-0.028$ and $+0.005$, and on TON-IoT they are significantly negative. The confirmed effect was therefore entirely an operating-point effect, as our original text suspected; we now state this as a result.
+
+\emph{Table~13 (operational metrics).} A 1\% false-alarm budget (rule P) changes the operating point substantially: on Edge-IIoTset with a random public pool, the false-positive rate of public + DP falls from 0.120 to 0.007 and its precision at a 1\% attack rate rises from 0.085 to 0.50, at the cost of recall (0.74 to 0.63). Across settings, the private models reach a precision of 0.27--0.50 on Edge-IIoTset, 0.19--0.29 on TON-IoT and 0.39--0.64 on Bot-IoT. The statement ``below 0.2'' in the abstract held only for the fixed threshold and has been replaced. We cite Tantaroudas et al.\ where we discuss threshold selection and alert fatigue.
+\end{reply}
+\changes{Section~\ref{sec:method} (Metrics); new Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal} with their discussion in Sections~\ref{sec:contrastive_confirm} and~\ref{sec:operational}; abstract and conclusions.}
+
+\begin{comment}
+The public pool is a random or per-host slice of the same benchmark [\ldots] Please add at least one cross-dataset run with a genuinely external public source, for example the NetFlow-v2 versions of ToN-IoT and BoT-IoT [\ldots] or restrict the RQ2 conclusions to public data from the same capture.
+\end{comment}
+\begin{reply}
+%%R14%%
+\end{reply}
+
+\begin{comment}
+The guarantee covers one flow [\ldots] Please discuss what the guarantee means for a host or device and, if feasible, add host-level or client-level accounting for one setting.
+\end{comment}
+\begin{reply}
+We added this discussion to the threat model. We counted the training flows per source host: the busiest host of a client contributes a median of 1341 (Edge-IIoTset), 718 (TON-IoT) and 276 (Bot-IoT) flows in the public-data experiments, and up to 9143. Under group privacy, a record-level guarantee at $\varepsilon=3$ is already vacuous for five flows of one host, so the guarantee bounds what the model reveals about one flow, not about a host or device; we now say so explicitly. We also ran client-level DP for one setting (DP-FedAvg with clipped client updates and server-side noise, client-level $\varepsilon=8$; Edge-IIoTset, random 5\% pool, 10 seeds). With ten clients, the required noise reduces AUC to $0.553\pm0.043$ even from the public initialization ($0.909$ alone), against $0.910$ with record-level DP. Host- or client-level protection therefore needs far more participants than these benchmarks provide; we state this as a limitation.
+\end{reply}
+\changes{Section~\ref{sec:threat} (``What the guarantee means for a host or a device''); Limitations.}
+
+\begin{comment}
+Each dataset is split once [\ldots] Please add a Wilcoxon signed-rank test and a bootstrap over test records for the confirmatory comparisons, and give the commit hash and date of each plan in Table~5.
+\end{comment}
+\begin{reply}
+We now report, for the confirmatory comparisons, Wilcoxon signed-rank tests and a hierarchical bootstrap (2000 replicates) that resamples seeds and, independently, test records stratified by class, so the intervals include test-set sampling variance. In every new comparison, the bootstrap interval agrees in sign with every significant paired test. In one case it is less conservative: on TON-IoT at $\sigma=1$, the bootstrap interval of the warm-up's $\Delta$AUC excludes zero while the Holm-corrected test does not ($p=0.104$); we report this and do not count it as a gain. Table~\ref{tab:protocol} now gives the commit hash and date (UTC) of each plan, and lists the pre-declared unseen-host evaluation, which was previously described only in the text. The commit history of the repository, which allows these dates to be checked, is provided with the revised Supplementary Material.
+\end{reply}
+\changes{Section~\ref{sec:method} (Statistics); Tables~\ref{tab:protocol}, \ref{tab:warmupcal}, \ref{tab:tuning}.}
+
+\begin{comment}
+Please keep the abstract to the findings, keep the final procedure in Section 4 and move the history of the corrections (Sections 4.2--4.3, Appendices B--C) into one appendix, and replace the wording of ``don't'' and ``doesn't'' [\ldots]
+\end{comment}
+\begin{reply}
+Done. Section~\ref{sec:leakage} now describes only the final procedure, with one paragraph pointing to the new Appendix~\ref{app:corrections}, which collects the history of all three corrections and the two comparison tables (former Sections~4.2--4.3 and Appendices~B--C). The abstract now reports findings only, and contractions have been removed.
+\end{reply}
+\changes{Section~\ref{sec:leakage}; Appendix~\ref{app:corrections}; abstract.}
+
+%=====================================================================
+\section*{Reviewer 2}
+
+\begin{comment}
+The abstract should include more specific quantitative findings or results obtained from the study.
+\end{comment}
+\begin{reply}
+The abstract has been rewritten around the quantitative findings: the size of the AUC effects of each remedy, the effect of threshold calibration and the alert precision at a low attack rate.
+\end{reply}
+
+\begin{comment}
+The introduction should be restructured to follow the standard academic hierarchy (motivation, limitations, and contributions) [\ldots] supported by more extensive citations [\ldots] as well as statistical or quantitative data from sources such as international reports.
+\end{comment}
+\begin{reply}
+The introduction now follows this order: motivation, with the number of connected IoT devices (IoT Analytics) and the growth of IoT malware attacks (Zscaler ThreatLabz); the privacy problem and the two families of remedies; the limitations of existing evaluations, both in the DP-FL intrusion-detection literature and in evaluation practice; then the research questions and contributions.
+\end{reply}
+\changes{Section~1.}
+
+\begin{comment}
+The ``Related Works'' section could be developed further [\ldots] it should more clearly articulate how the proposed approach distinguishes itself from existing DP-FL-based attack detection studies.
+\end{comment}
+\begin{reply}
+We added Table~\ref{tab:relatedwork}, which compares differentially private federated intrusion-detection studies (Ruzafa-Alc\'azar et al., Friha et al., Chathoth et al., Jog et al.) with ours by data, privacy mechanism and main comparison, and a paragraph that states the difference. These studies propose a private federated detector and compare it with other detectors. Our study proposes no detector; it tests, under one DP protocol, whether either family of pretraining remedies helps, and compares against the public model alone, a baseline these studies do not include.
+\end{reply}
+\changes{Section~\ref{sec:related}, Table~\ref{tab:relatedwork}.}
+
+\begin{comment}
+[\ldots] Conducting additional experiments---varying the number of clients, the degree of feature heterogeneity, and the client participation rate---would further enhance the originality of the work.
+\end{comment}
+\begin{reply}
+%%R24%%
+\end{reply}
+
+\begin{comment}
+[\ldots] Including methods focused on tabular data---such as SCARF---or incorporating various pre-training strategies into the comparison could broaden the scientific scope.
+\end{comment}
+\begin{reply}
+We added SCARF (random feature corruption from the empirical marginal, corruption rate 0.6, temperature 1.0, as in the original paper) as a third self-supervised objective, run every round and as a warm-up, at $\sigma=1$, $\varepsilon=8$ and $\varepsilon=3$. SCARF loses AUC on Edge-IIoTset and TON-IoT at both privacy levels and gains slightly on Bot-IoT with warm-up ($+0.005$ at $\varepsilon=8$). The study now compares three self-supervised objectives (contrastive with noise and masking, masked-feature reconstruction, SCARF), two schedules, public supervised and public contrastive pretraining, and the public model alone.
+\end{reply}
+\changes{Section~\ref{sec:method} (Methods); Tables~\ref{tab:main} and~\ref{tab:ssleps}.}
+
+\begin{comment}
+[\ldots] it is necessary to conduct a more detailed analysis and provide a clearer explanation regarding the alarm load, the operational cost of false positives, and the requirements for real-time intervention.
+\end{comment}
+\begin{reply}
+We added a paragraph on alarm load. At the fixed threshold, the Edge-IIoTset public + DP model would raise about 120{,}000 false alarms per day for $10^6$ benign flows; with a calibrated 1\% false-alarm budget, about 6500. Even then, at a 0.1\% attack rate at most 15\% of the alerts of a private model would be true. The detector's latency (about 0.02~ms per flow) is not the constraint for real-time response; the analyst's triage capacity is. A deployment would need a false-alarm budget calibrated on site traffic, aggregation of alerts per host or time window, and a second-stage check before an alert reaches an analyst.
+\end{reply}
+\changes{Section~\ref{sec:operational} (``Calibrated thresholds and alarm load''), Table~\ref{tab:operationalcal}.}
+
+\begin{comment}
+In some of the experiments within the study, evaluations were based on only three independent external replicates [\ldots]
+\end{comment}
+\begin{reply}
+We doubled the seeds of the unseen-host evaluation (seeds 505--509 added to every outer split and method). With ten seeds, public pretraining improves on DP from scratch in all three TON-IoT splits at $\varepsilon=3$ (split means $+0.077$, $+0.003$, $+0.030$), so this comparison now meets the pre-declared positive rule. It does not at $\varepsilon=8$ or on Bot-IoT, and the comparison with the public model alone never does. Because one split mean is close to zero, we describe this verdict as fragile and keep the registered five-seed verdict. The number of outer splits itself cannot grow: it is bounded by the attacking source addresses of the benchmarks (94\% of TON-IoT attack records come from three addresses). More seeds reduce training noise but not the uncertainty about unseen attackers, as we now explain.
+\end{reply}
+\changes{Section~\ref{sec:unseen} (``More replicates'').}
+
+\begin{comment}
+The use of a fixed decision threshold of 0.5 [\ldots] It is recommended to perform threshold calibration on an independent validation set and re-evaluate the Precision, Recall, F1, and false alarm rates.
+\end{comment}
+\begin{reply}
+Done; please see our response to Reviewer~1, comment~3. Precision, recall, F1 and false-alarm rates are reported for the fixed threshold and for two calibration rules in Tables~\ref{tab:warmupcal} and~\ref{tab:operationalcal}.
+\end{reply}
+
+%=====================================================================
+\section*{Deviations from the revision plan}
+%%DEVIATIONS%%
+
+\medskip
+We thank the reviewers again for comments that improved the study.
+
+Sincerely,\\
+Rguibi Arjdal, on behalf of all authors
+
+\end{document}
