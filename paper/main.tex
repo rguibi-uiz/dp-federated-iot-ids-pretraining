@@ -17,7 +17,10 @@
 \usepackage{multirow}
 \usepackage[ruled,vlined,algo2e,linesnumbered]{algorithm2e}
 % Revision highlighting (round 1): \revhltrue colours revised text blue; \revhlfalse gives the clean version.
-\newif\ifrevhl\revhltrue
+\newif\ifrevhl\revhlfalse
+% Revision highlighting (round 2): \revhltwotrue colours the round-2 changes red; \revhltwofalse gives the clean version.
+\newif\ifrevhltwo\revhltwotrue
+\newcommand{\revtwo}[1]{\ifrevhltwo{\color{red}#1}\else#1\fi}
 \newcommand{\rev}[1]{\ifrevhl{\color{blue}#1}\else#1\fi}
 \newenvironment{revblock}{\ifrevhl\color{blue}\fi}{}
 \SetAlgoCaptionSeparator{.}
@@ -302,7 +305,7 @@ We report the area under the ROC curve (AUC) as the primary metric, and F1, the 
 All comparisons are paired by seed (the seed fixes the partition, the split into labeled and unlabeled pools or into public and private data, and the training randomness). We report paired $t$-tests, 95\% confidence intervals of the mean difference and sample standard deviations; non-significant tests are reported as ``no significant difference detected'', never as equivalence. \rev{Each dataset has a single test set, so the seed-level intervals omit the sampling variance of the test records. For every pre-declared family whose runs stored per-record scores (Appendix~\ref{app:robustness}) we therefore also report the Wilcoxon signed-rank test and a hierarchical bootstrap (2000 replicates) that resamples seeds and, independently, test records stratified by class. The resulting 95\% interval for the mean paired difference reflects training-seed variation and the sampling variation of the observed test records, which it treats as independent. Because flows of one host or capture session are correlated, these intervals do not estimate the uncertainty of new devices, attackers, capture sessions or testbeds; Section~\ref{sec:unseen} examines unseen hosts separately.} The first grid (Section~\ref{sec:contrastive_main}) was run before any plan was written. Every later confirmatory test was specified in a written plan committed to version control before its runs, with fixed seeds (fresh seeds for confirmatory tests), a primary metric, a Holm-corrected family and a decision rule (Table~\ref{tab:protocol}). After a privacy audit, the two public-data tests were re-executed with corrected preprocessing under their original seeds and rules; a separate plan, also committed beforehand, lists those re-executions and the exploratory additions marked $^{*}$ in the tables; these have no decision rule, and their $p$-values are unadjusted.
 
 \begin{table}[H]
-\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule. For the two public-data tests, the verdict holds for both the original run and the corrected re-execution. All verdicts use the corrected Bot-IoT data (Appendix~\ref{sec:targetleak}); the only verdict that changed is marked $^{\ddagger}$ (\emph{not confirmed} before the correction). \rev{Plan commit: abbreviated hash and date (UTC) of the commit that added the plan to the study's version-controlled repository; the corrected re-executions were specified in a further plan committed on 2026-10-27 18:27 (6e17502).}\label{tab:protocol}}
+\caption{Pre-declared tests, in the order they were run. Each plan was committed before its first run; the verdict applies the plan's own rule. For the two public-data tests, the verdict holds for both the original run and the corrected re-execution. All verdicts use the corrected Bot-IoT data (Appendix~\ref{sec:targetleak}); the only verdict that changed is marked $^{\ddagger}$ (\emph{not confirmed} before the correction). \rev{Plan commit: abbreviated hash and date (UTC) of the commit that added the plan to the study's version-controlled repository; the corrected re-executions were specified in a further plan committed on 2026-10-27 18:27 (6e17502).} \revtwo{The commits can be inspected in the public repository (Data Availability Statement).}\label{tab:protocol}}
 \begin{adjustwidth}{-\extralength}{0cm}
 \small
 \begin{tabularx}{\fulllength}{>{\raggedright\arraybackslash}p{3.6cm}lL>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.0cm}}
@@ -405,7 +408,7 @@ The plan made F1 at the default decision rule the primary metric and used AUC on
 \centering
 \includegraphics[width=\linewidth]{figures/fig_forest.pdf}
 \end{adjustwidth}
-\caption{Paired differences in test AUC (mean and 95\% confidence interval over seeds). (\textbf{a}) Self-supervised pretraining on unlabeled client data minus FedAvg+DP (10 seeds; 30 for the last row); masked reconstruction is exploratory. (\textbf{b}) Public supervised pretraining followed by federated DP at $\varepsilon=3$ (corrected preprocessing), minus DP from scratch or minus the public model alone (10 seeds).\label{fig:forest}}
+\caption{Paired differences in test AUC (mean and 95\% confidence interval over seeds). (\textbf{a}) Self-supervised pretraining on unlabeled client data minus FedAvg+DP \revtwo{at $\sigma=1$ ($\varepsilon\approx20$--36; the comparisons at $\varepsilon=8$ and $\varepsilon=3$ are in Table~\ref{tab:ssleps})} (10 seeds; 30 for the last row); masked reconstruction is exploratory. (\textbf{b}) Public supervised pretraining followed by federated DP at $\varepsilon=3$ (corrected preprocessing), minus DP from scratch or minus the public model alone (10 seeds).\label{fig:forest}}
 \end{figure}
 
 \begin{revblock}
@@ -687,7 +690,7 @@ On three IoT intrusion-detection benchmarks, under a leakage-controlled and pre-
 
 \informedconsent{Not applicable.}
 
-\dataavailability{The Bot-IoT, TON-IoT and Edge-IIoTset datasets are publicly available from their authors\rev{, and the NF-ToN-IoT-v3 and NF-BoT-IoT-v3 datasets from the University of Queensland (\url{https://staff.itee.uq.edu.au/marius/NIDS_datasets/}, accessed on 10 December 2026)}. The code, the cleaning pipeline, the pre-declared test plans, the automated tests and the per-run results are provided as Supplementary Material (File S1) and will be deposited in a public repository upon publication.}
+\dataavailability{The Bot-IoT, TON-IoT and Edge-IIoTset datasets are publicly available from their authors\rev{, and the NF-ToN-IoT-v3 and NF-BoT-IoT-v3 datasets from the University of Queensland (\url{https://staff.itee.uq.edu.au/marius/NIDS_datasets/}, accessed on 10 December 2026)}. The code, the cleaning pipeline, the pre-declared test plans, the automated tests and the per-run results are provided as Supplementary Material (File S1) \revtwo{and are publicly available, with the complete commit history, at \url{https://github.com/rguibi-uiz/dp-federated-iot-ids-pretraining}; the version used for this article, including the full history as a Git bundle, is archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25186974})}.}
 
 \acknowledgments{The authors used Claude (Anthropic) to assist with code development. The authors reviewed and verified all code and results and take full responsibility for the content of this publication.}
 
