@@ -17,3 +17,9 @@ paper/main_reading.pdf
 outputs*/**/*_scores.npy
 results/
 data_netflow/
+
+# Private: reviewer correspondence and local material
+paper/response_r1.tex
+paper/response_r1.pdf
+paper/main_clean.pdf
+sup/

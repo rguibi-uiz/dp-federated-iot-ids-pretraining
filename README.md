@@ -1,53 +1,68 @@
-# improved_fed_cssl_dp
+# Pretraining for differentially private federated intrusion detection in IoT
 
-Improved experimental version of **Fed-CSSL-DP** (federated contrastive self-supervised
-learning with differentially private fine-tuning for IoT intrusion detection).
+Code, pre-declared test plans, automated tests and per-run results for the article
 
-The original project, its outputs and manuscripts are kept separately and untouched. This repo
-re-runs the study on cleaned data and fixed experiments.
+> R. Arjdal, Y. Asimi, A. Asimi and L. Oumouss, *Pretraining for Differentially Private Federated
+> Intrusion Detection in IoT: A Leakage-Controlled Evaluation*, Journal of Cybersecurity and Privacy
+> (MDPI). The full citation and DOI will be added on publication.
 
-## Why this version exists
+The study asks whether pretraining helps federated intrusion detection trained with record-level
+differential privacy (DP-SGD, Opacus) on cleaned versions of Edge-IIoTset, TON-IoT and Bot-IoT, and
+on the NetFlow-v3 versions of ToN-IoT and BoT-IoT. It compares self-supervised pretraining on client
+data, supervised and contrastive pretraining on public data, and the public model alone.
 
-IEEE Access rejected the paper (Access-2026-29864). Issues raised by the reviewers or found in the 2026-10-26 audit:
+## Pre-declared test plans (Table 6 of the article)
 
-| # | Issue | Plan |
-|---|---|---|
-| 1 | TON-IoT test rows duplicated in training (56% exact) | `data_prep/prepare_clean.py`: deduplicate before the split |
-| 2 | FedProx+DP identical to FedAvg+DP (prox step once per round, lr·μ = 1e-5) | apply prox after each DP step, sweep μ |
-| 3 | Pretraining and DP fine-tuning use the same records, so the conditional DP claim fails | disjoint unlabeled / labeled pools |
-| 4 | No end-to-end DP (editor's main objection) | add a variant with a per-sample SSL loss (masked reconstruction) trained with DP-SGD in both stages |
-| 5 | MIA attacks only the averaged model, with one weak attack | attack per-client updates over rounds, add shadow-model / LiRA-style attack |
-| 6 | Statistics: mixed std conventions, non-reproducible t-tests, n = 5 | one script, sample std, paired tests, CIs, effect sizes, 10 seeds |
-| 7 | Distribution shift: single seed | multi-seed, or drop the claim |
-| 8 | No federated SSL baseline with the same unlabeled pool; MOON+DP untuned | add both |
+Each plan was committed before the first run of its test. The commit hashes and dates below are the
+ones given in Table 6; dates are commit dates in UTC.
 
-Note: the frozen-encoder / phase-separated design belongs to the separate EPJ extension
-paper (A-SplitFed-DP). Do not use it here; the two papers must stay distinct.
+| Test (Table 6) | Plan file | Commit | Date (UTC) |
+|---|---|---|---|
+| Contrastive: 5% and 10% labels, warm-up 5 and 10 | `reports/PREDECLARED_followup.md` | `2de152e` | 2026-10-27 09:49 |
+| Contrastive warm-up 5, 5% labels | `reports/PREDECLARED_confirmatory.md` | `3b7b193` | 2026-10-27 10:24 |
+| Public contrastive vs. scratch (pilot) | `reports/PREDECLARED_public_pilot.md` | `126b657` | 2026-10-27 11:01 |
+| Public supervised vs. scratch | `reports/PREDECLARED_public_confirmatory.md` | `36e1b3a` | 2026-10-27 11:19 |
+| Public from other machines | `reports/PREDECLARED_public_srcip.md` | `8995629` | 2026-10-27 14:56 |
+| Unseen source hosts | `experiments/machine_disjoint/PREDECLARED_MACHINE_DISJOINT.md` | `96a14dc` | 2026-10-29 13:09 |
+| Revision experiments (five rows) | `reports/PREDECLARED_revision_r1.md` | `0991dd7` | 2026-12-03 13:31 |
+
+To inspect a plan as committed and the files its commit added:
+
+```bash
+git show --stat 0991dd7
+TZ=UTC git log -1 --date=format-local:'%Y-%m-%d %H:%M' --format='%h %cd %s' 0991dd7
+git show 0991dd7:reports/PREDECLARED_revision_r1.md
+```
+
+Commit dates are recorded by Git on the committing machine. The decision files that apply each
+plan's rule (`reports/*_decision*.md`, `reports/revision_r1/`) were committed after the
+corresponding plan.
 
 ## Layout
 
 ```
-data_prep/   cleaning + split diagnostics
-src/         model / CSSL / DP utilities (copied from the original project)
-legacy/      original run scripts, kept for reference while porting
-data_clean/  generated datasets (git-ignored)
-outputs/     experiment results (git-ignored)
-reports/     data-cleaning and diagnostic reports (committed)
+data_prep/      dataset cleaning, deduplication and splits
+src/, fedcssl/  models, federated training, DP-SGD and privacy accounting
+run_*.py/.sh    experiment runners; evaluate_*.py, analyze_*.py: decisions and analyses
+experiments/    unseen-host (machine-disjoint) evaluation and audits
+scripts/        revision analyses (scripts/revision_r1/) and helpers
+outputs_*/, results/   per-run results used in the article
+reports/        pre-declared plans, decision reports, data-cleaning and provenance reports
+archive/        superseded outputs, kept for the correction history (Appendix B of the article)
+paper/          LaTeX source; tables and figures are generated from the committed results
+tests/          automated tests of the data pipeline, privacy accounting and reported numbers
 ```
 
-## Status
+## Reproducing
 
-- [x] Step 1: cleaned datasets + diagnostics (`reports/`)
-- [x] Step 2: main grid, label fraction 0.2, 10 seeds (`reports/summary_lf0.2.md`). Result: Fed-CSSL-DP does not beat FedAvg+DP on clean data
-- [x] Pre-declared follow-up (label fractions 0.05/0.1, warm-up 5/10): no variant meets the rule (`reports/followup_decision.md`)
-- [x] Confirmatory test (warm-up 5, 5% labels, 30 fresh seeds): NOT CONFIRMED (`reports/confirmatory_decision.md`)
-- [x] Public-pretraining pilot (ε = 3, 8): contrastive FAIL; supervised public pretraining large gain, descriptive only (`reports/public_pilot_decision.md`)
-- [x] Audit 2026-10-27 (branch audit-2026-10-27): privacy fix + corrected re-runs, exploratory E1–E4, 62 tests, revised manuscript (`reports/final_review.md`)
-- [ ] Step 3: end-to-end DP variant (on hold)
-- [ ] Step 4: stronger MIA
-- [ ] Step 5: unified statistics, 10 seeds
-- [ ] Step 6: decide on framing and journal
+See [REPRODUCE.md](REPRODUCE.md). The raw datasets are not redistributed; obtain them from their
+authors and check the hashes in `reports/final_audit/dataset_provenance.md`.
 
-Python environment: torch 2.10, opacus 1.5.4 (`requirements-lock.txt`). Set `PY` to the interpreter for the shell scripts, `FEDCSSL_RAW_ROOT` to the raw-dataset directory and `FEDCSSL_LEGACY_ROOT` to the original study's processed data.
+Environment: the pinned packages in `requirements-lock.txt` (PyTorch, Opacus 1.5.4).
+Run the tests with `python -m pytest -q`.
 
-See [REPRODUCE.md](REPRODUCE.md) for full reproduction instructions.
+## History
+
+The repository keeps its complete Git history, including earlier development of the study and
+outputs that were later corrected; the corrections are described in Appendix B of the article, and
+the superseded outputs are under `archive/`.
