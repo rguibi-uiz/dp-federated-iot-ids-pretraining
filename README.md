@@ -55,6 +55,10 @@ tests/          automated tests of the data pipeline, privacy accounting and rep
 
 ## Reproducing
 
+The article will be available at its DOI. To build the manuscript from the source, run `./build.sh`
+in `paper/`.
+
+
 See [REPRODUCE.md](REPRODUCE.md). The raw datasets are not redistributed; obtain them from their
 authors and check the hashes in `reports/final_audit/dataset_provenance.md`.
 
