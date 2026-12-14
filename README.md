@@ -66,3 +66,8 @@ Run the tests with `python -m pytest -q`.
 The repository keeps its complete Git history, including earlier development of the study and
 outputs that were later corrected; the corrections are described in Appendix B of the article, and
 the superseded outputs are under `archive/`.
+
+## Licence
+
+Code: MIT License (`LICENSE`). Results, reports, plans and manuscript source: CC BY 4.0
+(`LICENSE-results.md`). The MDPI template files and the raw datasets are not covered.
